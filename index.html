@@ -1,14 +1,9 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta name="google-site-verification" content="ВСТАВЬ_СВОЙ_КОД_ИЗ_SEARCH_CONSOLE" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AnonChat Рулетка — Анонимный чат без регистрации</title>
-  <meta name="description" content="AnonChat — анонимный чат-рулетка прямо в браузере. Без регистрации, с монетами, кармой, стриками, подарками и мгновенным переходом Next." />
-  <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#0d0f1a" />
-
+  <title>AnonChat Рулетка</title>
   <style>
     :root {
       --bg: #0d0f1a;
@@ -16,7 +11,6 @@
       --accent: #7c5cff;
       --accent-2: #00e5ff;
       --danger: #ef4444;
-      --ok: #22c55e;
       --text: #f4f6ff;
       --muted: #9aa3c7;
     }
@@ -25,70 +19,54 @@
       margin: 0; padding: 0; min-height: 100%;
       background: radial-gradient(circle at top, #1d163b 0%, var(--bg) 65%);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, sans-serif;
     }
     .app {
       max-width: 540px; margin: 0 auto; padding: 14px; min-height: 100dvh;
-      display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1;
+      display: flex; flex-direction: column; gap: 12px;
     }
     .top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 11px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 12px 14px;
     }
-    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 8px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
-    .stats { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; }
-    .pill { background: rgba(255,255,255,0.07); padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+    .brand { font-weight: 800; font-size: 18px; }
+    .stats { display: flex; gap: 8px; font-size: 13px; }
+    .pill { background: rgba(255,255,255,0.07); padding: 4px 10px; border-radius: 999px; }
     .card {
       background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
-      padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1;
     }
-    .status-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
     .status { color: var(--accent-2); font-weight: 600; }
-    .mode { color: var(--muted); font-size: 11px; }
     .chat-box {
-      flex: 1; min-height: 230px; max-height: 380px; overflow-y: auto;
+      flex: 1; min-height: 240px; max-height: 380px; overflow-y: auto;
       background: rgba(0,0,0,0.3); border-radius: 14px; padding: 12px;
       display: flex; flex-direction: column; gap: 8px;
     }
     .msg { padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; max-width: 85%; word-break: break-word; }
-    .msg.sys { align-self: center; max-width: 100%; background: rgba(124,92,255,0.16); color: #dcd4ff; font-size: 12px; }
+    .msg.sys { align-self: center; background: rgba(124,92,255,0.16); color: #dcd4ff; font-size: 12px; }
     .msg.me { align-self: flex-end; background: linear-gradient(135deg, var(--accent), #5b3df5); }
     .msg.peer { align-self: flex-start; background: rgba(255,255,255,0.1); }
-    .row { display: flex; gap: 7px; flex-wrap: wrap; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
     input[type="text"] {
       flex: 1; min-width: 170px; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.35);
-      color: var(--text); font-size: 15px; outline: none;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.35); color: var(--text); outline: none;
     }
-    button, [role="button"], .btn {
-      border: 0; border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 13px;
-      color: #fff; background: var(--accent); cursor: pointer; position: relative; z-index: 5;
-      pointer-events: auto !important; touch-action: manipulation;
+    button {
+      border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 13px;
+      color: #fff; background: var(--accent); cursor: pointer;
+      position: relative; z-index: 5; pointer-events: auto !important; touch-action: manipulation;
     }
     button:active { transform: scale(0.97); }
     button.secondary { background: rgba(255,255,255,0.12); }
     button.next { background: linear-gradient(135deg, #00b8d4, #7c5cff); }
-    button.danger { background: rgba(239,68,68,0.22); color: #fecaca; }
-    .modal, .backdrop, .overlay {
-      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-      background: rgba(0,0,0,0.68); z-index: 50; padding: 16px;
-    }
-    .modal.open, .modal.active, .backdrop.open, .backdrop.active, .overlay.open, .overlay.active { display: flex; }
-    .modal:not(.active):not(.open), .backdrop:not(.active):not(.open), .overlay:not(.active):not(.open) {
-      pointer-events: none !important;
-    }
-    .modal-box {
-      width: 100%; max-width: 360px; background: var(--card); border-radius: 18px;
-      padding: 18px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .debug { font-size: 11px; color: var(--muted); min-height: 16px; }
+    button.danger { background: rgba(239,68,68,0.2); }
   </style>
 </head>
 <body>
-  <div class="app" id="app">
+  <div class="app">
     <div class="top">
-      <div class="brand"><span class="dot" id="netDot"></span>AnonChat</div>
+      <div class="brand">AnonChat</div>
       <div class="stats">
         <span class="pill">🪙 <span id="coins">50</span></span>
         <span class="pill">💜 <span id="karma">0</span></span>
@@ -99,36 +77,25 @@
     <div class="card">
       <div class="status-row">
         <div class="status" id="status">Готов к поиску</div>
-        <div class="mode" id="modeLabel">Online</div>
       </div>
 
       <div class="chat-box" id="chatBox">
-        <div class="msg sys">Нажми «Найти», чтобы войти в очередь или начать диалог.</div>
+        <div class="msg sys">Нажми «Найти», чтобы начать диалог.</div>
       </div>
 
       <div class="row">
         <button type="button" id="btnFind" class="next">Найти</button>
         <button type="button" id="btnNext" class="secondary">Next</button>
         <button type="button" id="btnStop" class="secondary">Стоп</button>
-        <button type="button" id="btnGift" class="secondary">🎁 -10</button>
+        <button type="button" id="btnGift" class="secondary">🎁 Подарок</button>
         <button type="button" id="btnLike" class="secondary">👍 Карма</button>
         <button type="button" id="btnReport" class="danger">Репорт</button>
-        <button type="button" id="btnSound" class="secondary">🔊</button>
       </div>
 
       <form class="row" id="msgForm">
         <input type="text" id="msgInput" placeholder="Напиши сообщение..." maxlength="400" autocomplete="off" />
         <button type="submit" id="btnSend">Отправить</button>
       </form>
-
-      <div class="debug" id="debugInfo"></div>
-    </div>
-  </div>
-
-  <div class="modal" id="infoModal" aria-hidden="true">
-    <div class="modal-box">
-      <div id="modalText"></div>
-      <button type="button" id="closeModal">Закрыть</button>
     </div>
   </div>
 
@@ -137,7 +104,7 @@
     import { getDatabase, ref, set, push, get, remove, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const dbUrl = "https://anonim-51fae-default-rtdb.europe-west1.firebasedatabase.app/";
-    const app = initializeApp({ databaseURL: dbUrl, projectId: "anonim-51fae" });
+    const app = initializeApp({ databaseURL: dbUrl });
     const db = getDatabase(app);
 
     const uid = localStorage.getItem("anon_uid") || ("u_" + Math.random().toString(36).slice(2, 10));
@@ -145,12 +112,7 @@
 
     const state = {
       roomId: null,
-      searching: false,
       connected: false,
-      sound: true,
-      lastMsgAt: 0,
-      lastActionAt: 0,
-      blocked: JSON.parse(localStorage.getItem("anon_blocked") || "[]"),
       coins: Number(localStorage.getItem("anon_coins") || 50),
       karma: Number(localStorage.getItem("anon_karma") || 0),
       streak: Number(localStorage.getItem("anon_streak") || 0),
@@ -159,34 +121,14 @@
     };
 
     const el = {
-      netDot: document.getElementById("netDot"),
-      modeLabel: document.getElementById("modeLabel"),
       coins: document.getElementById("coins"),
       karma: document.getElementById("karma"),
       streak: document.getElementById("streak"),
       status: document.getElementById("status"),
       chatBox: document.getElementById("chatBox"),
       msgForm: document.getElementById("msgForm"),
-      msgInput: document.getElementById("msgInput"),
-      debug: document.getElementById("debugInfo"),
-      modal: document.getElementById("infoModal"),
-      modalText: document.getElementById("modalText")
+      msgInput: document.getElementById("msgInput")
     };
-
-    function beep(freq = 660) {
-      if (!state.sound) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.04;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.09);
-      } catch (_) {}
-    }
 
     function renderStats() {
       el.coins.textContent = String(state.coins);
@@ -205,32 +147,16 @@
       el.chatBox.scrollTop = el.chatBox.scrollHeight;
     }
 
-    function openModal(text) {
-      el.modalText.textContent = text;
-      el.modal.classList.add("open", "active");
-      el.modal.setAttribute("aria-hidden", "false");
-    }
-
-    function closeModal() {
-      el.modal.classList.remove("open", "active");
-      el.modal.setAttribute("aria-hidden", "true");
-    }
-
-    function sanitize(text) {
-      return text.replace(/https?:\/\/\S+/gi, "[ссылка скрыта]").slice(0, 400);
-    }
-
-    function cleanupListeners() {
+    function cleanup() {
       if (state.unsubRoom) { state.unsubRoom(); state.unsubRoom = null; }
       if (state.unsubMsgs) { state.unsubMsgs(); state.unsubMsgs = null; }
     }
 
     async function leaveRoom() {
-      cleanupListeners();
+      cleanup();
       const oldRoom = state.roomId;
       state.roomId = null;
       state.connected = false;
-      state.searching = false;
       if (oldRoom) {
         await update(ref(db, `rooms/${oldRoom}`), { status: "closed", leftBy: uid }).catch(() => {});
         await remove(ref(db, `queue/${uid}`)).catch(() => {});
@@ -238,21 +164,18 @@
     }
 
     function attachRoom(roomId, peerId) {
-      cleanupListeners();
+      cleanup();
       state.roomId = roomId;
-      state.searching = false;
       state.connected = true;
       state.streak += 1;
       renderStats();
-      el.status.textContent = `В диалоге • ${peerId.slice(0, 7)}`;
-      addMsg("Собеседник подключён.", "sys");
-      beep(740);
+      el.status.textContent = "Собеседник найден";
+      addMsg("Диалог начат.", "sys");
 
       state.unsubRoom = onValue(ref(db, `rooms/${roomId}/status`), (snap) => {
         if (snap.val() === "closed" && state.connected) {
-          addMsg("Собеседник вышел из чата.", "sys");
+          addMsg("Собеседник вышел.", "sys");
           leaveRoom();
-          el.status.textContent = "Диалог завершён";
         }
       });
 
@@ -260,44 +183,38 @@
       state.unsubMsgs = onValue(ref(db, `rooms/${roomId}/messages`), (snap) => {
         const val = snap.val() || {};
         Object.entries(val).forEach(([id, m]) => {
-          if (seen.has(id)) return;
+          if (seen.has(id) || m.sender === uid) return;
           seen.add(id);
-          if (m.sender === uid) return;
-          if (state.blocked.includes(m.sender)) return;
           if (m.type === "gift") {
-            state.coins += 5;
-            state.karma += 1;
+            state.coins += 5; state.karma += 1;
             renderStats();
-            addMsg("Собеседник отправил подарок 🎁 (+5 монет, +1 карма)", "sys");
+            addMsg("Собеседник отправил подарок 🎁", "sys");
           } else if (m.type === "like") {
             state.karma += 1;
             renderStats();
-            addMsg("Собеседник оценил диалог 👍 (+1 карма)", "sys");
+            addMsg("Собеседник поставил лайк 👍", "sys");
           } else {
             addMsg(m.text, "peer");
           }
-          beep(560);
         });
       });
     }
 
     async function findPeer() {
       await leaveRoom();
-      state.searching = true;
-      el.status.textContent = "Ищем собеседника...";
-      addMsg("Поиск пары...", "sys");
+      el.status.textContent = "Поиск собеседника...";
+      addMsg("Очередь поиска...", "sys");
 
       await set(ref(db, `queue/${uid}`), { uid, ts: Date.now() });
       const snap = await get(ref(db, "queue"));
       const q = snap.val() || {};
-      const candidate = Object.values(q).find((item) => item.uid !== uid && !state.blocked.includes(item.uid));
+      const candidate = Object.values(q).find(item => item.uid !== uid);
 
       if (candidate) {
-        const roomId = [uid, candidate.uid].sort().join("__") + "_" + Date.now().toString().slice(-5);
+        const roomId = [uid, candidate.uid].sort().join("__") + "_" + Date.now().toString().slice(-4);
         await set(ref(db, `rooms/${roomId}`), {
           users: { [uid]: true, [candidate.uid]: true },
-          status: "active",
-          createdAt: Date.now()
+          status: "active"
         });
         await remove(ref(db, `queue/${uid}`)).catch(() => {});
         await remove(ref(db, `queue/${candidate.uid}`)).catch(() => {});
@@ -307,8 +224,7 @@
           const rooms = rSnap.val() || {};
           for (const [roomId, r] of Object.entries(rooms)) {
             if (r.status === "active" && r.users && r.users[uid]) {
-              const peerId = Object.keys(r.users).find((k) => k !== uid) || "anon";
-              attachRoom(roomId, peerId);
+              attachRoom(roomId, "peer");
               break;
             }
           }
@@ -316,98 +232,42 @@
       }
     }
 
-    async function sendPayload(payload) {
-      if (!state.connected) {
-        openModal("Сначала нажми «Найти», чтобы подключиться к диалогу.");
-        return;
-      }
-      if (state.roomId) {
-        await push(ref(db, `rooms/${state.roomId}/messages`), { ...payload, sender: uid, ts: Date.now() });
-      }
-    }
+    document.addEventListener("pointerup", async (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.type === "submit") return;
 
-    async function handleAction(btn) {
-      const now = Date.now();
-      if (now - state.lastActionAt < 180) return;
-      state.lastActionAt = now;
-
-      const id = btn.id;
-      if (id === "closeModal") return closeModal();
-      if (id === "btnFind") return findPeer();
-      if (id === "btnNext") { await findPeer(); return; }
-      if (id === "btnStop") {
+      if (btn.id === "btnFind") {
+        findPeer();
+      } else if (btn.id === "btnNext") {
+        findPeer();
+      } else if (btn.id === "btnStop") {
         await leaveRoom();
         el.status.textContent = "Поиск остановлен";
-        addMsg("Вы вышли из чата.", "sys");
-        return;
-      }
-      if (id === "btnSound") {
-        state.sound = !state.sound;
-        btn.textContent = state.sound ? "🔊" : "🔇";
-        return;
-      }
-      if (id === "btnGift") {
-        if (!state.connected) return openModal("Нет активного собеседника.");
-        if (state.coins < 10) return openModal("Не хватает монет для подарка (нужно 10).");
+      } else if (btn.id === "btnGift" && state.connected && state.coins >= 10) {
         state.coins -= 10;
         state.karma += 2;
         renderStats();
-        addMsg("Вы отправили подарок 🎁 (-10 монет, +2 кармы)", "sys");
-        await sendPayload({ type: "gift", text: "🎁" });
-        return;
-      }
-      if (id === "btnLike") {
-        if (!state.connected) return openModal("Нет активного собеседника.");
+        addMsg("Вы отправили подарок 🎁", "sys");
+        await push(ref(db, `rooms/${state.roomId}/messages`), { type: "gift", sender: uid, ts: Date.now() });
+      } else if (btn.id === "btnLike" && state.connected) {
         state.karma += 1;
-        state.coins += 5;
         renderStats();
-        addMsg("Вы поставили лайк 👍 (+5 монет, +1 карма)", "sys");
-        await sendPayload({ type: "like", text: "👍" });
-        return;
-      }
-      if (id === "btnReport") {
-        if (!state.connected) return openModal("Некого репортить — диалог не активен.");
+        addMsg("Вы поставили лайк 👍", "sys");
+        await push(ref(db, `rooms/${state.roomId}/messages`), { type: "like", sender: uid, ts: Date.now() });
+      } else if (btn.id === "btnReport" && state.connected) {
         await push(ref(db, "reports"), { roomId: state.roomId, by: uid, ts: Date.now() }).catch(() => {});
-        addMsg("Жалоба отправлена. Диалог завершён.", "sys");
+        addMsg("Жалоба принята.", "sys");
         await leaveRoom();
-        el.status.textContent = "Собеседник заблокирован";
       }
-    }
-
-    document.addEventListener("pointerup", (e) => {
-      const btn = e.target.closest("button, [role='button'], .btn");
-      if (!btn || btn.type === "submit") return;
-      handleAction(btn);
     }, true);
-
-    el.modal.addEventListener("pointerup", (e) => {
-      if (e.target === el.modal) closeModal();
-    });
 
     el.msgForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const raw = el.msgInput.value.trim();
-      if (!raw) return;
-      const now = Date.now();
-      if (now - state.lastMsgAt < 700) {
-        el.debug.textContent = "Не так быстро — анти-спам.";
-        return;
-      }
-      state.lastMsgAt = now;
-      const text = sanitize(raw);
+      const text = el.msgInput.value.trim();
+      if (!text || !state.connected) return;
       el.msgInput.value = "";
       addMsg(text, "me");
-      await sendPayload({ type: "text", text });
-    });
-
-    window.addEventListener("beforeunload", () => {
-      if (state.roomId) {
-        update(ref(db, `rooms/${state.roomId}`), { status: "closed", leftBy: uid }).catch(() => {});
-      }
-    });
-
-    window.addEventListener("error", (e) => {
-      el.debug.textContent = "Ошибка: " + e.message;
+      await push(ref(db, `rooms/${state.roomId}/messages`), { type: "text", text, sender: uid, ts: Date.now() });
     });
 
     renderStats();
