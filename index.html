@@ -7,128 +7,53 @@
   <meta name="theme-color" content="#0b0d13" />
   <style>
     :root {
-      --bg: #0b0d13;
-      --panel: #131722;
-      --panel-2: #1a2030;
-      --text: #eef2ff;
-      --muted: #8b95b0;
-      --accent: #6c63ff;
-      --accent-2: #00e5a8;
-      --gold: #ffbe3b;
-      --mod: #38bdf8;
-      --ademka: #be123c;
-      --danger: #ff4d6d;
-      --border: rgba(255, 255, 255, 0.08);
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --gyro-x: 0deg;
-      --gyro-y: 0deg;
+      --bg: #0b0d13; --panel: #131722; --panel-2: #1a2030; --text: #eef2ff; --muted: #8b95b0;
+      --accent: #6c63ff; --accent-2: #00e5a8; --gold: #ffbe3b; --mod: #38bdf8; --ademka: #be123c;
+      --danger: #ff4d6d; --border: rgba(255, 255, 255, 0.08); --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --gyro-x: 0deg; --gyro-y: 0deg;
     }
-
-    body[data-theme="oled"] {
-      --bg: #000000;
-      --panel: #090b10;
-      --panel-2: #121620;
-      --border: rgba(255, 255, 255, 0.11);
-    }
-
-    body[data-theme="cyber"] {
-      --bg: #070b16;
-      --panel: #0e1629;
-      --panel-2: #15213d;
-      --accent: #00d4ff;
-      --accent-2: #ff2e93;
-      --border: rgba(0, 212, 255, 0.22);
-    }
-
+    body[data-theme="oled"] { --bg: #000000; --panel: #090b10; --panel-2: #121620; --border: rgba(255, 255, 255, 0.11); }
+    body[data-theme="cyber"] { --bg: #070b16; --panel: #0e1629; --panel-2: #15213d; --accent: #00d4ff; --accent-2: #ff2e93; --border: rgba(0, 212, 255, 0.22); }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      margin: 0;
-      height: 100dvh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-    }
-
+    html, body { margin: 0; height: 100dvh; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
     .app {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      max-width: 720px;
-      margin: 0 auto;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      background:
-        radial-gradient(circle at top right, rgba(108, 99, 255, 0.16), transparent 45%),
-        radial-gradient(circle at bottom left, rgba(0, 229, 168, 0.07), transparent 42%);
+      display: flex; flex-direction: column; height: 100dvh; max-width: 720px; margin: 0 auto;
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+      background: radial-gradient(circle at top right, rgba(108, 99, 255, 0.16), transparent 45%), radial-gradient(circle at bottom left, rgba(0, 229, 168, 0.07), transparent 42%);
     }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(19, 23, 34, 0.95);
-      backdrop-filter: blur(14px);
-      z-index: 20;
-    }
-
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 10px 12px; gap: 8px; border-bottom: 1px solid var(--border); background: rgba(19, 23, 34, 0.95); backdrop-filter: blur(14px); z-index: 20; }
     .brand { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 15px; flex: 1 1 100%; }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); animation: breathe 2.4s ease-in-out infinite; }
     @keyframes breathe { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.22); opacity: 1; } }
-
     .role-pill { display: none; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
     .role-pill.admin { display: inline-flex; color: #1c1404; background: linear-gradient(135deg, #ffe07d, var(--gold)); }
     .role-pill.mod { display: inline-flex; color: #041926; background: linear-gradient(135deg, #7dd3fc, var(--mod)); }
     .role-pill.ademka { display: inline-flex; color: #ffe4e6; background: linear-gradient(135deg, #9f1239, #4c0519); border: 1px solid rgba(251, 113, 133, 0.45); }
-
     .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; justify-content: space-between; }
-
-    .coin-badge {
-      font-size: 11.5px; font-weight: 700; color: var(--gold);
-      background: rgba(255, 190, 59, 0.12); padding: 5px 9px; border-radius: 999px;
-      border: 1px solid rgba(255, 190, 59, 0.35); white-space: nowrap; transition: transform 0.25s var(--ease);
-    }
+    .coin-badge { font-size: 11.5px; font-weight: 700; color: var(--gold); background: rgba(255, 190, 59, 0.12); padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(255, 190, 59, 0.35); white-space: nowrap; transition: transform 0.25s var(--ease); }
     .coin-badge.bump { transform: scale(1.12); }
-
     .online-badge { font-size: 11.5px; color: var(--muted); background: var(--panel-2); padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
-
-    .pill-btn {
-      display: none; align-items: center; gap: 4px; height: 29px; padding: 0 9px; border-radius: 999px;
-      border: 1px solid rgba(255, 190, 59, 0.45); background: rgba(255, 190, 59, 0.14); color: var(--gold);
-      font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
+    .pill-btn { display: none; align-items: center; gap: 4px; height: 29px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(255, 190, 59, 0.45); background: rgba(255, 190, 59, 0.14); color: var(--gold); font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .pill-btn.active { display: inline-flex; }
     .pill-btn .unread-dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
     .pill-btn.has-unread .unread-dot { display: inline-block; }
-
     .icon-btn { width: 31px; height: 31px; border-radius: 50%; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); display: grid; place-items: center; cursor: pointer; }
-
     .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; opacity: 0; transform: translateY(10px); transition: opacity 0.28s var(--ease), transform 0.28s var(--ease); }
     .screen.active { display: flex; }
     .screen.visible { opacity: 1; transform: translateY(0); }
-
     .lobby { padding: 14px 14px 28px; gap: 12px; overflow-y: auto; }
     .ban-box { display: none; background: rgba(255, 77, 109, 0.14); border: 1px solid rgba(255, 77, 109, 0.45); color: #ff9cb0; border-radius: 16px; padding: 12px 14px; font-size: 13px; }
     .ban-box.active { display: block; }
-
     .status-strip { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
     .status-chip { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
     .daily-row { display: flex; gap: 8px; flex-wrap: wrap; }
-
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 13px 14px; }
     .card h3 { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 8px 13px; border-radius: 12px; font-size: 13.5px; cursor: pointer; transition: transform 0.16s var(--ease); }
     .chip:active { transform: scale(0.95); }
     .chip.active { background: rgba(108, 99, 255, 0.26); border-color: var(--accent); font-weight: 600; }
-
     .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; gap: 10px; }
-
     .btn { width: 100%; border: 0; border-radius: 16px; padding: 13px; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: transform 0.18s var(--ease); }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -137,31 +62,23 @@
     .btn-gold { background: linear-gradient(135deg, #ffe07d, var(--gold)); color: #1c1404; }
     .btn-danger { background: rgba(255, 77, 109, 0.16); color: #ff859b; border: 1px solid rgba(255, 77, 109, 0.4); }
     .btn-danger.confirm { background: var(--danger); color: #fff; }
-
     .search-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
     .radar { position: relative; width: 112px; height: 112px; border-radius: 50%; border: 2px solid var(--accent); background: radial-gradient(circle, rgba(108, 99, 255, 0.25), transparent 70%); animation: pulse 1.8s var(--ease) infinite; }
     .radar::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed rgba(0, 229, 168, 0.55); animation: radarSpin 4s linear infinite; }
     @keyframes radarSpin { to { transform: rotate(360deg); } }
     @keyframes pulse { 0%, 100% { transform: scale(0.95); opacity: 0.72; } 50% { transform: scale(1.06); opacity: 1; } }
-
     .chat-bar { display: flex; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--panel); }
     .chat-bar button { flex: 1; padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-
     .watch-banner { display: none; justify-content: center; padding: 7px; font-size: 12.5px; font-weight: 800; color: #1c1404; background: linear-gradient(90deg, #ffe07d, #ffbe3b, #ffe07d); }
     .watch-banner.active { display: flex; }
-
     .peer-wallet-bar { display: none; padding: 6px; font-size: 12px; font-weight: 700; color: var(--gold); background: rgba(255, 190, 59, 0.07); text-align: center; border-bottom: 1px solid var(--border); }
     .peer-wallet-bar.active { display: block; }
-
     .staff-bar { display: none; gap: 5px; padding: 7px 12px; background: rgba(255, 190, 59, 0.08); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
     .staff-bar.active { display: flex; }
     .staff-bar button { flex: 1; min-width: 68px; padding: 6px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); background: var(--panel-2); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; }
-
     .mute-banner { display: none; padding: 7px; font-size: 12px; font-weight: 700; text-align: center; color: #ffd0dc; background: rgba(255, 77, 109, 0.22); }
     .mute-banner.active { display: block; }
-
     .messages { flex: 1; overflow-y: auto; padding: 24px 14px 18px; display: flex; flex-direction: column; gap: 18px; scroll-behavior: smooth; }
-
     .msg { position: relative; max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.42; word-wrap: break-word; animation: pop 0.22s var(--ease); user-select: none; touch-action: pan-y; }
     @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .msg.me { align-self: flex-end; background: linear-gradient(135deg, var(--accent), #7c5cff); color: #fff; border-bottom-right-radius: 4px; }
@@ -169,125 +86,72 @@
     .msg.sys { align-self: center; background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.12); font-size: 12px; font-weight: 600; padding: 6px 13px; border-radius: 999px; text-align: center; }
     .msg.gift-card { text-align: center; background: linear-gradient(135deg, rgba(108, 99, 255, 0.25), rgba(0, 229, 168, 0.14)); border: 1px solid rgba(255, 255, 255, 0.18); padding: 12px 16px; min-width: 184px; cursor: pointer; }
     .msg.frame-gift-card { text-align: center; background: linear-gradient(135deg, rgba(255, 190, 59, 0.18), rgba(159, 18, 57, 0.24)); border: 1px solid rgba(255, 224, 130, 0.45); padding: 13px 16px; min-width: 196px; cursor: pointer; }
-    .msg.highlight { outline: 2px solid var(--accent-2); }
-
     .frame-neon { border: 2px solid #38bdf8 !important; box-shadow: 0 0 16px rgba(56, 189, 248, 0.42); }
     .frame-gold { border: 2px solid #ffbe3b !important; box-shadow: 0 0 18px rgba(255, 190, 59, 0.48); }
     .frame-ruby { border: 2px solid #ff4d6d !important; box-shadow: 0 0 20px rgba(255, 77, 109, 0.52); }
     .frame-galaxy { border: 2px solid #c084fc !important; box-shadow: 0 0 24px rgba(192, 132, 252, 0.62); }
-
-    .frame-admin { position: relative; margin-top: 10px; background: linear-gradient(140deg, #2d1f07 0%, #4a310a 52%, #1e180c 100%) !important; border: 1.5px solid #ffd56b !important; box-shadow: 0 0 24px rgba(255, 190, 59, 0.45), inset 0 1px 0 rgba(255, 245, 196, 0.55); }
+    .frame-admin { position: relative; margin-top: 10px; background: linear-gradient(140deg, #2d1f07 0%, #4a310a 52%, #1e180c 100%) !important; border: 1.5px solid #ffd56b !important; box-shadow: 0 0 24px rgba(255, 190, 59, 0.45); }
     .frame-admin::after { content: "🛡 АДМИН"; position: absolute; top: -10px; right: 12px; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 900; color: #1c1404; background: linear-gradient(135deg, #fff0b3, #ffbe3b); pointer-events: none; }
-
-    .frame-mod { position: relative; margin-top: 10px; background: linear-gradient(140deg, #0b2236 0%, #103552 52%, #0a1929 100%) !important; border: 1.5px solid #7dd3fc !important; box-shadow: 0 0 22px rgba(56, 189, 248, 0.42), inset 0 1px 0 rgba(186, 230, 253, 0.5); }
+    .frame-mod { position: relative; margin-top: 10px; background: linear-gradient(140deg, #0b2236 0%, #103552 52%, #0a1929 100%) !important; border: 1.5px solid #7dd3fc !important; box-shadow: 0 0 22px rgba(56, 189, 248, 0.42); }
     .frame-mod::after { content: "⚖️ МОД"; position: absolute; top: -10px; right: 12px; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 900; color: #041926; background: linear-gradient(135deg, #bae6fd, #38bdf8); pointer-events: none; }
-
-    .frame-ademka { position: relative; margin-top: 10px; background: radial-gradient(circle at 20% 0%, rgba(251, 113, 133, 0.24), transparent 55%), linear-gradient(140deg, #3b0718 0%, #680d29 52%, #24040e 100%) !important; border: 1.5px solid #fb7185 !important; box-shadow: 0 0 26px rgba(190, 18, 60, 0.55), inset 0 1px 0 rgba(254, 205, 211, 0.42); }
+    .frame-ademka { position: relative; margin-top: 10px; background: radial-gradient(circle at 20% 0%, rgba(251, 113, 133, 0.24), transparent 55%), linear-gradient(140deg, #3b0718 0%, #680d29 52%, #24040e 100%) !important; border: 1.5px solid #fb7185 !important; box-shadow: 0 0 26px rgba(190, 18, 60, 0.55); }
     .frame-ademka::after { content: "♛ АДЕМКА"; position: absolute; top: -10px; right: 12px; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 900; color: #ffe4e6; background: linear-gradient(135deg, #9f1239, #4c0519); border: 1px solid rgba(251, 113, 133, 0.6); pointer-events: none; }
-
-    .frame-million {
-      position: relative; z-index: 2; overflow: visible; margin-top: 12px; padding: 12px 16px; border-radius: 18px;
-      background: radial-gradient(120% 90% at 15% 0%, rgba(255, 236, 170, 0.22), transparent 55%), radial-gradient(100% 100% at 90% 100%, rgba(0, 229, 168, 0.14), transparent 60%), linear-gradient(135deg, #1b1533 0%, #2c1c4d 48%, #102b3d 100%) !important;
-      border: 1.5px solid rgba(255, 224, 130, 0.95) !important; box-shadow: 0 0 26px rgba(255, 190, 59, 0.36), 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      animation: pop 0.22s var(--ease), millionAura 4s ease-in-out infinite;
-    }
-    .frame-million::before {
-      content: ""; position: absolute; inset: -4px; border-radius: 21px; z-index: -1; pointer-events: none;
-      background: linear-gradient(115deg, rgba(255, 241, 184, 0.85), rgba(255, 190, 59, 0.35), rgba(0, 229, 168, 0.32), rgba(168, 85, 247, 0.42), rgba(255, 224, 125, 0.9));
-      background-size: 240% 240%; filter: blur(5px); opacity: 0.72; animation: millionWave 6s ease-in-out infinite;
-    }
-    .frame-million::after {
-      content: "♛ 1 000 000"; position: absolute; top: -11px; right: 12px; padding: 2px 9px; border-radius: 999px;
-      font-size: 9.5px; font-weight: 900; color: #1c1203; background: linear-gradient(135deg, #fff5cc 0%, #ffcf56 52%, #e89b14 100%); pointer-events: none;
-    }
-    .frame-million .million-gloss { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
-    .frame-million .million-gloss::before {
-      content: ""; position: absolute; top: -40%; left: -65%; width: 48%; height: 180%; transform: rotate(22deg);
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent); animation: millionSweep 4.8s ease-in-out infinite;
-    }
-    @keyframes millionWave { 0%, 100% { background-position: 0% 50%; opacity: 0.58; } 50% { background-position: 100% 50%; opacity: 0.92; } }
-    @keyframes millionAura { 0%, 100% { box-shadow: 0 0 22px rgba(255, 190, 59, 0.32), 0 14px 30px rgba(0, 0, 0, 0.52); } 50% { box-shadow: 0 0 36px rgba(255, 190, 59, 0.58), 0 16px 36px rgba(108, 99, 255, 0.28); } }
-    @keyframes millionSweep { 0%, 62% { left: -65%; opacity: 0; } 75% { opacity: 1; } 100% { left: 135%; opacity: 0; } }
-
+    .frame-million { position: relative; z-index: 2; overflow: visible; margin-top: 12px; padding: 12px 16px; border-radius: 18px; background: linear-gradient(135deg, #1b1533 0%, #2c1c4d 48%, #102b3d 100%) !important; border: 1.5px solid rgba(255, 224, 130, 0.95) !important; box-shadow: 0 0 26px rgba(255, 190, 59, 0.36); }
+    .frame-million::after { content: "♛ 1 000 000"; position: absolute; top: -11px; right: 12px; padding: 2px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 900; color: #1c1203; background: linear-gradient(135deg, #fff5cc 0%, #ffcf56 52%, #e89b14 100%); pointer-events: none; }
     .gift-3d-wrap { perspective: 700px; display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 6px; }
-    .gift-3d {
-      position: relative; width: 58px; height: 58px; border-radius: 18px; transform-style: preserve-3d;
-      transform: rotateX(calc(var(--rx, 14deg) + var(--gyro-x))) rotateY(calc(var(--ry, -18deg) + var(--gyro-y)));
-      transition: transform 0.16s var(--ease);
-      background: radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.35));
-      border: 1px solid rgba(255, 255, 255, 0.28); display: grid; place-items: center;
-    }
+    .gift-3d { position: relative; width: 58px; height: 58px; border-radius: 18px; transform-style: preserve-3d; transform: rotateX(calc(var(--rx, 14deg) + var(--gyro-x))) rotateY(calc(var(--ry, -18deg) + var(--gyro-y))); transition: transform 0.16s var(--ease); background: radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.35)); border: 1px solid rgba(255, 255, 255, 0.28); display: grid; place-items: center; }
     .gift-3d span { font-size: 30px; transform: translateZ(14px); }
-
     .quote-box { font-size: 12px; padding: 6px 9px; border-radius: 10px; margin-bottom: 6px; background: rgba(0, 0, 0, 0.25); border-left: 3px solid var(--accent-2); cursor: pointer; }
     .msg-role { display: block; font-size: 10.5px; font-weight: 800; margin-bottom: 3px; text-transform: uppercase; }
-    .msg-role.admin { color: var(--gold); }
-    .msg-role.mod { color: var(--mod); }
-    .msg-role.ademka { color: #fb7185; }
+    .msg-role.admin { color: var(--gold); } .msg-role.mod { color: var(--mod); } .msg-role.ademka { color: #fb7185; }
     .msg-meta { display: flex; justify-content: flex-end; gap: 4px; font-size: 10.5px; opacity: 0.7; margin-top: 4px; }
     .read-tick.seen { color: var(--accent-2); opacity: 1; font-weight: 800; }
     .reactions-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
     .react-pill { font-size: 12px; padding: 2px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.14); }
-
     .reply-bar { display: none; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--panel-2); border-top: 1px solid var(--border); font-size: 12.5px; }
     .reply-bar.active { display: flex; }
     .typing { padding: 0 16px 6px; font-size: 12px; color: var(--accent-2); min-height: 18px; }
-
     .composer { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--panel); }
     .composer input { flex: 1; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 14px; padding: 12px 14px; font-size: 15px; outline: none; }
     .composer .gift-open-btn { background: rgba(255, 190, 59, 0.16); color: var(--gold); border: 1px solid rgba(255, 190, 59, 0.45); border-radius: 14px; padding: 0 12px; font-size: 18px; cursor: pointer; }
     .composer .send-btn { background: var(--accent); color: #fff; border: 0; border-radius: 14px; padding: 0 16px; font-size: 17px; font-weight: 700; cursor: pointer; }
-
     .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 7, 12, 0.72); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 480px; max-height: 86dvh; background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
     .modal h3 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
     .modal input, .modal textarea, .modal select { width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 11px 13px; font-size: 14.5px; outline: none; font-family: inherit; }
-
     .gifts-grid, .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     .gift-card-shop, .gallery-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 9px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
     .gc-sell-btn { border: 1px solid rgba(0, 229, 168, 0.45); background: rgba(0, 229, 168, 0.12); color: var(--accent-2); border-radius: 8px; padding: 4px 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
-
     .frames-list { display: flex; flex-direction: column; gap: 9px; }
     .frame-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); }
     .frame-item-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .frame-item-actions button { border: 0; border-radius: 10px; padding: 7px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .btn-gift-frame { background: rgba(0, 229, 168, 0.16) !important; color: var(--accent-2) !important; border: 1px solid rgba(0, 229, 168, 0.45) !important; }
     .try-preview-box { padding: 28px 14px 18px; border-radius: 16px; background: rgba(0, 0, 0, 0.28); border: 1px dashed var(--border); display: flex; justify-content: center; overflow: visible; }
-
     .dur-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .dur-btn { flex: 1; min-width: 58px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 700; cursor: pointer; }
     .dur-btn.active { border-color: var(--danger); background: rgba(255, 77, 109, 0.22); }
-
     .rooms-list { display: flex; flex-direction: column; gap: 8px; }
     .room-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); }
     .room-watch-btn { border: 0; border-radius: 10px; padding: 8px 12px; background: var(--gold); color: #1c1404; font-weight: 800; cursor: pointer; }
-
     .staff-feed { flex: 1; min-height: 180px; max-height: 300px; overflow-y: auto; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
     .staff-msg { padding: 8px 11px; border-radius: 12px; background: var(--panel-2); font-size: 13.5px; }
     .staff-msg.mine { align-self: flex-end; background: rgba(108, 99, 255, 0.28); }
-
     .reasons-list { display: flex; flex-direction: column; gap: 7px; }
     .reason-btn { text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); font-size: 13px; cursor: pointer; }
     .reason-btn.active { border-color: var(--danger); background: rgba(255, 77, 109, 0.18); }
-
     .gift-stage { position: fixed; inset: 0; z-index: 100; pointer-events: none; display: none; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(11, 13, 19, 0.88), rgba(11, 13, 19, 0.56) 78%); }
     .gift-stage.active { display: flex; }
     .gift-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .stage-badge { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 26px; border-radius: 26px; background: rgba(19, 23, 34, 0.92); border: 1px solid var(--gold); box-shadow: 0 0 42px rgba(255, 190, 59, 0.45); }
-    .stage-icon { font-size: 62px; }
-    .stage-title { font-size: 18px; font-weight: 900; }
-    .stage-sub { font-size: 12px; color: var(--gold); font-weight: 700; }
+    .stage-icon { font-size: 62px; } .stage-title { font-size: 18px; font-weight: 900; } .stage-sub { font-size: 12px; color: var(--gold); font-weight: 700; }
   </style>
 </head>
 <body data-theme="default">
 <div class="app">
   <header>
-    <div class="brand">
-      <span class="dot"></span>
-      <span>AnonChat</span>
-      <span class="role-pill" id="headerRoleBadge"></span>
-    </div>
+    <div class="brand"><span class="dot"></span><span>AnonChat</span><span class="role-pill" id="headerRoleBadge"></span></div>
     <div class="header-right">
       <button class="pill-btn" id="watchChatsBtn" type="button">👁 Чаты</button>
       <button class="pill-btn" id="staffChatBtn" type="button">💬 Стафф <span class="unread-dot"></span></button>
@@ -311,63 +175,17 @@
       <button class="btn btn-ghost" id="openMyGalleryBtn" style="flex:1 1 120px;padding:12px;font-size:14px;">🏆 Подарки</button>
       <button class="btn btn-ghost" id="openSelfShopBtn" style="display:none;flex:1 1 110px;padding:12px;font-size:14px;">🎁 Себе</button>
     </div>
-    <div class="card">
-      <h3>Тема оформления</h3>
-      <div class="chips" id="themeChips">
-        <button class="chip active" data-theme="default">Графит</button>
-        <button class="chip" data-theme="oled">OLED</button>
-        <button class="chip" data-theme="cyber">Кибер</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="toggle-row">
-        <span>Статус «прочитано»</span>
-        <input type="checkbox" id="readReceiptsToggle" checked />
-      </div>
-    </div>
-    <div class="card">
-      <h3>Ваш пол</h3>
-      <div class="chips" data-group="myGender">
-        <button class="chip active" data-val="m">Парень</button>
-        <button class="chip" data-val="f">Девушка</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Ваш возраст</h3>
-      <div class="chips" data-group="myAge">
-        <button class="chip" data-val="under18">&lt;18</button>
-        <button class="chip active" data-val="18-24">18–24</button>
-        <button class="chip" data-val="25-34">25–34</button>
-        <button class="chip" data-val="35+">35+</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Кого ищете</h3>
-      <div class="chips" data-group="wantGender">
-        <button class="chip active" data-val="any">Любой</button>
-        <button class="chip" data-val="m">Парень</button>
-        <button class="chip" data-val="f">Девушка</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Возраст собеседника</h3>
-      <div class="chips" data-group="wantAge">
-        <button class="chip active" data-val="any">Любой</button>
-        <button class="chip" data-val="under18">&lt;18</button>
-        <button class="chip" data-val="18-24">18–24</button>
-        <button class="chip" data-val="25-34">25–34</button>
-        <button class="chip" data-val="35+">35+</button>
-      </div>
-    </div>
+    <div class="card"><h3>Тема оформления</h3><div class="chips" id="themeChips"><button class="chip active" data-theme="default">Графит</button><button class="chip" data-theme="oled">OLED</button><button class="chip" data-theme="cyber">Кибер</button></div></div>
+    <div class="card"><div class="toggle-row"><span>Статус «прочитано»</span><input type="checkbox" id="readReceiptsToggle" checked /></div></div>
+    <div class="card"><h3>Ваш пол</h3><div class="chips" data-group="myGender"><button class="chip active" data-val="m">Парень</button><button class="chip" data-val="f">Девушка</button></div></div>
+    <div class="card"><h3>Ваш возраст</h3><div class="chips" data-group="myAge"><button class="chip" data-val="under18">&lt;18</button><button class="chip active" data-val="18-24">18–24</button><button class="chip" data-val="25-34">25–34</button><button class="chip" data-val="35+">35+</button></div></div>
+    <div class="card"><h3>Кого ищете</h3><div class="chips" data-group="wantGender"><button class="chip active" data-val="any">Любой</button><button class="chip" data-val="m">Парень</button><button class="chip" data-val="f">Девушка</button></div></div>
+    <div class="card"><h3>Возраст собеседника</h3><div class="chips" data-group="wantAge"><button class="chip active" data-val="any">Любой</button><button class="chip" data-val="under18">&lt;18</button><button class="chip" data-val="18-24">18–24</button><button class="chip" data-val="25-34">25–34</button><button class="chip" data-val="35+">35+</button></div></div>
     <button class="btn btn-primary" id="startSearchBtn">Найти собеседника</button>
   </section>
 
   <section class="screen" id="searchScreen">
-    <div class="search-box">
-      <div class="radar"></div>
-      <div style="font-size:17px;font-weight:600;">Ищем собеседника…</div>
-      <button class="btn btn-ghost" style="max-width:260px" id="cancelSearchBtn">Отменить поиск</button>
-    </div>
+    <div class="search-box"><div class="radar"></div><div style="font-size:17px;font-weight:600;">Ищем собеседника…</div><button class="btn btn-ghost" style="max-width:260px" id="cancelSearchBtn">Отменить поиск</button></div>
   </section>
 
   <section class="screen" id="chatScreen">
@@ -389,10 +207,7 @@
     <div class="mute-banner" id="muteBanner">🔇 На вас наложен мут: нельзя писать.</div>
     <div class="messages" id="messages"></div>
     <div class="typing" id="typingIndicator"></div>
-    <div class="reply-bar" id="replyBar">
-      <span id="replyPreviewText">Ответ…</span>
-      <button type="button" id="cancelReplyBtn" style="border:0;background:transparent;color:var(--muted);font-size:16px;">✕</button>
-    </div>
+    <div class="reply-bar" id="replyBar"><span id="replyPreviewText">Ответ…</span><button type="button" id="cancelReplyBtn" style="border:0;background:transparent;color:var(--muted);font-size:16px;">✕</button></div>
     <form class="composer" id="composer">
       <button type="button" class="gift-open-btn" id="openGiftsBtn">🎁</button>
       <input id="msgInput" type="text" placeholder="Сообщение… (админ: .р 500)" autocomplete="off" maxlength="500" />
@@ -402,100 +217,23 @@
 </div>
 
 <div class="gift-stage" id="giftStage"></div>
-
-<div class="modal-backdrop" id="framesModal">
-  <div class="modal">
-    <h3><span>✨ Рамки и дарение</span><button class="btn btn-ghost" type="button" id="framesCloseBtn" style="width:auto;padding:6px 10px;font-size:12px;">✕</button></h3>
-    <div class="try-preview-box"><div class="msg me" id="tryPreviewBubble">Пример сообщения с рамкой</div></div>
-    <div class="frames-list" id="framesList"></div>
-    <div id="framesError" style="color:#ff859b;font-size:12.5px;"></div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="roomsModal">
-  <div class="modal">
-    <h3><span>👁 Активные чаты</span><button class="btn btn-ghost" type="button" id="roomsCloseBtn" style="width:auto;padding:6px 10px;font-size:12px;">✕</button></h3>
-    <div class="rooms-list" id="roomsList"></div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="staffChatModal">
-  <div class="modal">
-    <h3><span>💬 Связь стаффа</span><button class="btn btn-ghost" type="button" id="staffChatCloseBtn" style="width:auto;padding:6px 10px;font-size:12px;">✕</button></h3>
-    <div class="staff-feed" id="staffFeed"></div>
-    <form id="staffForm" style="display:flex;gap:7px;">
-      <input id="staffInput" type="text" placeholder="Сообщение стаффу…" maxlength="400" autocomplete="off" />
-      <button class="btn btn-gold" type="submit" style="width:auto;padding:0 14px;">➤</button>
-    </form>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="banModal">
-  <div class="modal">
-    <h3>⛔ Выдать бан</h3>
-    <div class="dur-row" id="banDurations">
-      <button type="button" class="dur-btn" data-min="10">10м</button>
-      <button type="button" class="dur-btn active" data-min="30">30м</button>
-      <button type="button" class="dur-btn" data-min="60">1ч</button>
-      <button type="button" class="dur-btn" data-min="1440">24ч</button>
-    </div>
-    <input id="customBanMin" type="number" min="1" max="43200" placeholder="Свой срок в минутах" />
-    <div style="display:flex;gap:8px;"><button class="btn btn-ghost" type="button" id="banCancelBtn">Отмена</button><button class="btn btn-danger confirm" type="button" id="banConfirmBtn">Забанить</button></div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="roleModal">
-  <div class="modal">
-    <h3>🔑 Вход по коду</h3>
-    <input id="roleCodeInput" type="password" placeholder="Код доступа…" autocomplete="off" inputmode="numeric" />
-    <div id="roleError" style="color:#ff859b;font-size:12.5px;"></div>
-    <div style="display:flex;gap:8px;"><button class="btn btn-ghost" type="button" id="roleCloseBtn">Закрыть</button><button class="btn btn-gold" type="button" id="roleSubmitBtn">Войти</button><button class="btn btn-danger" type="button" id="roleLogoutBtn" style="display:none;">Снять</button></div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="giftsModal">
-  <div class="modal">
-    <h3><span id="giftsModalTitle">🎁 3D Подарки</span><span style="font-size:13px;color:var(--gold);" id="giftsBalanceLabel">🪙 0</span></h3>
-    <select id="giftTierFilter"><option value="all">Все подарки</option><option value="cheap">До 150 🪙</option><option value="mid">150 – 2 500 🪙</option><option value="vip">VIP 2 500+ 🪙</option></select>
-    <div class="gifts-grid" id="giftsGrid"></div>
-    <div id="giftsError" style="color:#ff859b;font-size:12.5px;"></div>
-    <button class="btn btn-ghost" type="button" id="giftsCloseBtn">Закрыть</button>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="galleryModal">
-  <div class="modal">
-    <h3>🏆 Галерея подарков</h3>
-    <div class="gallery-grid" id="galleryGrid"></div>
-    <button class="btn btn-ghost" type="button" id="galleryCloseBtn">Закрыть</button>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="reportModal">
-  <div class="modal">
-    <h3>⚠️ Жалоба</h3>
-    <div class="reasons-list" id="reportReasons">
-      <button type="button" class="reason-btn active" data-reason="Спам / реклама">📢 Спам / реклама</button>
-      <button type="button" class="reason-btn" data-reason="Оскорбления / токсичность">🤬 Оскорбления / токсичность</button>
-      <button type="button" class="reason-btn" data-reason="18+ / неприемлемый контент">🔞 18+ / неприемлемый контент</button>
-      <button type="button" class="reason-btn" data-reason="Мошенничество / ссылки">🎣 Мошенничество / ссылки</button>
-    </div>
-    <textarea id="reportNote" rows="2" maxlength="200" placeholder="Комментарий…"></textarea>
-    <div style="display:flex;gap:8px;"><button class="btn btn-ghost" type="button" id="reportCancelBtn">Отмена</button><button class="btn btn-danger confirm" type="button" id="reportConfirmBtn">Отправить</button></div>
-  </div>
-</div>
+<div class="modal-backdrop" id="framesModal"><div class="modal"><h3><span>✨ Рамки и дарение</span><button class="btn btn-ghost" type="button" id="framesCloseBtn" style="width:auto;padding:6px 10px;font-size:12px;">✕</button></h3><div class="try-preview-box"><div class="msg me" id="tryPreviewBubble">Пример сообщения с рамкой</div></div><div class="frames-list" id="framesList"></div><div id="framesError" style="color:#ff859b;font-size:12.5px;"></div></div></div>
+<div class="modal-backdrop" id="roomsModal"><div class="modal"><h3><span>👁 Активные чаты</span><button class="btn btn-ghost" type="button" id="roomsCloseBtn" style="width:auto;padding:6px 10px;font-size:12px;">✕</button></h3><div class="rooms-list" id="roomsList"></div></div></div>
+<div class="modal-backdrop" id="staffChatModal"><div class="modal"><h3><span>💬 Связь стаффа</span><button class="btn btn-ghost" type="button" id="staffChatCloseBtn" style="width:auto;padding:6px 10px;font-size:12px;">✕</button></h3><div class="staff-feed" id="staffFeed"></div><form id="staffForm" style="display:flex;gap:7px;"><input id="staffInput" type="text" placeholder="Сообщение стаффу…" maxlength="400" autocomplete="off" /><button class="btn btn-gold" type="submit" style="width:auto;padding:0 14px;">➤</button></form></div></div>
+<div class="modal-backdrop" id="banModal"><div class="modal"><h3>⛔ Выдать бан</h3><div class="dur-row" id="banDurations"><button type="button" class="dur-btn" data-min="10">10м</button><button type="button" class="dur-btn active" data-min="30">30м</button><button type="button" class="dur-btn" data-min="60">1ч</button><button type="button" class="dur-btn" data-min="1440">24ч</button></div><input id="customBanMin" type="number" min="1" max="43200" placeholder="Свой срок в минутах" /><div style="display:flex;gap:8px;"><button class="btn btn-ghost" type="button" id="banCancelBtn">Отмена</button><button class="btn btn-danger confirm" type="button" id="banConfirmBtn">Забанить</button></div></div></div>
+<div class="modal-backdrop" id="roleModal"><div class="modal"><h3>🔑 Вход по коду</h3><input id="roleCodeInput" type="password" placeholder="Код доступа…" autocomplete="off" inputmode="numeric" /><div id="roleError" style="color:#ff859b;font-size:12.5px;"></div><div style="display:flex;gap:8px;"><button class="btn btn-ghost" type="button" id="roleCloseBtn">Закрыть</button><button class="btn btn-gold" type="button" id="roleSubmitBtn">Войти</button><button class="btn btn-danger" type="button" id="roleLogoutBtn" style="display:none;">Снять</button></div></div></div>
+<div class="modal-backdrop" id="giftsModal"><div class="modal"><h3><span id="giftsModalTitle">🎁 3D Подарки</span><span style="font-size:13px;color:var(--gold);" id="giftsBalanceLabel">🪙 0</span></h3><select id="giftTierFilter"><option value="all">Все подарки</option><option value="cheap">До 150 🪙</option><option value="mid">150 – 2 500 🪙</option><option value="vip">VIP 2 500+ 🪙</option></select><div class="gifts-grid" id="giftsGrid"></div><div id="giftsError" style="color:#ff859b;font-size:12.5px;"></div><button class="btn btn-ghost" type="button" id="giftsCloseBtn">Закрыть</button></div></div>
+<div class="modal-backdrop" id="galleryModal"><div class="modal"><h3>🏆 Галерея подарков</h3><div class="gallery-grid" id="galleryGrid"></div><button class="btn btn-ghost" type="button" id="galleryCloseBtn">Закрыть</button></div></div>
+<div class="modal-backdrop" id="reportModal"><div class="modal"><h3>⚠️ Жалоба</h3><div class="reasons-list" id="reportReasons"><button type="button" class="reason-btn active" data-reason="Спам / реклама">📢 Спам / реклама</button><button type="button" class="reason-btn" data-reason="Оскорбления / токсичность">🤬 Оскорбления / токсичность</button><button type="button" class="reason-btn" data-reason="18+ / неприемлемый контент">🔞 18+ / неприемлемый контент</button><button type="button" class="reason-btn" data-reason="Мошенничество / ссылки">🎣 Мошенничество / ссылки</button></div><textarea id="reportNote" rows="2" maxlength="200" placeholder="Комментарий…"></textarea><div style="display:flex;gap:8px;"><button class="btn btn-ghost" type="button" id="reportCancelBtn">Отмена</button><button class="btn btn-danger confirm" type="button" id="reportConfirmBtn">Отправить</button></div></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
   const firebaseConfig = {
-    apiKey: "AIzaSyCMA3rUd_r88LRALzFGOmI051bqU0-lFIY",
-    authDomain: "anonim-51fae.firebaseapp.com",
+    apiKey: "AIzaSyCMA3rUd_r88LRALzFGOmI051bqU0-lFIY", authDomain: "anonim-51fae.firebaseapp.com",
     databaseURL: "https://anonim-51fae-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "anonim-51fae",
-    storageBucket: "anonim-51fae.firebasestorage.app",
-    messagingSenderId: "1058710748439",
-    appId: "1:1058710748439:web:c89478f50b2fb9b51d0b52"
+    projectId: "anonim-51fae", storageBucket: "anonim-51fae.firebasestorage.app",
+    messagingSenderId: "1058710748439", appId: "1:1058710748439:web:c89478f50b2fb9b51d0b52"
   };
 
   const ROLE_CODES = { "0055": "admin", "1985": "mod", "1678": "ademka" };
@@ -550,15 +288,11 @@
   const savedTheme = localStorage.getItem("anonchat_theme") || "default";
   document.body.dataset.theme = savedTheme;
   document.querySelectorAll("#themeChips .chip").forEach(b => b.classList.toggle("active", b.dataset.theme === savedTheme));
-  $("themeChips").addEventListener("click", e => {
-    const b = e.target.closest(".chip"); if (!b) return;
-    document.body.dataset.theme = b.dataset.theme; localStorage.setItem("anonchat_theme", b.dataset.theme);
-    document.querySelectorAll("#themeChips .chip").forEach(x => x.classList.toggle("active", x === b));
-  });
+  $("themeChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; document.body.dataset.theme = b.dataset.theme; localStorage.setItem("anonchat_theme", b.dataset.theme); document.querySelectorAll("#themeChips .chip").forEach(x => x.classList.toggle("active", x === b)); });
 
   const prefs = { myGender: "m", myAge: "18-24", wantGender: "any", wantAge: "any" };
   let currentRoomId = null, currentPeerId = null, isObserverMode = false, roomRef = null;
-  let peerProfileRef = null, peerReadRef = null, typingRef = null, typingTimer = null, staffFeedRef = null;
+  let peerProfileRef = null, peerReadRef = null, typingRef = null, typingTimer = null, staffFeedRef = null, ademkaPayoutsRef = null;
   let peerReadAt = 0, selectedReply = null, selectedBanMinutes = 30, giftsSelfOnlyMode = false;
   let selectedReportReason = "Спам / реклама", reportedInRoom = false, stopTimer = null;
   let announcedStaffInRoom = false, isMuted = false, soundEnabled = true, audioCtx = null;
@@ -570,10 +304,33 @@
   const canGiftSelf = () => myRole === "admin" || myRole === "mod" || myRole === "ademka";
 
   function syncAdemkaPresence() {
-    if (myRole === "ademka") db.ref("ademkaUsers/" + uid).set({ active: true, updatedAt: Date.now() }).catch(() => {});
-    else db.ref("ademkaUsers/" + uid).remove().catch(() => {});
+    const ref = db.ref("ademkaUsers/" + uid);
+    const regRef = db.ref("ademkaRegistry/" + uid);
+    if (myRole === "ademka") {
+      ref.set({ active: true, updatedAt: Date.now() }).catch(() => {});
+      ref.onDisconnect().remove().catch(() => {});
+      regRef.set({ active: true, updatedAt: Date.now() }).catch(() => {});
+    } else {
+      ref.onDisconnect().cancel().catch(() => {});
+      ref.remove().catch(() => {});
+    }
   }
-  syncAdemkaPresence();
+
+  function attachAdemkaAutoPayouts() {
+    if (ademkaPayoutsRef) { ademkaPayoutsRef.off(); ademkaPayoutsRef = null; }
+    if (myRole !== "ademka") return;
+    ademkaPayoutsRef = db.ref("ademkaPayouts/" + uid);
+    ademkaPayoutsRef.on("child_added", async snap => {
+      const p = snap.val(); const amount = Number(p?.amount || 0);
+      if (!amount) { await snap.ref.remove().catch(() => {}); return; }
+      coins = Math.max(0, coins + amount);
+      localStorage.setItem("anonchat_coins", String(coins));
+      syncCoinsUI(); persistProfile();
+      db.ref("coinLedger/" + uid).push({ delta: amount, source: "ademka_auto_commission", from: p.from || "unknown", ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+      playGiftAnimation("diamond", `+${amount.toLocaleString("ru-RU")} 🪙`, "Авто-комиссия Адемки");
+      await snap.ref.remove().catch(() => {});
+    });
+  }
 
   function canUseFrame(frame) {
     if (!frame) return false;
@@ -587,18 +344,15 @@
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
       osc.type = type; osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
       osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration);
     } catch (_) {}
   }
 
   window.addEventListener("deviceorientation", e => {
     if (e.beta == null || e.gamma == null) return;
-    const gx = Math.max(-14, Math.min(14, (e.beta - 45) * 0.25));
-    const gy = Math.max(-18, Math.min(18, e.gamma * 0.35));
-    document.documentElement.style.setProperty("--gyro-x", gx.toFixed(1) + "deg");
-    document.documentElement.style.setProperty("--gyro-y", gy.toFixed(1) + "deg");
+    document.documentElement.style.setProperty("--gyro-x", Math.max(-14, Math.min(14, (e.beta - 45) * 0.25)).toFixed(1) + "deg");
+    document.documentElement.style.setProperty("--gyro-y", Math.max(-18, Math.min(18, e.gamma * 0.35)).toFixed(1) + "deg");
     $("gyroStatusChip").textContent = "📐 Гироскоп: активен";
   }, { passive: true });
 
@@ -606,49 +360,20 @@
   window.addEventListener("online", updateNetworkStatus); window.addEventListener("offline", updateNetworkStatus); updateNetworkStatus();
 
   function updateDailyTimerChip() {
-    const last = Number(localStorage.getItem("anonchat_last_daily") || 0);
-    const rem = 86400000 - (Date.now() - last);
+    const last = Number(localStorage.getItem("anonchat_last_daily") || 0); const rem = 86400000 - (Date.now() - last);
     if (isStaff() || rem <= 0) $("dailyTimerChip").textContent = "🎁 Бонус: готов";
     else $("dailyTimerChip").textContent = `🎁 Бонус: ${Math.floor(rem / 3600000)}ч ${Math.floor((rem % 3600000) / 60000)}м`;
   }
   updateDailyTimerChip(); setInterval(updateDailyTimerChip, 60000);
 
-  function gift3dHtml(giftId, emoji) {
-    const meta = GIFT_MAP[giftId] || { color: "#6c63ff", emoji: emoji || "🎁" };
-    return `<div class="gift-3d-wrap"><div class="gift-3d" style="--g-color:${meta.color};"><span>${emoji || meta.emoji}</span></div></div>`;
-  }
-
-  function attachMillionGloss(el, frameId) {
-    if (frameId === "million" && !el.querySelector(".million-gloss")) {
-      const gloss = document.createElement("span"); gloss.className = "million-gloss"; el.appendChild(gloss);
-    }
-  }
-
-  function showScreen(name) {
-    const map = { lobby: $("lobbyScreen"), search: $("searchScreen"), chat: $("chatScreen") };
-    Object.values(map).forEach(el => el.classList.remove("visible"));
-    setTimeout(() => { Object.entries(map).forEach(([k, el]) => el.classList.toggle("active", k === name)); requestAnimationFrame(() => map[name].classList.add("visible")); }, 110);
-  }
-
-  function syncCoinsUI() {
-    const txt = isStaff() ? "🪙 ∞" : `🪙 ${coins.toLocaleString("ru-RU")}`;
-    $("coinBalance").textContent = txt; $("giftsBalanceLabel").textContent = txt;
-    $("coinBalance").classList.add("bump"); setTimeout(() => $("coinBalance").classList.remove("bump"), 250);
-  }
-
-  function persistProfile() {
-    db.ref("users/" + uid + "/profile").update({ coins, role: myRole, frame: myFrame, deviceHash, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
-  }
-
-  function addCoins(delta, source = "ui") {
-    if (!isStaff()) { coins = Math.max(0, coins + delta); localStorage.setItem("anonchat_coins", String(coins)); }
-    syncCoinsUI(); persistProfile();
-    db.ref("coinLedger/" + uid).push({ delta, source, ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
-  }
+  function gift3dHtml(giftId, emoji) { const meta = GIFT_MAP[giftId] || { color: "#6c63ff", emoji: emoji || "🎁" }; return `<div class="gift-3d-wrap"><div class="gift-3d" style="--g-color:${meta.color};"><span>${emoji || meta.emoji}</span></div></div>`; }
+  function showScreen(name) { const map = { lobby: $("lobbyScreen"), search: $("searchScreen"), chat: $("chatScreen") }; Object.values(map).forEach(el => el.classList.remove("visible")); setTimeout(() => { Object.entries(map).forEach(([k, el]) => el.classList.toggle("active", k === name)); requestAnimationFrame(() => map[name].classList.add("visible")); }, 110); }
+  function syncCoinsUI() { const txt = isStaff() ? "🪙 ∞" : `🪙 ${coins.toLocaleString("ru-RU")}`; $("coinBalance").textContent = txt; $("giftsBalanceLabel").textContent = txt; $("coinBalance").classList.add("bump"); setTimeout(() => $("coinBalance").classList.remove("bump"), 250); }
+  function persistProfile() { db.ref("users/" + uid + "/profile").update({ coins, role: myRole, frame: myFrame, deviceHash, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {}); }
+  function addCoins(delta, source = "ui") { if (!isStaff()) { coins = Math.max(0, coins + delta); localStorage.setItem("anonchat_coins", String(coins)); } syncCoinsUI(); persistProfile(); db.ref("coinLedger/" + uid).push({ delta, source, ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {}); }
 
   function syncRoleUI() {
-    const badge = $("headerRoleBadge"); badge.className = "role-pill";
-    $("roleLogoutBtn").style.display = myRole === "user" ? "none" : "block";
+    const badge = $("headerRoleBadge"); badge.className = "role-pill"; $("roleLogoutBtn").style.display = myRole === "user" ? "none" : "block";
     if (myRole === "admin") { badge.textContent = "🛡 АДМИН"; badge.classList.add("admin"); }
     else if (myRole === "mod") { badge.textContent = "⚖️ МОД"; badge.classList.add("mod"); }
     else if (myRole === "ademka") { badge.textContent = "♛ АДЕМКА"; badge.classList.add("ademka"); }
@@ -657,7 +382,7 @@
     $("cmdRainBtn").style.display = isAdmin() ? "inline-block" : "none"; $("peerWalletBar").classList.toggle("active", isAdmin() && Boolean(currentRoomId));
     syncCoinsUI(); updateDailyTimerChip();
   }
-  syncRoleUI();
+  syncRoleUI(); syncAdemkaPresence(); attachAdemkaAutoPayouts();
 
   function playGiftAnimation(giftId, customTitle = "", customSub = "") {
     const meta = GIFT_MAP[giftId] || { emoji: "✨", name: customTitle || "Рамка", color: "#ffbe3b" };
@@ -671,18 +396,13 @@
     const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
     const particles = Array.from({ length: 48 }, (_, i) => ({ angle: (Math.PI * 2 * i) / 48, speed: 2.5 + Math.random() * 3.5, size: 4 + Math.random() * 5 }));
     const start = performance.now();
-    function frame(now) {
-      const t = Math.min(1, (now - start) / 1700); ctx.clearRect(0, 0, innerWidth, innerHeight);
-      particles.forEach(p => { ctx.fillStyle = meta.color; ctx.globalAlpha = 1 - t; const dist = t * 220 * (p.speed / 4); ctx.beginPath(); ctx.arc(innerWidth / 2 + Math.cos(p.angle) * dist, innerHeight / 2 + Math.sin(p.angle) * dist, p.size, 0, Math.PI * 2); ctx.fill(); });
-      if (t < 1) stageRaf = requestAnimationFrame(frame);
-    }
+    function frame(now) { const t = Math.min(1, (now - start) / 1700); ctx.clearRect(0, 0, innerWidth, innerHeight); particles.forEach(p => { ctx.fillStyle = meta.color; ctx.globalAlpha = 1 - t; const dist = t * 220 * (p.speed / 4); ctx.beginPath(); ctx.arc(innerWidth / 2 + Math.cos(p.angle) * dist, innerHeight / 2 + Math.sin(p.angle) * dist, p.size, 0, Math.PI * 2); ctx.fill(); }); if (t < 1) stageRaf = requestAnimationFrame(frame); }
     stageRaf = requestAnimationFrame(frame); stageTimer = setTimeout(() => { stage.className = "gift-stage"; stage.innerHTML = ""; }, 1750);
   }
 
   function renderFramesModal() {
     $("framesError").textContent = "";
     const bubble = $("tryPreviewBubble"); bubble.className = "msg me " + (FRAME_MAP[myFrame]?.cls || "");
-    bubble.querySelector(".million-gloss")?.remove(); attachMillionGloss(bubble, myFrame);
     const visibleFrames = FRAMES.filter(f => !f.roleOnly || f.roleOnly === myRole || isAdmin());
     const canGiftInRoom = Boolean(roomRef && !isObserverMode);
     $("framesList").innerHTML = visibleFrames.map(f => {
@@ -696,23 +416,16 @@
   }
 
   $("framesList").addEventListener("click", async e => {
-    const t = e.target.closest("[data-try]")?.dataset.try;
-    if (t) { const bubble = $("tryPreviewBubble"); bubble.className = "msg me " + (FRAME_MAP[t]?.cls || ""); bubble.querySelector(".million-gloss")?.remove(); attachMillionGloss(bubble, t); return; }
+    const t = e.target.closest("[data-try]")?.dataset.try; if (t) { $("tryPreviewBubble").className = "msg me " + (FRAME_MAP[t]?.cls || ""); return; }
     const eq = e.target.closest("[data-equip]")?.dataset.equip;
-    if (eq) { const f = FRAME_MAP[eq]; if (!canUseFrame(f)) { $("framesError").textContent = "Эта рамка недоступна для вашей роли."; return; } myFrame = eq; localStorage.setItem("anonchat_frame", eq); persistProfile(); renderFramesModal(); return; }
+    if (eq) { const f = FRAME_MAP[eq]; if (!canUseFrame(f)) { $("framesError").textContent = "Эта рамка недоступна."; return; } myFrame = eq; localStorage.setItem("anonchat_frame", eq); persistProfile(); renderFramesModal(); return; }
     const buy = e.target.closest("[data-buy]")?.dataset.buy;
-    if (buy) {
-      const f = FRAME_MAP[buy]; if (!f || f.roleOnly) return;
-      if (!isStaff() && coins < f.price) { $("framesError").textContent = "Недостаточно монет."; return; }
-      if (!isStaff()) addCoins(-f.price, "frame:" + f.id);
-      if (!ownedFrames.includes(f.id)) { ownedFrames.push(f.id); localStorage.setItem("anonchat_owned_frames", JSON.stringify(ownedFrames)); }
-      myFrame = f.id; localStorage.setItem("anonchat_frame", f.id); persistProfile(); renderFramesModal(); return;
-    }
+    if (buy) { const f = FRAME_MAP[buy]; if (!f || f.roleOnly) return; if (!isStaff() && coins < f.price) { $("framesError").textContent = "Недостаточно монет."; return; } if (!isStaff()) addCoins(-f.price, "frame:" + f.id); if (!ownedFrames.includes(f.id)) { ownedFrames.push(f.id); localStorage.setItem("anonchat_owned_frames", JSON.stringify(ownedFrames)); } myFrame = f.id; localStorage.setItem("anonchat_frame", f.id); persistProfile(); renderFramesModal(); return; }
     const giftBtn = e.target.closest("[data-gift-frame]");
     if (giftBtn && roomRef && !isObserverMode) {
       const fid = giftBtn.dataset.giftFrame; const f = FRAME_MAP[fid]; if (!f) return;
       const cost = f.roleOnly ? 0 : Number(giftBtn.dataset.cost || 0);
-      if (!isStaff() && coins < cost) { $("framesError").textContent = "Недостаточно монет для подарка рамки."; return; }
+      if (!isStaff() && coins < cost) { $("framesError").textContent = "Недостаточно монет."; return; }
       if (!isStaff() && cost > 0) addCoins(-cost, "gift_frame:" + fid);
       await roomRef.child("messages").push({ type: "frame_gift", sender: uid, role: myRole, frameId: f.id, frameName: f.name, icon: f.icon, claimedBy: null, ts: firebase.database.ServerValue.TIMESTAMP });
       playGiftAnimation("diamond", `Рамка «${f.name}»`, "Подарена в чат"); $("framesModal").classList.remove("open");
@@ -723,11 +436,7 @@
   $("openFramesChatBtn").addEventListener("click", () => { renderFramesModal(); $("framesModal").classList.add("open"); });
   $("framesCloseBtn").addEventListener("click", () => $("framesModal").classList.remove("open"));
 
-  function saveInventory() {
-    localStorage.setItem("anonchat_inventory", JSON.stringify(myInventory));
-    db.ref("inventories/" + uid).set(myInventory).catch(() => {});
-    if (roomRef && !isObserverMode) roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
-  }
+  function saveInventory() { localStorage.setItem("anonchat_inventory", JSON.stringify(myInventory)); db.ref("inventories/" + uid).set(myInventory).catch(() => {}); if (roomRef && !isObserverMode) roomRef.child("showcases/" + uid).set(myInventory).catch(() => {}); }
 
   function bind3dTilt(root) {
     root.querySelectorAll(".gift-3d").forEach(el => {
@@ -738,8 +447,7 @@
 
   function renderGifts() {
     const grid = $("giftsGrid"); grid.innerHTML = "";
-    const inChat = Boolean(roomRef && !isObserverMode);
-    const showSelf = giftsSelfOnlyMode && canGiftSelf() && !inChat;
+    const inChat = Boolean(roomRef && !isObserverMode); const showSelf = giftsSelfOnlyMode && canGiftSelf() && !inChat;
     const filtered = GIFTS.filter(g => giftTier === "cheap" ? g.price < 150 : giftTier === "mid" ? g.price >= 150 && g.price < 2500 : giftTier === "vip" ? g.price >= 2500 : true);
     $("giftsModalTitle").textContent = showSelf ? `🎁 3D Себе (${filtered.length})` : `🎁 3D Подарки (${filtered.length})`;
     filtered.forEach(g => {
@@ -764,18 +472,19 @@
     const item = myInventory[key]; if (!item || item.count <= 0) return;
     const meta = GIFT_MAP[item.id || key] || { price: 10 };
     const payout = Math.max(1, Math.floor(meta.price * 0.8));
-    const commission = Math.max(0, meta.price - payout);
+    const commission = Math.max(1, meta.price - payout);
     item.count -= 1; if (item.count <= 0) delete myInventory[key];
     saveInventory(); addCoins(payout, "sell:" + key);
-    if (commission > 0) {
-      db.ref("ademkaPool/commission").transaction(cur => (Number(cur) || 0) + commission).catch(() => {});
-      const snap = await db.ref("ademkaUsers").once("value").catch(() => null);
-      const ademkas = Object.keys(snap?.val() || {});
-      if (ademkas.length) {
-        const share = Math.max(1, Math.floor(commission / ademkas.length));
-        await Promise.all(ademkas.map(aid => db.ref("ademkaPayouts/" + aid).push({ amount: share, from: uid, ts: Date.now() }).catch(() => {})));
+    try {
+      await db.ref("ademkaPool/commission").transaction(cur => (Number(cur) || 0) + commission);
+      const [usersSnap, regSnap] = await Promise.all([db.ref("ademkaUsers").once("value").catch(() => null), db.ref("ademkaRegistry").once("value").catch(() => null)]);
+      const activeIds = Object.entries(usersSnap?.val() || {}).filter(([, v]) => v && v.active === true).map(([id]) => id);
+      const recipients = Array.from(new Set([...activeIds, ...Object.keys(regSnap?.val() || {})]));
+      if (recipients.length) {
+        const share = Math.max(1, Math.floor(commission / recipients.length));
+        await Promise.allSettled(recipients.map(aid => db.ref("ademkaPayouts/" + aid).push({ amount: share, from: uid, giftId: item.id || key, ts: firebase.database.ServerValue.TIMESTAMP })));
       }
-    }
+    } catch (err) { console.warn("Авто-комиссия:", err); }
     renderGallery(myInventory);
   }
 
@@ -796,18 +505,14 @@
 
   $("roleMenuBtn").addEventListener("click", () => { $("roleError").textContent = ""; $("roleCodeInput").value = ""; $("roleModal").classList.add("open"); });
   $("roleCloseBtn").addEventListener("click", () => $("roleModal").classList.remove("open"));
-
   $("roleSubmitBtn").addEventListener("click", async () => {
-    const r = ROLE_CODES[$("roleCodeInput").value.trim()];
-    if (!r) { $("roleError").textContent = "Неверный код."; return; }
-    myRole = r; localStorage.setItem("anonchat_role", myRole); syncAdemkaPresence(); persistProfile(); syncRoleUI(); $("roleModal").classList.remove("open");
+    const r = ROLE_CODES[$("roleCodeInput").value.trim()]; if (!r) { $("roleError").textContent = "Неверный код."; return; }
+    myRole = r; localStorage.setItem("anonchat_role", myRole); syncAdemkaPresence(); attachAdemkaAutoPayouts(); persistProfile(); syncRoleUI(); $("roleModal").classList.remove("open");
     if (roomRef && !isObserverMode && !announcedStaffInRoom && STAFF_ENTER_TEXT[myRole]) { announcedStaffInRoom = true; await roomRef.child("messages").push({ type: "sys", text: STAFF_ENTER_TEXT[myRole], ts: firebase.database.ServerValue.TIMESTAMP }); }
   });
-
-  $("roleLogoutBtn").addEventListener("click", () => { myRole = "user"; localStorage.removeItem("anonchat_role"); syncAdemkaPresence(); persistProfile(); syncRoleUI(); $("roleModal").classList.remove("open"); });
+  $("roleLogoutBtn").addEventListener("click", () => { myRole = "user"; localStorage.removeItem("anonchat_role"); syncAdemkaPresence(); attachAdemkaAutoPayouts(); persistProfile(); syncRoleUI(); $("roleModal").classList.remove("open"); });
 
   db.ref("coinGrants/" + uid).on("child_added", async snap => { const g = snap.val(); if (!g?.amount) return; addCoins(Number(g.amount), "admin_grant"); playGiftAnimation("trophy", `+${Number(g.amount).toLocaleString("ru-RU")} 🪙`, "Дождь монет"); await snap.ref.remove().catch(() => {}); });
-  db.ref("ademkaPayouts/" + uid).on("child_added", async snap => { const p = snap.val(); if (!p?.amount || myRole !== "ademka") return; addCoins(Number(p.amount), "ademka_commission"); await snap.ref.remove().catch(() => {}); });
 
   $("staffChatBtn").addEventListener("click", () => {
     if (!isStaff()) return; $("staffChatBtn").classList.remove("has-unread");
@@ -851,17 +556,10 @@
     else if (lower === ".инвайт") await db.ref("inventories/" + currentPeerId).set({});
   }
 
-  $("cmdMuteBtn").addEventListener("click", () => runStaffCommand(".мут"));
-  $("cmdUnmuteBtn").addEventListener("click", () => runStaffCommand(".антимут"));
-  $("cmdWipeBtn").addEventListener("click", () => runStaffCommand(".инвайт"));
-  $("cmdRainBtn").addEventListener("click", () => roomRef?.child("events").push({ type: "coin_rain", amount: 0, ts: firebase.database.ServerValue.TIMESTAMP }));
+  $("cmdMuteBtn").addEventListener("click", () => runStaffCommand(".мут")); $("cmdUnmuteBtn").addEventListener("click", () => runStaffCommand(".антимут"));
+  $("cmdWipeBtn").addEventListener("click", () => runStaffCommand(".инвайт")); $("cmdRainBtn").addEventListener("click", () => roomRef?.child("events").push({ type: "coin_rain", amount: 0, ts: firebase.database.ServerValue.TIMESTAMP }));
 
-  function checkBan(snap) {
-    const d = snap.val();
-    if (d && Number(d.until) > Date.now() && !isStaff()) { $("banBox").classList.add("active"); $("banBox").textContent = `⛔ Бан до ${new Date(Number(d.until)).toLocaleTimeString("ru-RU")}`; $("startSearchBtn").disabled = true; }
-    else { $("banBox").classList.remove("active"); $("startSearchBtn").disabled = false; }
-  }
-
+  function checkBan(snap) { const d = snap.val(); if (d && Number(d.until) > Date.now() && !isStaff()) { $("banBox").classList.add("active"); $("banBox").textContent = `⛔ Бан до ${new Date(Number(d.until)).toLocaleTimeString("ru-RU")}`; $("startSearchBtn").disabled = true; } else { $("banBox").classList.remove("active"); $("startSearchBtn").disabled = false; } }
   db.ref("bans/" + uid).on("value", checkBan); db.ref("deviceBans/" + deviceHash).on("value", checkBan);
   db.ref("mutes/" + uid).on("value", s => { isMuted = Boolean(s.val() && Number(s.val().until) > Date.now()); $("muteBanner").classList.toggle("active", isMuted && !isStaff()); $("msgInput").disabled = isMuted && !isStaff(); });
 
@@ -869,32 +567,14 @@
   db.ref(".info/connected").on("value", s => { if (!s.val()) return; myOnlineRef.set(true); persistProfile(); syncAdemkaPresence(); myOnlineRef.onDisconnect().remove(); });
   db.ref("online").on("value", s => { $("onlineCount").textContent = "Онлайн: " + (s.exists() ? Object.keys(s.val()).length : 0); });
   $("readReceiptsToggle").addEventListener("change", e => { readReceiptsEnabled = e.target.checked; localStorage.setItem("anonchat_read_receipts", readReceiptsEnabled ? "1" : "0"); });
-
   document.querySelectorAll(".chips[data-group]").forEach(g => { g.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; g.querySelectorAll(".chip").forEach(x => x.classList.remove("active")); b.classList.add("active"); prefs[g.dataset.group] = b.dataset.val; }); });
 
   const queueRef = db.ref("queue/" + uid); const matchRef = db.ref("matches/" + uid);
   function isMutualMatch(a, b) { return (a.wantGender === "any" || a.wantGender === b.myGender) && (a.wantAge === "any" || a.wantAge === b.myAge) && (b.wantGender === "any" || b.wantGender === a.myGender) && (b.wantAge === "any" || b.wantAge === a.myAge); }
-
-  async function startSearch() {
-    if ($("startSearchBtn").disabled) return; await leaveRoom(false); showScreen("search");
-    const q = (await db.ref("queue").once("value")).val() || {}; const cand = Object.keys(q).find(id => id !== uid && isMutualMatch(prefs, q[id]));
-    if (cand) {
-      const roomId = "room_" + [uid, cand].sort().join("_") + "_" + Date.now();
-      await db.ref("rooms/" + roomId).set({ users: { [uid]: true, [cand]: true }, createdAt: Date.now() });
-      await Promise.all([db.ref("queue/" + cand).remove(), db.ref("queue/" + uid).remove(), db.ref("matches/" + cand).set({ roomId, peerId: uid }), db.ref("matches/" + uid).set({ roomId, peerId: cand })]);
-      return;
-    }
-    await queueRef.set({ ...prefs, ts: Date.now() });
-  }
-
+  async function startSearch() { if ($("startSearchBtn").disabled) return; await leaveRoom(false); showScreen("search"); const q = (await db.ref("queue").once("value")).val() || {}; const cand = Object.keys(q).find(id => id !== uid && isMutualMatch(prefs, q[id])); if (cand) { const roomId = "room_" + [uid, cand].sort().join("_") + "_" + Date.now(); await db.ref("rooms/" + roomId).set({ users: { [uid]: true, [cand]: true }, createdAt: Date.now() }); await Promise.all([db.ref("queue/" + cand).remove(), db.ref("queue/" + uid).remove(), db.ref("matches/" + cand).set({ roomId, peerId: uid }), db.ref("matches/" + uid).set({ roomId, peerId: cand })]); return; } await queueRef.set({ ...prefs, ts: Date.now() }); }
   matchRef.on("value", async s => { const d = s.val(); if (!d?.roomId) return; currentPeerId = d.peerId || null; await matchRef.remove(); enterRoom(d.roomId, false); });
 
-  function subscribePeerProfile(peerId) {
-    if (peerProfileRef) peerProfileRef.off(); currentPeerId = peerId;
-    if (!peerId) { $("peerWalletBar").textContent = "🪙 Баланс собеседника: —"; return; }
-    peerProfileRef = db.ref("users/" + peerId + "/profile");
-    peerProfileRef.on("value", s => { const p = s.val() || {}; const w = (p.role === "admin" || p.role === "mod") ? "∞" : Number(p.coins || 0).toLocaleString("ru-RU"); $("peerWalletBar").textContent = `🪙 Баланс собеседника: ${w}`; });
-  }
+  function subscribePeerProfile(peerId) { if (peerProfileRef) peerProfileRef.off(); currentPeerId = peerId; if (!peerId) { $("peerWalletBar").textContent = "🪙 Баланс собеседника: —"; return; } peerProfileRef = db.ref("users/" + peerId + "/profile"); peerProfileRef.on("value", s => { const p = s.val() || {}; const w = (p.role === "admin" || p.role === "mod") ? "∞" : Number(p.coins || 0).toLocaleString("ru-RU"); $("peerWalletBar").textContent = `🪙 Баланс собеседника: ${w}`; }); }
 
   function renderMessage(key, m) {
     if (msgElements.has(key)) return; const isMe = m.sender === uid; const el = document.createElement("div");
@@ -903,7 +583,7 @@
       el.innerHTML = `<div style="font-size:28px;">${f.icon}</div><b>Подарок: рамка «${f.name}»</b><div style="font-size:12px;color:var(--gold);margin-top:4px;">${claimed ? "Уже забрана" : (isMe ? "Ожидает собеседника" : "Нажмите, чтобы забрать")}</div>`;
       el.addEventListener("click", async () => { if (!roomRef || isObserverMode || isMe || m.claimedBy) return; await roomRef.child("messages/" + key + "/claimedBy").set(uid); if (!ownedFrames.includes(f.id)) { ownedFrames.push(f.id); localStorage.setItem("anonchat_owned_frames", JSON.stringify(ownedFrames)); } myFrame = f.id; localStorage.setItem("anonchat_frame", f.id); persistProfile(); playGiftAnimation("diamond", `Рамка «${f.name}»`, "Добавлена и надета"); });
     } else {
-      el.className = `msg ${m.type === "gift" ? "gift-card" : (isMe ? "me" : "peer")} ${FRAME_MAP[m.frame]?.cls || ""}`; attachMillionGloss(el, m.frame);
+      el.className = `msg ${m.type === "gift" ? "gift-card" : (isMe ? "me" : "peer")} ${FRAME_MAP[m.frame]?.cls || ""}`;
       if (m.replyTo) { const q = document.createElement("div"); q.className = "quote-box"; q.textContent = "↩ " + m.replyTo.text; el.appendChild(q); }
       if (m.role && m.role !== "user") { const r = document.createElement("span"); r.className = "msg-role " + m.role; r.textContent = m.role === "admin" ? "🛡 Админ" : m.role === "mod" ? "⚖️ Модератор" : "♛ Адемка"; el.appendChild(r); }
       if (m.type === "gift") { el.innerHTML += `${gift3dHtml(m.giftId, m.emoji)}<b>${m.name}</b>`; el.addEventListener("click", () => playGiftAnimation(m.giftId, m.name, "3D Подарок")); }
@@ -947,10 +627,8 @@
   const stopBtn = $("stopBtn");
   function resetStop() { clearTimeout(stopTimer); stopBtn.classList.remove("confirm"); stopBtn.textContent = "Стоп"; }
   stopBtn.addEventListener("click", () => { if (isObserverMode) { leaveRoom(true); return; } if (!stopBtn.classList.contains("confirm")) { stopBtn.classList.add("confirm"); stopBtn.textContent = "Точно?"; stopTimer = setTimeout(resetStop, 2500); return; } resetStop(); leaveRoom(true); });
-
   $("cancelReplyBtn").addEventListener("click", () => { selectedReply = null; $("replyBar").classList.remove("active"); });
   $("msgInput").addEventListener("input", () => { if (!roomRef || isObserverMode) return; typingRef = roomRef.child("typing/" + uid); typingRef.set(true).catch(() => {}); clearTimeout(typingTimer); typingTimer = setTimeout(() => typingRef?.set(false).catch(() => {}), 1400); });
-
   $("composer").addEventListener("submit", async e => {
     e.preventDefault(); if (isMuted && !isStaff()) return; const now = Date.now(); if (!isStaff() && now - lastSentAt < 450) return;
     const text = $("msgInput").value.trim(); if (!text || !roomRef) return; lastSentAt = now; $("msgInput").value = ""; typingRef?.set(false).catch(() => {});
@@ -958,14 +636,12 @@
     const payload = { sender: uid, role: myRole, frame: myFrame, text, ts: firebase.database.ServerValue.TIMESTAMP };
     if (selectedReply) { payload.replyTo = selectedReply; selectedReply = null; $("replyBar").classList.remove("active"); } await roomRef.child("messages").push(payload);
   });
-
   $("dailyBonusBtn").addEventListener("click", () => {
     const now = Date.now(), last = Number(localStorage.getItem("anonchat_last_daily") || 0);
     if (!isStaff() && now - last < 86400000) { playGiftAnimation("coffee", "Бонус уже получен", `Через ~${Math.ceil((86400000 - (now - last)) / 60000)} мин`); updateDailyTimerChip(); return; }
     localStorage.setItem("anonchat_last_daily", String(now)); addCoins(myRole === "ademka" ? 1000000 : 25, "daily");
     playGiftAnimation("trophy", myRole === "ademka" ? "+1 000 000 🪙" : "+25 🪙", "Ежедневный бонус"); updateDailyTimerChip();
   });
-
   $("startSearchBtn").addEventListener("click", startSearch); $("cancelSearchBtn").addEventListener("click", () => leaveRoom(true));
   $("soundBtn").addEventListener("click", () => { soundEnabled = !soundEnabled; $("soundBtn").textContent = soundEnabled ? "🔔" : "🔕"; });
 </script>
