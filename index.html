@@ -118,6 +118,13 @@
     }
     .ban-box.active { display: block; }
     .daily-row { display: flex; gap: 8px; }
+    .stats-strip {
+      display: flex; gap: 8px; font-size: 12.5px; color: var(--muted);
+    }
+    .stats-strip span {
+      flex: 1; text-align: center; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px 10px; font-weight: 600;
+    }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -169,6 +176,7 @@
     }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .btn-gold { background: linear-gradient(135deg, #ffe07d, var(--gold)); color: #1c1404; }
+    .btn-ok { background: rgba(0, 229, 168, 0.18); color: #6ef7d2; border: 1px solid rgba(0, 229, 168, 0.45); }
     .btn-danger {
       background: rgba(255, 77, 109, 0.16);
       color: #ff859b;
@@ -232,6 +240,17 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .staff-balance {
+      display: none;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(255, 190, 59, 0.09);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .staff-balance.active { display: block; }
     .mute-banner {
       display: none;
       padding: 7px 12px;
@@ -390,6 +409,7 @@
     .modal-error { color: #ff859b; font-size: 12.5px; min-height: 16px; }
     .modal-actions { display: flex; gap: 8px; }
     .modal-actions .btn { padding: 12px; font-size: 14px; }
+    .vote-row { display: flex; gap: 10px; }
 
     /* Tabs & Gallery */
     .tabs { display: flex; gap: 8px; }
@@ -560,6 +580,11 @@
       <button class="btn btn-ghost" id="openMyGalleryBtn" style="padding:12px;font-size:14px;">🏆 Мои подарки</button>
     </div>
 
+    <div class="stats-strip">
+      <span id="myLikesBadge">👍 0</span>
+      <span id="myDislikesBadge">👎 0</span>
+    </div>
+
     <div class="card">
       <h3>Ваш пол</h3>
       <div class="chips" data-group="myGender">
@@ -614,7 +639,6 @@
   <!-- CHAT -->
   <section class="screen" id="chatScreen">
     <div class="chat-bar">
-      <button class="btn-ghost" id="nextBtn">Далее →</button>
       <button class="btn-ghost" id="openGalleryBtn">🖼 Подарки</button>
       <button class="btn-ghost" id="reportBtn">⚠️ Жалоба</button>
       <button class="btn-danger" id="stopBtn">Стоп</button>
@@ -625,7 +649,8 @@
       <button type="button" id="cmdUnmuteBtn">🔊 .размут</button>
       <button type="button" id="cmdWipeBtn">💥 .инвайт</button>
     </div>
-    <div class="mute-banner" id="muteBanner">🔇 На вас наложен мут: нельзя писать и скипать чат.</div>
+    <div class="staff-balance" id="staffBalanceBanner">🪙 Баланс собеседника: —</div>
+    <div class="mute-banner" id="muteBanner">🔇 На вас наложен мут: нельзя писать и выходить из чата.</div>
     <div class="peer-banner" id="peerRoleBanner"></div>
     <div class="messages" id="messages"></div>
     <div class="typing" id="typingIndicator"></div>
@@ -639,6 +664,19 @@
 
 <!-- UNIQUE GIFT ANIMATION STAGE -->
 <div class="gift-stage" id="giftStage" aria-hidden="true"></div>
+
+<!-- END-CHAT VOTE MODAL -->
+<div class="modal-backdrop" id="voteModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>Оцените собеседника</h3>
+    <p>За <b>👍</b> собеседник получит <b>+5 🪙</b> и плюс к карме.</p>
+    <div class="vote-row">
+      <button class="btn btn-ok" type="button" id="voteLikeBtn">👍 Классный (+5 🪙)</button>
+      <button class="btn btn-danger" type="button" id="voteDislikeBtn">👎 Скучный</button>
+    </div>
+    <button class="btn btn-ghost" type="button" id="voteSkipBtn" style="padding:11px;font-size:14px;">Пропустить</button>
+  </div>
+</div>
 
 <!-- ROLE CODE MODAL -->
 <div class="modal-backdrop" id="roleModal" role="dialog" aria-modal="true">
@@ -789,6 +827,7 @@
   let currentRoomId = null;
   let currentPeerId = null;
   let currentPeerRole = "user";
+  let pendingVotePeerId = null;
   let roomRef = null;
   let queueRef = db.ref("queue/" + uid);
   let matchListenerRef = db.ref("matches/" + uid);
@@ -816,6 +855,7 @@
   const reportModal = document.getElementById("reportModal");
   const reportNote = document.getElementById("reportNote");
   const reportError = document.getElementById("reportError");
+  const voteModal = document.getElementById("voteModal");
   const headerRoleBadge = document.getElementById("headerRoleBadge");
   const roleMenuBtn = document.getElementById("roleMenuBtn");
   const roleModal = document.getElementById("roleModal");
@@ -824,13 +864,15 @@
   const roleLogoutBtn = document.getElementById("roleLogoutBtn");
   const peerRoleBanner = document.getElementById("peerRoleBanner");
   const staffBar = document.getElementById("staffBar");
+  const staffBalanceBanner = document.getElementById("staffBalanceBanner");
   const muteBanner = document.getElementById("muteBanner");
   const banBox = document.getElementById("banBox");
   const startSearchBtn = document.getElementById("startSearchBtn");
   const reportBtn = document.getElementById("reportBtn");
-  const nextBtn = document.getElementById("nextBtn");
   const msgInput = document.getElementById("msgInput");
   const dailyBonusBtn = document.getElementById("dailyBonusBtn");
+  const myLikesBadge = document.getElementById("myLikesBadge");
+  const myDislikesBadge = document.getElementById("myDislikesBadge");
 
   function isStaff() { return myRole === "admin" || myRole === "mod"; }
 
@@ -838,10 +880,49 @@
     const activeMute = isMuted && !isStaff();
     muteBanner.classList.toggle("active", activeMute);
     msgInput.disabled = activeMute;
-    nextBtn.disabled = activeMute;
+    stopBtn.disabled = activeMute;
     msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .размут / .инвайт…";
   }
 
+  function syncStaffBalanceUI(peerBalance) {
+    if (!isStaff() || !currentRoomId) {
+      staffBalanceBanner.classList.remove("active");
+      return;
+    }
+    staffBalanceBanner.classList.add("active");
+    if (currentPeerRole === "admin" || currentPeerRole === "mod") {
+      staffBalanceBanner.textContent = "🪙 Баланс собеседника: ∞ (стафф)";
+    } else if (peerBalance === undefined || peerBalance === null) {
+      staffBalanceBanner.textContent = "🪙 Баланс собеседника: —";
+    } else {
+      staffBalanceBanner.textContent = `🪙 Баланс собеседника: ${Number(peerBalance).toLocaleString("ru-RU")}`;
+    }
+  }
+
+  function publishMyBalance() {
+    if (roomRef) {
+      roomRef.child("balances/" + uid).set(isStaff() ? "inf" : coins).catch(() => {});
+    }
+    db.ref("users/" + uid + "/coins").set(isStaff() ? "inf" : coins).catch(() => {});
+  }
+
+  // Karma listener
+  db.ref("karma/" + uid).on("value", snap => {
+    const k = snap.val() || {};
+    myLikesBadge.textContent = `👍 ${Number(k.likes || 0)}`;
+    myDislikesBadge.textContent = `👎 ${Number(k.dislikes || 0)}`;
+  });
+
+  // Karma tip reward listener
+  db.ref("karmaTips/" + uid).on("child_added", async snap => {
+    const tip = snap.val();
+    if (!tip || isStaff()) return;
+    const bonus = Number(tip.coins || 5);
+    addCoins(bonus, "like_tip");
+    await snap.ref.remove().catch(() => {});
+  });
+
+  // Daily bonus (streak)
   function getStreakState() {
     try { return JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || "{}") || {}; } catch { return {}; }
   }
@@ -889,6 +970,7 @@
     coins = Math.max(0, coins + amount);
     localStorage.setItem(COINS_STORAGE_KEY, String(coins));
     syncCoinsUI();
+    publishMyBalance();
     db.ref("coinLedger/" + uid).push({
       delta: amount,
       source,
@@ -1078,7 +1160,7 @@
     else { headerRoleBadge.textContent = ""; roleLogoutBtn.style.display = "none"; }
     staffBar.classList.toggle("active", isStaff());
     document.getElementById("roleModalDesc").textContent = myRole === "user" ? "Введите код доступа (0055 — админ, 1985 — модератор)." : `Активна роль: ${roleLabel(myRole)}. Команды: .бан, .мут, .размут, .инвайт.`;
-    syncCoinsUI(); syncMuteUI();
+    syncCoinsUI(); syncMuteUI(); publishMyBalance(); syncStaffBalanceUI();
   }
   syncRoleUI();
 
@@ -1089,6 +1171,7 @@
   async function announceRoleInRoom() {
     if (myRole === "user" || !roomRef) return;
     await roomRef.child("roles/" + uid).set(myRole);
+    publishMyBalance();
     await roomRef.child("messages").push({ type: "role_join", sender: uid, role: myRole, text: myRole === "admin" ? "К чату подключился администратор этого сайта." : "К чату подключился модератор этого сайта.", ts: firebase.database.ServerValue.TIMESTAMP });
   }
 
@@ -1126,7 +1209,7 @@
     const until = data && data.until ? Number(data.until) : 0;
     if (until > banUntil) banUntil = until;
     updateBanUI();
-    if (banUntil > Date.now() && !isStaff() && currentRoomId) leaveRoom(true);
+    if (banUntil > Date.now() && !isStaff() && currentRoomId) leaveRoom(true, false);
   }
 
   db.ref("bans/" + uid).on("value", applyBanSnap);
@@ -1136,9 +1219,7 @@
     const data = snap.val();
     isMuted = Boolean(data && data.until && Number(data.until) > Date.now());
     syncMuteUI();
-    if (wasMuted && !isMuted && currentRoomId) {
-      addSysMessage("🔊 С вас снят мут.");
-    }
+    if (wasMuted && !isMuted && currentRoomId) addSysMessage("🔊 С вас снят мут.");
     wasMuted = isMuted;
   });
 
@@ -1148,7 +1229,7 @@
     coins = 0; myInventory = {};
     localStorage.setItem(COINS_STORAGE_KEY, "0");
     localStorage.setItem(INVENTORY_STORAGE_KEY, "{}");
-    syncCoinsUI();
+    syncCoinsUI(); publishMyBalance();
     await db.ref("inventories/" + uid).set({}).catch(() => {});
     if (roomRef) roomRef.child("showcases/" + uid).set({}).catch(() => {});
     await db.ref("wipeCommands/" + uid).remove().catch(() => {});
@@ -1190,7 +1271,7 @@
       await roomRef.child("messages").push({ type: "sys", sender: uid, text: "⛔ Собеседник получил бан на 30 минут.", ts: firebase.database.ServerValue.TIMESTAMP });
     } else if (cmd === ".мут") {
       await db.ref("mutes/" + peerId).set({ until: Date.now() + 30 * 60 * 1000, by: uid, ts: firebase.database.ServerValue.TIMESTAMP });
-      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔇 Собеседник замучен (не может писать и скипать).", ts: firebase.database.ServerValue.TIMESTAMP });
+      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔇 Собеседник замучен (не может писать и выходить).", ts: firebase.database.ServerValue.TIMESTAMP });
     } else if (cmd === ".размут" || cmd === ".анмут") {
       await db.ref("mutes/" + peerId).remove().catch(() => {});
       await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔊 С собеседника снят мут.", ts: firebase.database.ServerValue.TIMESTAMP });
@@ -1238,6 +1319,7 @@
     if (!snap.val()) return;
     myOnlineRef.set(true);
     db.ref("users/" + uid + "/deviceHash").set(deviceHash).catch(() => {});
+    publishMyBalance();
     myOnlineRef.onDisconnect().remove(); queueRef.onDisconnect().remove(); matchListenerRef.onDisconnect().remove();
   });
 
@@ -1256,7 +1338,7 @@
   async function startSearch() {
     if (isMuted && !isStaff()) { syncMuteUI(); return; }
     if (banUntil > Date.now() && !isStaff()) { updateBanUI(); showScreen("lobby"); return; }
-    await leaveRoom(false); resetStopBtn(); showScreen("search");
+    await leaveRoom(false, false); resetStopBtn(); showScreen("search");
     document.getElementById("searchStatus").textContent = "Ищем собеседника…";
     document.getElementById("searchMeta").textContent = `Фильтр: ${genderLabel(prefs.wantGender)} • Возраст: ${ageLabel(prefs.wantAge)}`;
     try {
@@ -1315,23 +1397,30 @@
     peerLeftNotified = false; reportedInRoom = false;
     reportBtn.disabled = false; reportBtn.textContent = "⚠️ Жалоба";
     messageElements.clear(); reactionsData.clear(); reactionCooldowns.clear();
-    applyPeerBanner("user"); syncMuteUI();
+    applyPeerBanner("user"); syncMuteUI(); syncStaffBalanceUI();
 
     roomRef = db.ref("rooms/" + roomId);
     document.getElementById("messages").innerHTML = "";
     document.getElementById("typingIndicator").textContent = "";
 
     if (!isStaff()) { addCoins(2, "chat_match"); addSysMessage("Собеседник найден! +2 монеты 🪙"); }
-    else addSysMessage("Собеседник найден! Баланс: ∞");
+    else { publishMyBalance(); addSysMessage("Собеседник найден! Баланс: ∞"); }
 
     showScreen("chat"); playTone(720, 0.12, 0.07); if (navigator.vibrate) navigator.vibrate(40);
 
     roomRef.child("users/" + uid).onDisconnect().remove();
     roomRef.child("roles/" + uid).onDisconnect().remove();
+    roomRef.child("balances/" + uid).onDisconnect().remove();
     roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
     db.ref("inventories/" + uid).set(myInventory).catch(() => {});
     if (currentPeerId) subscribePeerInventory(currentPeerId);
     if (myRole !== "user") announceRoleInRoom();
+
+    roomRef.child("balances").on("value", snap => {
+      const balances = snap.val() || {};
+      const peerEntry = Object.entries(balances).find(([id]) => id !== uid);
+      syncStaffBalanceUI(peerEntry ? peerEntry[1] : null);
+    });
 
     roomRef.child("showcases").on("value", snap => {
       const showcases = snap.val() || {};
@@ -1348,7 +1437,7 @@
     roomRef.child("roles").on("value", snap => {
       const roles = snap.val() || {};
       const peerEntry = Object.entries(roles).find(([id]) => id !== uid);
-      currentPeerRole = peerEntry ? peerEntry[1] : "user"; applyPeerBanner(currentPeerRole);
+      currentPeerRole = peerEntry ? peerEntry[1] : "user"; applyPeerBanner(currentPeerRole); syncStaffBalanceUI();
     });
 
     roomRef.child("reactions").on("value", snap => {
@@ -1392,26 +1481,56 @@
       const users = snap.val() || {};
       if (currentRoomId && !peerLeftNotified && Object.keys(users).length < 2) {
         peerLeftNotified = true;
-        addSysMessage("Собеседник покинул чат. Нажмите «Далее →», чтобы найти нового.");
+        addSysMessage("Собеседник покинул чат. Нажмите «Стоп», чтобы завершить.");
         document.getElementById("typingIndicator").textContent = "";
         playTone(300, 0.14, 0.05);
       }
     });
   }
 
-  async function leaveRoom(goLobby = true) {
+  async function leaveRoom(goLobby = true, showVote = false) {
+    const peerToVote = showVote ? (await resolvePeerId()) : null;
     await queueRef.remove().catch(() => {}); await matchListenerRef.remove().catch(() => {});
     if (peerInventoryRef) { peerInventoryRef.off(); peerInventoryRef = null; }
     if (roomRef) {
       roomRef.child("messages").off(); roomRef.child("typing").off(); roomRef.child("users").off();
-      roomRef.child("roles").off(); roomRef.child("showcases").off(); roomRef.child("reactions").off();
-      await Promise.all([roomRef.child("users/" + uid).remove().catch(() => {}), roomRef.child("roles/" + uid).remove().catch(() => {})]);
+      roomRef.child("roles").off(); roomRef.child("balances").off(); roomRef.child("showcases").off(); roomRef.child("reactions").off();
+      await Promise.all([
+        roomRef.child("users/" + uid).remove().catch(() => {}),
+        roomRef.child("roles/" + uid).remove().catch(() => {}),
+        roomRef.child("balances/" + uid).remove().catch(() => {})
+      ]);
       roomRef = null;
     }
     currentRoomId = null; currentPeerId = null; currentPeerRole = "user"; peerInventory = {}; peerLeftNotified = false;
-    applyPeerBanner("user"); resetStopBtn();
+    applyPeerBanner("user"); syncStaffBalanceUI(); resetStopBtn();
     if (goLobby) showScreen("lobby");
+    if (showVote && peerToVote && peerToVote !== uid) {
+      pendingVotePeerId = peerToVote;
+      voteModal.classList.add("open");
+    }
   }
+
+  async function submitVote(type) {
+    const target = pendingVotePeerId;
+    pendingVotePeerId = null;
+    voteModal.classList.remove("open");
+    if (!target || target === uid) return;
+    const ref = db.ref("karma/" + target);
+    await ref.transaction(cur => {
+      const st = cur || { likes: 0, dislikes: 0 };
+      if (type === "like") st.likes = (Number(st.likes) || 0) + 1;
+      else st.dislikes = (Number(st.dislikes) || 0) + 1;
+      return st;
+    }).catch(() => {});
+    if (type === "like") {
+      await db.ref("karmaTips/" + target).push({ from: uid, coins: 5, ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+    }
+  }
+
+  document.getElementById("voteLikeBtn").addEventListener("click", () => submitVote("like"));
+  document.getElementById("voteDislikeBtn").addEventListener("click", () => submitVote("dislike"));
+  document.getElementById("voteSkipBtn").addEventListener("click", () => { pendingVotePeerId = null; voteModal.classList.remove("open"); });
 
   document.getElementById("reportReasons").addEventListener("click", e => {
     const btn = e.target.closest(".reason-btn"); if (!btn) return;
@@ -1511,13 +1630,13 @@
   const stopBtn = document.getElementById("stopBtn");
   function resetStopBtn() { clearTimeout(stopConfirmTimer); stopBtn.classList.remove("confirm"); stopBtn.textContent = "Стоп"; }
   stopBtn.addEventListener("click", () => {
+    if (isMuted && !isStaff()) return;
     if (!stopBtn.classList.contains("confirm")) { stopBtn.classList.add("confirm"); stopBtn.textContent = "Точно?"; stopConfirmTimer = setTimeout(resetStopBtn, 2500); return; }
-    leaveRoom(true);
+    leaveRoom(true, true);
   });
 
   startSearchBtn.addEventListener("click", startSearch);
-  document.getElementById("cancelSearchBtn").addEventListener("click", () => leaveRoom(true));
-  nextBtn.addEventListener("click", startSearch);
+  document.getElementById("cancelSearchBtn").addEventListener("click", () => leaveRoom(true, false));
 
   msgInput.addEventListener("input", () => {
     if (!roomRef || (isMuted && !isStaff())) return;
