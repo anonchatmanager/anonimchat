@@ -446,7 +446,6 @@
     }
     .fx-layer { position: absolute; inset: 0; overflow: hidden; }
 
-    /* 1. Supercar drive across full screen */
     .fx-car {
       position: absolute; top: 50%; left: -260px; transform: translateY(-50%);
       font-size: 120px; filter: drop-shadow(0 0 28px rgba(255, 60, 120, 0.9));
@@ -464,7 +463,6 @@
     }
     @keyframes trailFlash { 0%, 100% { opacity: 0; } 35%, 70% { opacity: 1; } }
 
-    /* 2. Scooter zip */
     .fx-scooter {
       position: absolute; top: 54%; left: -180px; font-size: 92px;
       animation: scooterZip 1.45s ease-in-out forwards;
@@ -475,7 +473,6 @@
       100% { left: 120%; transform: rotate(-4deg); }
     }
 
-    /* 3. Yacht waves */
     .fx-yacht {
       position: absolute; top: 44%; left: -220px; font-size: 112px;
       animation: yachtSail 2s ease-in-out forwards;
@@ -492,7 +489,6 @@
     }
     @keyframes waveRoll { 0%, 100% { opacity: 0; transform: translateY(40px); } 25%, 80% { opacity: 1; transform: translateY(0); } }
 
-    /* 4. Rose petals rain */
     .fx-petal {
       position: fixed; top: -60px; font-size: 34px;
       animation: petalFall var(--dur, 1.8s) linear forwards;
@@ -501,7 +497,6 @@
       to { transform: translate(var(--dx, 40px), 112dvh) rotate(360deg); opacity: 0.2; }
     }
 
-    /* 5. Balloons rise */
     .fx-balloon {
       position: fixed; bottom: -80px; font-size: 56px;
       animation: balloonUp var(--dur, 1.8s) ease-out forwards;
@@ -510,14 +505,12 @@
       to { transform: translate(var(--dx, 0px), -120dvh) rotate(var(--rot, 12deg)); opacity: 0; }
     }
 
-    /* 6. Heartbeat pulse */
     .fx-ring {
       position: fixed; width: 120px; height: 120px; border-radius: 50%;
       border: 5px solid #ff4d6d; animation: ringExpand 1.3s ease-out forwards;
     }
     @keyframes ringExpand { to { transform: scale(3.4); opacity: 0; } }
 
-    /* 7. Universe crown portal */
     .fx-portal {
       position: fixed; width: 340px; height: 340px; border-radius: 50%;
       background: conic-gradient(from 0deg, #ffbe3b, #a855f7, #38bdf8, #00e5a8, #ffbe3b);
@@ -529,7 +522,6 @@
       100% { transform: scale(0.5) rotate(420deg); opacity: 0; }
     }
 
-    /* 8. Center hero & beams */
     .fx-hero {
       position: relative; z-index: 3; font-size: 112px;
       animation: heroBounce 1.55s cubic-bezier(0.2, 1.4, 0.35, 1) forwards;
@@ -777,6 +769,8 @@
   let myInventory = {};
   try { myInventory = JSON.parse(localStorage.getItem(INVENTORY_STORAGE_KEY) || "{}") || {}; } catch { myInventory = {}; }
   let peerInventory = {};
+  let peerInventoryRef = null;
+  const processedGiftKeys = new Set();
 
   let currentRoomId = null;
   let currentPeerId = null;
@@ -830,6 +824,54 @@
     msgInput.disabled = activeMute;
     nextBtn.disabled = activeMute;
     msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .инвайт…";
+  }
+
+  function saveInventory() {
+    localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
+    db.ref("inventories/" + uid).set(myInventory).catch(() => {});
+    if (roomRef) roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
+  }
+
+  // Load saved inventory from Firebase on start
+  db.ref("inventories/" + uid).once("value").then(snap => {
+    const cloudInv = snap.val();
+    if (cloudInv && typeof cloudInv === "object") {
+      myInventory = cloudInv;
+      localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
+      if (galleryModal.classList.contains("open") && activeGalleryTab === "mine") {
+        renderGallery(myInventory);
+      }
+    } else if (Object.keys(myInventory).length) {
+      db.ref("inventories/" + uid).set(myInventory).catch(() => {});
+    }
+  }).catch(() => {});
+
+  function subscribePeerInventory(peerId) {
+    if (peerInventoryRef) {
+      peerInventoryRef.off();
+      peerInventoryRef = null;
+    }
+    if (!peerId) return;
+    peerInventoryRef = db.ref("inventories/" + peerId);
+    peerInventoryRef.on("value", snap => {
+      const cloudInv = snap.val();
+      if (cloudInv && typeof cloudInv === "object") {
+        peerInventory = cloudInv;
+        if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") {
+          renderGallery(peerInventory);
+        }
+      }
+    });
+  }
+
+  function addReceivedGift(giftId, emoji, name, exclusive) {
+    const key = giftId || name;
+    if (!key) return;
+    if (!myInventory[key]) {
+      myInventory[key] = { emoji: emoji || "🎁", name: name || "Подарок", count: 0, exclusive: Boolean(exclusive) };
+    }
+    myInventory[key].count += 1;
+    saveInventory();
   }
 
   function playGiftAnimation(gift, labelText = "") {
@@ -941,7 +983,7 @@
       const poolMap = {
         bear: ["🧸", "💛", "✨"],
         coffee: ["☕", "💨", "🤎"],
-        donut: ["🍩", " sprinkles", "🩷"],
+        donut: ["🍩", "✨", "🩷"],
         icecream: ["🍦", "❄️", "🩵"],
         candy: ["🍬", "🍭", "🎉"],
         perfume: ["✨", "💜", "🌸"],
@@ -951,7 +993,7 @@
         phone: ["📱", "⚡", "🔷"],
         guitar: ["🎸", "🎵", "🎶"]
       };
-      const pool = (poolMap[id] || ["✨", "💫", emoji]).map(x => x.trim());
+      const pool = poolMap[id] || ["✨", "💫", emoji];
       for (let i = 0; i < 10; i++) {
         const a = (Math.PI * 2 * i) / 10;
         const sp = document.createElement("div");
@@ -977,21 +1019,6 @@
       giftStage.className = "gift-stage";
       giftStage.innerHTML = "";
     }, duration);
-  }
-
-  function saveInventory() {
-    localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
-    if (roomRef) roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
-  }
-
-  function addReceivedGift(giftId, emoji, name, exclusive) {
-    const key = giftId || name;
-    if (!key) return;
-    if (!myInventory[key]) {
-      myInventory[key] = { emoji: emoji || "🎁", name: name || "Подарок", count: 0, exclusive: Boolean(exclusive) };
-    }
-    myInventory[key].count += 1;
-    saveInventory();
   }
 
   function renderGallery(items) {
@@ -1179,7 +1206,6 @@
     roleModal.classList.remove("open");
   });
 
-  // Ban & Mute & Wipe listeners for self
   function formatRemaining(ms) {
     const totalSec = Math.max(0, Math.ceil(ms / 1000));
     const h = Math.floor(totalSec / 3600);
@@ -1226,6 +1252,7 @@
     localStorage.setItem(COINS_STORAGE_KEY, "0");
     localStorage.setItem(INVENTORY_STORAGE_KEY, "{}");
     syncCoinsUI();
+    await db.ref("inventories/" + uid).set({}).catch(() => {});
     if (roomRef) roomRef.child("showcases/" + uid).set({}).catch(() => {});
     await db.ref("wipeCommands/" + uid).remove().catch(() => {});
     addSysMessage("💥 Администратор/модератор обнулил ваши монеты и подарки.");
@@ -1236,13 +1263,13 @@
     if (isMuted) syncMuteUI();
   }, 1000);
 
-  // Staff commands (.бан, .мут, .инвайт / .вайп)
   async function resolvePeerId() {
     if (currentPeerId) return currentPeerId;
     if (!roomRef) return null;
     const snap = await roomRef.child("users").once("value");
     const users = Object.keys(snap.val() || {});
     currentPeerId = users.find(id => id !== uid) || null;
+    if (currentPeerId) subscribePeerInventory(currentPeerId);
     return currentPeerId;
   }
 
@@ -1287,10 +1314,17 @@
         ts: firebase.database.ServerValue.TIMESTAMP
       });
     } else if (cmd === ".инвайт" || cmd === ".вайп") {
-      await db.ref("wipeCommands/" + peerId).set({
-        by: uid,
-        ts: firebase.database.ServerValue.TIMESTAMP
-      });
+      await Promise.all([
+        db.ref("inventories/" + peerId).set({}).catch(() => {}),
+        db.ref("wipeCommands/" + peerId).set({
+          by: uid,
+          ts: firebase.database.ServerValue.TIMESTAMP
+        })
+      ]);
+      peerInventory = {};
+      if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") {
+        renderGallery(peerInventory);
+      }
       await roomRef.child("showcases/" + peerId).set({}).catch(() => {});
       await roomRef.child("messages").push({
         type: "sys",
@@ -1305,7 +1339,6 @@
   document.getElementById("cmdMuteBtn").addEventListener("click", () => runStaffCommand(".мут"));
   document.getElementById("cmdWipeBtn").addEventListener("click", () => runStaffCommand(".инвайт"));
 
-  // Audio
   let audioCtx = null;
   function playTone(freq = 560, duration = 0.08, vol = 0.06) {
     if (!soundEnabled) return;
@@ -1466,15 +1499,25 @@
     roomRef.child("users/" + uid).onDisconnect().remove();
     roomRef.child("roles/" + uid).onDisconnect().remove();
     roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
+    db.ref("inventories/" + uid).set(myInventory).catch(() => {});
 
+    if (currentPeerId) subscribePeerInventory(currentPeerId);
     if (myRole !== "user") announceRoleInRoom();
 
     roomRef.child("showcases").on("value", snap => {
       const showcases = snap.val() || {};
       const peerEntry = Object.entries(showcases).find(([id]) => id !== uid);
-      peerInventory = peerEntry ? (peerEntry[1] || {}) : {};
-      if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") {
-        renderGallery(peerInventory);
+      if (peerEntry) {
+        if (!currentPeerId) {
+          currentPeerId = peerEntry[0];
+          subscribePeerInventory(currentPeerId);
+        }
+        if (!Object.keys(peerInventory).length) {
+          peerInventory = peerEntry[1] || {};
+          if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") {
+            renderGallery(peerInventory);
+          }
+        }
       }
     });
 
@@ -1503,7 +1546,9 @@
       if (m.type === "gift") {
         const isMe = m.sender === uid;
         addGiftMessage(m, isMe ? "me" : "peer");
-        if (!isMe) {
+        const msgKey = `${roomId}_${snap.key}`;
+        if (!isMe && !processedGiftKeys.has(msgKey)) {
+          processedGiftKeys.add(msgKey);
           addReceivedGift(m.giftId, m.emoji, m.name, m.exclusive);
           playGiftAnimation(m, `Вам подарили: ${m.name}`);
           playTone(m.exclusive ? 920 : 700, 0.16, 0.08);
@@ -1535,6 +1580,10 @@
   async function leaveRoom(goLobby = true) {
     await queueRef.remove().catch(() => {});
     await matchListenerRef.remove().catch(() => {});
+    if (peerInventoryRef) {
+      peerInventoryRef.off();
+      peerInventoryRef = null;
+    }
     if (roomRef) {
       roomRef.child("messages").off();
       roomRef.child("typing").off();
@@ -1557,7 +1606,6 @@
     if (goLobby) showScreen("lobby");
   }
 
-  // Report modal & reasons
   document.getElementById("reportReasons").addEventListener("click", e => {
     const btn = e.target.closest(".reason-btn");
     if (!btn) return;
