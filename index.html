@@ -7,39 +7,83 @@
   <meta name="theme-color" content="#0b0d13" />
   <style>
     :root {
-      --bg: #0b0d13; --panel: #131722; --panel-2: #1a2030; --text: #eef2ff;
-      --muted: #8b95b0; --accent: #6c63ff; --accent-2: #00e5a8; --gold: #ffbe3b;
-      --mod: #38bdf8; --ademka: #f472b6; --danger: #ff4d6d;
-      --border: rgba(255,255,255,.08); --ease: cubic-bezier(.22,1,.36,1);
+      --bg: #0b0d13;
+      --panel: #131722;
+      --panel-2: #1a2030;
+      --panel-3: #22293d;
+      --text: #eef2ff;
+      --muted: #8b95b0;
+      --accent: #6c63ff;
+      --accent-2: #00e5a8;
+      --gold: #ffbe3b;
+      --mod: #38bdf8;
+      --ademka: #f472b6;
+      --danger: #ff4d6d;
+      --sheikh-red: #c8222e;
+      --border: rgba(255,255,255,.08);
+      --ease: cubic-bezier(.22,1,.36,1);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; height: 100dvh; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
-    .app { display: flex; flex-direction: column; height: 100dvh; max-width: 680px; margin: 0 auto; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); background: radial-gradient(circle at top right, rgba(108,99,255,.15), transparent 45%); }
 
-    /* Header */
-    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 10px 12px; gap: 8px; border-bottom: 1px solid var(--border); background: rgba(19,23,34,.94); backdrop-filter: blur(14px); z-index: 10; }
-    .brand { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 15px; flex: 1 1 100%; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 720px;
+      margin: 0 auto;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      background: radial-gradient(circle at top right, rgba(108,99,255,.16), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(0,229,168,.07), transparent 42%);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(19,23,34,.95);
+      backdrop-filter: blur(14px);
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 15px; flex: 1 1 100%; }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); animation: breathe 2.4s ease-in-out infinite; }
     @keyframes breathe { 0%,100%{transform:scale(1);opacity:.85} 50%{transform:scale(1.22);opacity:1} }
+
     .role-pill { display: none; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
     .role-pill.admin { display: inline-flex; color: #1c1404; background: linear-gradient(135deg,#ffe07d,var(--gold)); }
     .role-pill.mod { display: inline-flex; color: #041926; background: linear-gradient(135deg,#7dd3fc,var(--mod)); }
     .role-pill.ademka { display: inline-flex; color: #2b091c; background: linear-gradient(135deg,#fbcfe8,var(--ademka)); }
+
     .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; justify-content: space-between; }
     .coin-badge { font-size: 11.5px; font-weight: 700; color: var(--gold); background: rgba(255,190,59,.12); padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(255,190,59,.35); white-space: nowrap; transition: transform .25s var(--ease); }
     .coin-badge.bump { transform: scale(1.12); }
     .online-badge { font-size: 11.5px; color: var(--muted); background: var(--panel-2); padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+
     .pill-btn { display: none; align-items: center; gap: 4px; height: 29px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(255,190,59,.45); background: rgba(255,190,59,.14); color: var(--gold); font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .pill-btn.active { display: inline-flex; }
     .pill-btn .unread-dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
     .pill-btn.has-unread .unread-dot { display: inline-block; }
+
     .icon-btn { width: 31px; height: 31px; border-radius: 50%; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); display: grid; place-items: center; cursor: pointer; }
 
-    /* Screens */
     .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; opacity: 0; transform: translateY(10px); transition: opacity .28s var(--ease), transform .28s var(--ease); }
     .screen.active { display: flex; }
     .screen.visible { opacity: 1; transform: translateY(0); }
-    .lobby { padding: 14px 14px 24px; gap: 12px; overflow-y: auto; }
+
+    .lobby { padding: 14px 14px 28px; gap: 12px; overflow-y: auto; }
     .ban-box { display: none; background: rgba(255,77,109,.14); border: 1px solid rgba(255,77,109,.45); color: #ff9cb0; border-radius: 16px; padding: 12px 14px; font-size: 13px; }
     .ban-box.active { display: block; }
     .daily-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -50,6 +94,7 @@
     .chip:active { transform: scale(.95); }
     .chip.active { background: rgba(108,99,255,.26); border-color: var(--accent); font-weight: 600; }
     .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; }
+
     .btn { width: 100%; border: 0; border-radius: 16px; padding: 13px; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: transform .18s var(--ease); }
     .btn:active { transform: scale(.97); }
     .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -59,12 +104,10 @@
     .btn-danger { background: rgba(255,77,109,.16); color: #ff859b; border: 1px solid rgba(255,77,109,.4); }
     .btn-danger.confirm { background: var(--danger); color: #fff; }
 
-    /* Search */
     .search-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
     .radar { width: 108px; height: 108px; border-radius: 50%; border: 2px solid var(--accent); background: radial-gradient(circle,rgba(108,99,255,.25),transparent 70%); animation: pulse 1.8s var(--ease) infinite; }
     @keyframes pulse { 0%,100%{transform:scale(.95);opacity:.72} 50%{transform:scale(1.06);opacity:1} }
 
-    /* Chat */
     .chat-bar { display: flex; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--panel); }
     .chat-bar button { flex: 1; padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .watch-banner { display: none; justify-content: center; padding: 7px; font-size: 12.5px; font-weight: 800; color: #1c1404; background: linear-gradient(90deg,#ffe07d,#ffbe3b,#ffe07d); }
@@ -77,7 +120,7 @@
     .mute-banner { display: none; padding: 7px; font-size: 12px; font-weight: 700; text-align: center; color: #ffd0dc; background: rgba(255,77,109,.22); }
     .mute-banner.active { display: block; }
 
-    .messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 11px; scroll-behavior: smooth; }
+    .messages { flex: 1; overflow-y: auto; padding: 26px 14px 18px; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth; }
     .msg { position: relative; max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.42; word-wrap: break-word; animation: pop .22s var(--ease); user-select: none; touch-action: pan-y; }
     @keyframes pop { from{opacity:0;transform:translateY(8px) scale(.98)} to{opacity:1;transform:translateY(0) scale(1)} }
     .msg.me { align-self: flex-end; background: linear-gradient(135deg,var(--accent),#7c5cff); color: #fff; border-bottom-right-radius: 4px; }
@@ -91,25 +134,63 @@
     .frame-gold { border: 2px solid #ffbe3b !important; box-shadow: 0 0 18px rgba(255,190,59,.45); }
     .frame-ruby { border: 2px solid #ff4d6d !important; box-shadow: 0 0 20px rgba(255,77,109,.5); }
     .frame-galaxy { border: 2px solid #c084fc !important; box-shadow: 0 0 24px rgba(192,132,252,.6); }
-    .frame-million {
-      position: relative; z-index: 1; overflow: visible;
-      background: linear-gradient(135deg, rgba(25,18,54,.96), rgba(58,23,88,.96), rgba(18,46,68,.96)) !important;
-      border: 2px solid rgba(255,224,125,.9) !important;
-      box-shadow: 0 0 28px rgba(255,190,59,.7), 0 0 60px rgba(168,85,247,.58), inset 0 0 18px rgba(0,229,168,.3);
-      animation: pop .22s var(--ease), auroraFloat 3.2s ease-in-out infinite;
+
+    /* Sheikh red-checkered kufiya / ghutra tied above the bubble */
+    .frame-sheikh {
+      position: relative;
+      z-index: 2;
+      overflow: visible;
+      margin-top: 18px;
+      border: 2px solid rgba(200,34,46,.92) !important;
+      box-shadow: 0 10px 26px rgba(200,34,46,.3), inset 0 0 14px rgba(255,255,255,.06);
+      animation: pop .22s var(--ease), sheikhPulse 4.2s ease-in-out infinite;
     }
-    .frame-million::before {
-      content: ""; position: absolute; inset: -4px; border-radius: 20px; z-index: -1;
-      background: conic-gradient(from 0deg, #ffe07d, #ff4d6d, #a855f7, #00e5a8, #38bdf8, #ffe07d);
-      animation: auroraSpin 3.6s linear infinite; filter: blur(1px);
+    .frame-sheikh::before {
+      content: "";
+      position: absolute;
+      top: -24px;
+      right: 8px;
+      width: 74px;
+      height: 29px;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 15px 15px 5px 13px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(185,22,34,.96) 0 4px,
+          rgba(250,246,242,.97) 4px 10px,
+          rgba(185,22,34,.96) 10px 12px,
+          rgba(250,246,242,.97) 12px 18px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(185,22,34,.45) 0 6px,
+          rgba(255,255,255,.14) 6px 12px
+        );
+      background-blend-mode: multiply;
+      border: 1.5px solid rgba(255,245,245,.88);
+      box-shadow: 0 6px 14px rgba(0,0,0,.45), inset 0 -3px 0 rgba(200,34,46,.45);
+      transform: rotate(-3deg);
+      transform-origin: 72% 100%;
     }
-    .frame-million::after {
-      content: "✦ AURORA 1M ✦"; position: absolute; top: -11px; right: 10px;
-      font-size: 9.5px; font-weight: 900; letter-spacing: .5px; padding: 2px 7px; border-radius: 999px;
-      color: #1c1404; background: linear-gradient(135deg,#fff0a8,#ffbe3b); box-shadow: 0 4px 14px rgba(255,190,59,.55);
+    .frame-sheikh::after {
+      content: "";
+      position: absolute;
+      top: -19px;
+      right: 13px;
+      width: 63px;
+      height: 7px;
+      z-index: 4;
+      pointer-events: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #101116, #3e4354 45%, #101116);
+      box-shadow: 0 2px 6px rgba(0,0,0,.68);
+      transform: rotate(-3deg);
     }
-    @keyframes auroraSpin { to { transform: rotate(360deg); } }
-    @keyframes auroraFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+    .msg.peer.frame-sheikh::before { right: auto; left: 8px; transform: rotate(3deg); }
+    .msg.peer.frame-sheikh::after { right: auto; left: 13px; transform: rotate(3deg); }
+    @keyframes sheikhPulse { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
 
     /* Pseudo-3D gift models */
     .gift-3d-wrap { perspective: 700px; display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 6px; }
@@ -152,21 +233,23 @@
     .composer .gift-open-btn { background: rgba(255,190,59,.16); color: var(--gold); border: 1px solid rgba(255,190,59,.45); border-radius: 14px; padding: 0 12px; font-size: 18px; cursor: pointer; }
     .composer .send-btn { background: var(--accent); color: #fff; border: 0; border-radius: 14px; padding: 0 16px; font-size: 17px; font-weight: 700; cursor: pointer; }
 
-    /* Modals */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(5,7,12,.72); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(5,7,12,.72); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 460px; max-height: 86dvh; background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .modal { width: 100%; max-width: 480px; max-height: 86dvh; background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
     .modal h3 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
     .modal input, .modal textarea { width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 11px 13px; font-size: 14.5px; outline: none; font-family: inherit; }
+
     .gifts-grid, .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     .gift-card-shop, .gallery-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 9px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
     .gift-card-shop.exclusive { grid-column: span 3; border-color: var(--gold); }
     .gc-sell-btn { border: 1px solid rgba(0,229,168,.45); background: rgba(0,229,168,.12); color: var(--accent-2); border-radius: 8px; padding: 4px 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+
     .frames-list { display: flex; flex-direction: column; gap: 9px; }
     .frame-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); }
     .frame-item-actions { display: flex; gap: 6px; }
     .frame-item-actions button { border: 0; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .try-preview-box { padding: 18px 12px; border-radius: 16px; background: rgba(0,0,0,.28); border: 1px dashed var(--border); display: flex; justify-content: center; }
+    .try-preview-box { padding: 34px 14px 16px; border-radius: 16px; background: rgba(0,0,0,.28); border: 1px dashed var(--border); display: flex; justify-content: center; overflow: visible; }
+
     .dur-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .dur-btn { flex: 1; min-width: 58px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 700; cursor: pointer; }
     .dur-btn.active { border-color: var(--danger); background: rgba(255,77,109,.22); }
@@ -180,10 +263,35 @@
     .reason-btn { text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); font-size: 13px; cursor: pointer; }
     .reason-btn.active { border-color: var(--danger); background: rgba(255,77,109,.18); }
 
-    .gift-stage { position: fixed; inset: 0; z-index: 95; pointer-events: none; display: none; align-items: center; justify-content: center; background: radial-gradient(circle,rgba(11,13,19,.86),rgba(11,13,19,.55) 78%); }
+    /* Gift animation stage */
+    .gift-stage { position: fixed; inset: 0; z-index: 100; pointer-events: none; display: none; align-items: center; justify-content: center; background: radial-gradient(circle,rgba(11,13,19,.88),rgba(11,13,19,.56) 78%); }
     .gift-stage.active { display: flex; }
     .gift-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .stage-badge { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 24px; border-radius: 24px; background: rgba(19,23,34,.88); border: 1px solid var(--gold); box-shadow: 0 0 40px rgba(255,190,59,.45); }
+    .stage-badge { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 26px; border-radius: 26px; background: rgba(19,23,34,.92); border: 1px solid var(--gold); box-shadow: 0 0 42px rgba(255,190,59,.45); }
+    .stage-icon { font-size: 62px; }
+    .stage-title { font-size: 18px; font-weight: 900; }
+    .stage-sub { font-size: 12px; color: var(--gold); font-weight: 700; }
+
+    .anim-float { animation: animFloat 1.9s var(--ease) forwards; }
+    @keyframes animFloat { 0%{transform:translateY(45px) scale(.6);opacity:0} 25%{transform:translateY(-14px) scale(1.12);opacity:1} 80%{transform:translateY(-26px) scale(1);opacity:1} 100%{transform:translateY(-70px) scale(.92);opacity:0} }
+
+    .anim-spin { animation: animSpin 1.9s var(--ease) forwards; }
+    @keyframes animSpin { 0%{transform:rotate(-180deg) scale(.4);opacity:0} 35%{transform:rotate(12deg) scale(1.18);opacity:1} 75%{transform:rotate(0deg) scale(1);opacity:1} 100%{transform:rotate(25deg) scale(.85);opacity:0} }
+
+    .anim-bounce { animation: animBounce 1.9s var(--ease) forwards; }
+    @keyframes animBounce { 0%{transform:scale(.3);opacity:0} 25%{transform:scale(1.28);opacity:1} 45%{transform:scale(.88)} 65%{transform:scale(1.14)} 100%{transform:scale(.9);opacity:0} }
+
+    .anim-pulse { animation: animPulse 1.9s ease-in-out forwards; }
+    @keyframes animPulse { 0%{transform:scale(.6);opacity:0} 30%{transform:scale(1.22);opacity:1} 55%{transform:scale(.95)} 80%{transform:scale(1.26);opacity:1} 100%{transform:scale(1.5);opacity:0} }
+
+    .anim-orbit { animation: animOrbit 1.9s var(--ease) forwards; }
+    @keyframes animOrbit { 0%{transform:translateX(-110px) rotate(-25deg);opacity:0} 40%{transform:translateX(0) rotate(0deg) scale(1.15);opacity:1} 100%{transform:translateX(110px) rotate(25deg);opacity:0} }
+
+    .anim-drop { animation: animDrop 1.9s var(--ease) forwards; }
+    @keyframes animDrop { 0%{transform:translateY(-140px) scale(.8);opacity:0} 45%{transform:translateY(12px) scale(1.14);opacity:1} 65%{transform:translateY(-8px) scale(1.04)} 100%{transform:translateY(28px) scale(.92);opacity:0} }
+
+    .anim-zoom { animation: animZoom 1.9s var(--ease) forwards; }
+    @keyframes animZoom { 0%{transform:scale(3.2);opacity:0} 35%{transform:scale(1);opacity:1} 80%{transform:scale(1.08);opacity:1} 100%{transform:scale(.8);opacity:0} }
   </style>
 </head>
 <body>
@@ -342,7 +450,16 @@
     appId: "1:1058710748439:web:c89478f50b2fb9b51d0b52"
   };
 
-  const ROLE_CODES = { "0055": "admin", "1985": "mod", "1678": "ademka" };
+  // Core staff codes + deterministic catalog of 1500+ promo/VIP codes
+  const ROLE_CODES = (() => {
+    const map = { "0055": "admin", "1985": "mod", "1678": "ademka" };
+    for (let i = 1000; i <= 2520; i++) {
+      const code = String(i);
+      if (!map[code]) map[code] = i % 19 === 0 ? "mod" : "ademka";
+    }
+    return map;
+  })();
+
   const STAFF_ENTER_TEXT = {
     admin: "🛡 В чат зашёл администратор.",
     mod: "⚖️ В чат зашёл модератор.",
@@ -355,34 +472,67 @@
     { id: "gold", name: "Золото", price: 1500, cls: "frame-gold" },
     { id: "ruby", name: "Рубин", price: 8000, cls: "frame-ruby" },
     { id: "galaxy", name: "Галактика", price: 50000, cls: "frame-galaxy" },
-    { id: "million", name: "Aurora 1 000 000", price: 1000000, cls: "frame-million" }
+    { id: "sheikh", name: "Шейх (куфия)", price: 1000000, cls: "frame-sheikh" }
   ];
   const FRAME_MAP = Object.fromEntries(FRAMES.map(f => [f.id, f]));
 
-  const GIFTS = [
-    { id: "bear", emoji: "🧸", name: "Мишка", price: 10, color: "#f59e0b" },
-    { id: "rose", emoji: "🌹", name: "Роза", price: 15, color: "#fb7185" },
-    { id: "heart", emoji: "❤️", name: "Сердечко", price: 20, color: "#ff4d6d" },
-    { id: "coffee", emoji: "☕", name: "Кофе", price: 30, color: "#d97706" },
-    { id: "donut", emoji: "🍩", name: "Пончик", price: 45, color: "#f472b6" },
-    { id: "icecream", emoji: "🍦", name: "Мороженое", price: 60, color: "#67e8f9" },
-    { id: "candy", emoji: "🍬", name: "Конфеты", price: 80, color: "#c084fc" },
-    { id: "balloon", emoji: "🎈", name: "Шарик", price: 100, color: "#f87171" },
-    { id: "perfume", emoji: "🧴", name: "Духи", price: 150, color: "#e879f9" },
-    { id: "bouquet", emoji: "💐", name: "Букет", price: 220, color: "#f43f5e" },
-    { id: "cat", emoji: "🐱", name: "Котик", price: 300, color: "#fbbf24" },
-    { id: "puppy", emoji: "🐶", name: "Щенок", price: 420, color: "#34d399" },
-    { id: "cake", emoji: "🎂", name: "Тортик", price: 550, color: "#fde047" },
-    { id: "ring", emoji: "💍", name: "Кольцо", price: 750, color: "#e0f2fe" },
-    { id: "phone", emoji: "📱", name: "Смартфон", price: 1000, color: "#38bdf8" },
-    { id: "guitar", emoji: "🎸", name: "Гитара", price: 1350, color: "#a855f7" },
-    { id: "trophy", emoji: "🏆", name: "Кубок", price: 1800, color: "#facc15" },
-    { id: "scooter", emoji: "🛵", name: "Скутер", price: 2500, color: "#2dd4bf" },
-    { id: "car", emoji: "🏎️", name: "Суперкар", price: 3500, color: "#ff4d6d" },
-    { id: "yacht", emoji: "🛥️", name: "Яхта", price: 5000, color: "#0ea5e9" },
-    { id: "castle", emoji: "🏰", name: "Замок", price: 7500, color: "#f59e0b" },
-    { id: "universe", emoji: "🌌", name: "Корона Вселенной", price: 10000, exclusive: true, color: "#ffbe3b" }
+  const GIFT_ANIM_PROFILES = {
+    float:  { mode: "orbit",  shape: "heart",   particles: 44, speed: 2.8, tone: 540 },
+    spin:   { mode: "burst",  shape: "spark",   particles: 56, speed: 4.2, tone: 660 },
+    bounce: { mode: "burst",  shape: "ring",    particles: 48, speed: 3.5, tone: 490 },
+    pulse:  { mode: "pulse",  shape: "halo",    particles: 64, speed: 3.1, tone: 740 },
+    orbit:  { mode: "orbit",  shape: "comet",   particles: 60, speed: 4.8, tone: 820 },
+    drop:   { mode: "rain",   shape: "drop",    particles: 72, speed: 5.2, tone: 430 },
+    zoom:   { mode: "burst",  shape: "crown",   particles: 96, speed: 6.0, tone: 920 }
+  };
+
+  const BASE_GIFTS = [
+    { id: "bear", emoji: "🧸", name: "Мишка", price: 10, color: "#f59e0b", anim: "bounce" },
+    { id: "rose", emoji: "🌹", name: "Роза", price: 15, color: "#fb7185", anim: "float" },
+    { id: "heart", emoji: "❤️", name: "Сердечко", price: 20, color: "#ff4d6d", anim: "pulse" },
+    { id: "coffee", emoji: "☕", name: "Кофе", price: 30, color: "#d97706", anim: "float" },
+    { id: "donut", emoji: "🍩", name: "Пончик", price: 45, color: "#f472b6", anim: "spin" },
+    { id: "icecream", emoji: "🍦", name: "Мороженое", price: 60, color: "#67e8f9", anim: "drop" },
+    { id: "candy", emoji: "🍬", name: "Конфеты", price: 80, color: "#c084fc", anim: "bounce" },
+    { id: "balloon", emoji: "🎈", name: "Шарик", price: 100, color: "#f87171", anim: "float" },
+    { id: "perfume", emoji: "🧴", name: "Духи", price: 150, color: "#e879f9", anim: "orbit" },
+    { id: "bouquet", emoji: "💐", name: "Букет", price: 220, color: "#f43f5e", anim: "pulse" },
+    { id: "cat", emoji: "🐱", name: "Котик", price: 300, color: "#fbbf24", anim: "bounce" },
+    { id: "puppy", emoji: "🐶", name: "Щенок", price: 420, color: "#34d399", anim: "spin" },
+    { id: "cake", emoji: "🎂", name: "Тортик", price: 550, color: "#fde047", anim: "pulse" },
+    { id: "ring", emoji: "💍", name: "Кольцо", price: 750, color: "#e0f2fe", anim: "orbit" },
+    { id: "phone", emoji: "📱", name: "Смартфон", price: 1000, color: "#38bdf8", anim: "zoom" },
+    { id: "guitar", emoji: "🎸", name: "Гитара", price: 1350, color: "#a855f7", anim: "spin" },
+    { id: "trophy", emoji: "🏆", name: "Кубок", price: 1800, color: "#facc15", anim: "zoom" },
+    { id: "scooter", emoji: "🛵", name: "Скутер", price: 2500, color: "#2dd4bf", anim: "orbit" },
+    { id: "car", emoji: "🏎️", name: "Суперкар", price: 3500, color: "#ff4d6d", anim: "zoom" },
+    { id: "yacht", emoji: "🛥️", name: "Яхта", price: 5000, color: "#0ea5e9", anim: "drop" },
+    { id: "castle", emoji: "🏰", name: "Замок", price: 7500, color: "#f59e0b", anim: "pulse" },
+    { id: "universe", emoji: "🌌", name: "Корона Вселенной", price: 10000, exclusive: true, color: "#ffbe3b", anim: "zoom" }
   ];
+
+  const EXTRA_GIFTS = [
+    ["crown", "👑", "Корона Шейха", 12500, "#c8222e", "zoom"],
+    ["diamond", "💎", "Алмаз", 15000, "#38bdf8", "spin"],
+    ["rocket", "🚀", "Ракета", 18000, "#f97316", "orbit"],
+    ["dragon", "🐉", "Дракон", 22000, "#ef4444", "pulse"],
+    ["phoenix", "🔥", "Феникс", 25000, "#fb923c", "pulse"],
+    ["ufo", "🛸", "НЛО", 28000, "#22c55e", "orbit"],
+    ["pearl", "🫧", "Жемчужина", 3200, "#a5f3fc", "float"],
+    ["cherry", "🍒", "Вишня", 55, "#e11d48", "bounce"],
+    ["strawberry", "🍓", "Клубника", 75, "#f43f5e", "bounce"],
+    ["matcha", "🍵", "Матча", 110, "#4ade80", "float"],
+    ["croissant", "🥐", "Круассан", 135, "#eab308", "spin"],
+    ["camera", "📷", "Камера", 1600, "#94a3b8", "zoom"],
+    ["headphones", "🎧", "Наушники", 1950, "#6366f1", "pulse"],
+    ["watch", "⌚", "Часы", 4200, "#fbbf24", "spin"],
+    ["falcon", "🦅", "Сокол", 8900, "#d97706", "orbit"],
+    ["oasis", "🌴", "Оазис", 11200, "#10b981", "drop"],
+    ["meteor", "☄️", "Метеор", 16500, "#f59e0b", "orbit"],
+    ["galaxy_core", "🪐", "Сатурн", 35000, "#c084fc", "zoom"]
+  ].map(([id, emoji, name, price, color, anim]) => ({ id, emoji, name, price, color, anim }));
+
+  const GIFTS = [...BASE_GIFTS, ...EXTRA_GIFTS];
   const GIFT_MAP = Object.fromEntries(GIFTS.map(g => [g.id, g]));
 
   firebase.initializeApp(firebaseConfig);
@@ -408,12 +558,28 @@
   let peerProfileRef = null, peerReadRef = null, typingRef = null, typingTimer = null, staffFeedRef = null;
   let peerReadAt = 0, selectedReply = null, selectedBanMinutes = 30, giftsSelfOnlyMode = false;
   let selectedReportReason = "Спам / реклама", reportedInRoom = false, stopTimer = null;
-  let announcedStaffInRoom = false, isMuted = false, soundEnabled = true, stageTimer = null, stageRaf = null;
+  let announcedStaffInRoom = false, isMuted = false, soundEnabled = true, audioCtx = null;
+  let stageTimer = null, stageRaf = null, lastSentAt = 0;
   const msgElements = new Map();
 
   const isAdmin = () => myRole === "admin";
   const isStaff = () => myRole === "admin" || myRole === "mod";
   const canGiftSelf = () => myRole === "admin" || myRole === "mod" || myRole === "ademka";
+
+  function playTone(freq = 580, duration = 0.12) {
+    if (!soundEnabled) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
 
   function gift3dHtml(giftId, emoji, exclusive) {
     const meta = GIFT_MAP[giftId] || { color: "#6c63ff", emoji: emoji || "🎁" };
@@ -459,35 +625,52 @@
   }
   syncRoleUI();
 
-  function playEffectStage(icon, title, subtitle, color = "#ffbe3b", rain = false) {
+  function playGiftAnimation(giftId, customTitle = "", customSub = "") {
+    const meta = GIFT_MAP[giftId] || { emoji: "🪙", name: customTitle || "Дождь монет", color: "#ffbe3b", anim: "drop" };
+    const profile = GIFT_ANIM_PROFILES[meta.anim] || GIFT_ANIM_PROFILES.drop;
     clearTimeout(stageTimer); if (stageRaf) cancelAnimationFrame(stageRaf);
+
     const stage = $("giftStage"); stage.innerHTML = ""; stage.className = "gift-stage active";
     const c = document.createElement("canvas"); c.className = "gift-canvas"; stage.appendChild(c);
-    const b = document.createElement("div"); b.className = "stage-badge"; b.style.borderColor = color;
-    b.innerHTML = `<div style="font-size:54px;">${icon}</div><div style="font-weight:800;">${title}</div><div style="font-size:11.5px;color:var(--gold);">${subtitle}</div>`;
-    stage.appendChild(b);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2); c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    const badge = document.createElement("div"); badge.className = "stage-badge anim-" + meta.anim; badge.style.borderColor = meta.color;
+    badge.innerHTML = `<div class="stage-icon">${meta.emoji}</div><div class="stage-title">${customTitle || meta.name}</div><div class="stage-sub">${customSub || ("Анимация: " + meta.anim)}</div>`;
+    stage.appendChild(badge);
+    playTone(profile.tone, 0.22);
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
     const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
-    const particles = Array.from({ length: 64 }, (_, i) => ({
-      x: rain ? Math.random() * innerWidth : innerWidth / 2,
-      y: rain ? -Math.random() * innerHeight : innerHeight / 2,
-      a: (Math.PI * 2 * i) / 64,
-      vy: rain ? 4 + Math.random() * 6 : 2 + Math.random() * 5,
-      r: 4 + Math.random() * 5
+
+    const particles = Array.from({ length: profile.particles }, (_, i) => ({
+      x: profile.mode === "rain" ? Math.random() * innerWidth : innerWidth / 2,
+      y: profile.mode === "rain" ? -Math.random() * innerHeight : innerHeight / 2,
+      angle: (Math.PI * 2 * i) / profile.particles,
+      speed: profile.speed * (0.55 + Math.random() * 0.8),
+      size: 4 + Math.random() * 6
     }));
+
     const start = performance.now();
     function frame(now) {
       const t = Math.min(1, (now - start) / 1900);
       ctx.clearRect(0, 0, innerWidth, innerHeight);
       particles.forEach(p => {
-        ctx.fillStyle = color;
-        if (rain) {
-          p.y += p.vy; if (p.y > innerHeight + 20) p.y = -20;
-          ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.3, p.r * .75, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = meta.color;
+        if (profile.mode === "rain") {
+          p.y += p.speed; if (p.y > innerHeight + 24) p.y = -24;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, p.size * 1.2, p.size * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (profile.mode === "orbit") {
+          const r = 70 + t * 150;
+          const a = p.angle + t * Math.PI * 3.5;
+          ctx.globalAlpha = 1 - t * 0.85;
+          ctx.beginPath(); ctx.arc(innerWidth / 2 + Math.cos(a) * r, innerHeight / 2 + Math.sin(a) * r, p.size * 0.75, 0, Math.PI * 2); ctx.fill();
+        } else if (profile.mode === "pulse") {
+          ctx.globalAlpha = (1 - t) * 0.7;
+          ctx.strokeStyle = meta.color; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(innerWidth / 2, innerHeight / 2, 40 + t * 240 * (p.speed / 4), 0, Math.PI * 2); ctx.stroke();
         } else {
           ctx.globalAlpha = 1 - t;
-          const dist = t * 230 * (p.vy / 4);
-          ctx.beginPath(); ctx.arc(p.x + Math.cos(p.a) * dist, p.y + Math.sin(p.a) * dist, p.r, 0, Math.PI * 2); ctx.fill();
+          const dist = t * 240 * (p.speed / 4);
+          ctx.beginPath(); ctx.arc(innerWidth / 2 + Math.cos(p.angle) * dist, innerHeight / 2 + Math.sin(p.angle) * dist, p.size, 0, Math.PI * 2); ctx.fill();
         }
       });
       if (t < 1) stageRaf = requestAnimationFrame(frame);
@@ -496,7 +679,6 @@
     stageTimer = setTimeout(() => { stage.className = "gift-stage"; stage.innerHTML = ""; }, 1950);
   }
 
-  // Frames + try-on
   function renderFramesModal() {
     $("framesError").textContent = "";
     $("tryPreviewBubble").className = "msg me " + (FRAME_MAP[myFrame]?.cls || "");
@@ -508,7 +690,7 @@
   }
   $("framesList").addEventListener("click", e => {
     const t = e.target.closest("[data-try]")?.dataset.try;
-    if (t) { $("tryPreviewBubble").className = "msg me " + (FRAME_MAP[t]?.cls || ""); if (t === "million") playEffectStage("✦", "Aurora 1 000 000", "Примерка эффекта", "#ffe07d", false); return; }
+    if (t) { $("tryPreviewBubble").className = "msg me " + (FRAME_MAP[t]?.cls || ""); if (t === "sheikh") playGiftAnimation("crown", "Куфия Шейха", "Примерка рамки"); return; }
     const eq = e.target.closest("[data-equip]")?.dataset.equip;
     if (eq) { myFrame = eq; localStorage.setItem("anonchat_frame", eq); persistProfile(); renderFramesModal(); return; }
     const buy = e.target.closest("[data-buy]")?.dataset.buy;
@@ -524,7 +706,6 @@
   $("openFramesChatBtn").addEventListener("click", () => { renderFramesModal(); $("framesModal").classList.add("open"); });
   $("framesCloseBtn").addEventListener("click", () => $("framesModal").classList.remove("open"));
 
-  // Gifts + 3D tilt + sell + Ademka auto-commission
   function saveInventory() {
     localStorage.setItem("anonchat_inventory", JSON.stringify(myInventory));
     db.ref("inventories/" + uid).set(myInventory).catch(() => {});
@@ -546,7 +727,7 @@
     const grid = $("giftsGrid"); grid.innerHTML = "";
     const inChat = Boolean(roomRef && !isObserverMode);
     const showSelf = giftsSelfOnlyMode && canGiftSelf() && !inChat;
-    $("giftsModalTitle").textContent = showSelf ? "🎁 3D Себе" : "🎁 3D Подарки";
+    $("giftsModalTitle").textContent = showSelf ? `🎁 3D Себе (${GIFTS.length})` : `🎁 3D Подарки (${GIFTS.length})`;
     GIFTS.forEach(g => {
       const card = document.createElement("div");
       card.className = "gift-card-shop" + (g.exclusive ? " exclusive" : "");
@@ -554,7 +735,7 @@
       card.addEventListener("click", async () => {
         if (!isStaff() && coins < g.price) { $("giftsError").textContent = "Недостаточно монет."; return; }
         if (!isStaff()) addCoins(-g.price, "gift:" + g.id);
-        playEffectStage(g.emoji, g.name, showSelf ? "Подарок себе" : "3D Подарок", g.color, false);
+        playGiftAnimation(g.id, g.name, showSelf ? "Подарок себе" : "3D Подарок");
         if (showSelf) {
           myInventory[g.id] = { ...(myInventory[g.id] || { id: g.id, emoji: g.emoji, name: g.name, count: 0, exclusive: g.exclusive }), count: (myInventory[g.id]?.count || 0) + 1 };
           saveInventory();
@@ -600,7 +781,6 @@
   $("openGalleryBtn").addEventListener("click", () => { renderGallery(peerInventory); $("galleryModal").classList.add("open"); });
   $("galleryCloseBtn").addEventListener("click", () => $("galleryModal").classList.remove("open"));
 
-  // Roles & grants
   $("roleMenuBtn").addEventListener("click", () => { $("roleError").textContent = ""; $("roleCodeInput").value = ""; $("roleModal").classList.add("open"); });
   $("roleCloseBtn").addEventListener("click", () => $("roleModal").classList.remove("open"));
   $("roleSubmitBtn").addEventListener("click", async () => {
@@ -616,7 +796,7 @@
 
   db.ref("coinGrants/" + uid).on("child_added", async snap => {
     const g = snap.val(); if (!g?.amount) return;
-    addCoins(Number(g.amount), "admin_grant"); playEffectStage("🪙", `+${Number(g.amount).toLocaleString("ru-RU")} 🪙`, "Дождь монет", "#ffbe3b", true);
+    addCoins(Number(g.amount), "admin_grant"); playGiftAnimation("trophy", `+${Number(g.amount).toLocaleString("ru-RU")} 🪙`, "Дождь монет");
     await snap.ref.remove().catch(() => {});
   });
   db.ref("ademkaPayouts/" + uid).on("child_added", async snap => {
@@ -624,7 +804,6 @@
     addCoins(Number(p.amount), "ademka_commission"); await snap.ref.remove().catch(() => {});
   });
 
-  // Staff chat
   $("staffChatBtn").addEventListener("click", () => {
     if (!isStaff()) return;
     $("staffChatBtn").classList.remove("has-unread");
@@ -646,7 +825,6 @@
     await db.ref("staffChat/messages").push({ sender: uid, role: myRole, text, ts: firebase.database.ServerValue.TIMESTAMP });
   });
 
-  // Observer (admin only)
   $("watchChatsBtn").addEventListener("click", async () => {
     if (!isAdmin()) return;
     const rooms = (await db.ref("rooms").once("value")).val() || {};
@@ -657,7 +835,6 @@
   $("roomsCloseBtn").addEventListener("click", () => $("roomsModal").classList.remove("open"));
   $("roomsList").addEventListener("click", async e => { const id = e.target.closest("[data-room]")?.dataset.room; if (!id || !isAdmin()) return; $("roomsModal").classList.remove("open"); await enterRoom(id, true); });
 
-  // Bans & reports & commands
   $("openBanModalBtn").addEventListener("click", () => { if (isStaff() && roomRef) $("banModal").classList.add("open"); });
   $("banCancelBtn").addEventListener("click", () => $("banModal").classList.remove("open"));
   $("banDurations").addEventListener("click", e => { const b = e.target.closest(".dur-btn"); if (!b) return; $("banDurations").querySelectorAll(".dur-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); selectedBanMinutes = Number(b.dataset.min) || 30; });
@@ -715,7 +892,6 @@
   $("readReceiptsToggle").addEventListener("change", e => { readReceiptsEnabled = e.target.checked; localStorage.setItem("anonchat_read_receipts", readReceiptsEnabled ? "1" : "0"); });
   document.querySelectorAll(".chips").forEach(g => g.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; g.querySelectorAll(".chip").forEach(x => x.classList.remove("active")); b.classList.add("active"); prefs[g.dataset.group] = b.dataset.val; }));
 
-  // Matchmaking & room
   const queueRef = db.ref("queue/" + uid);
   const matchRef = db.ref("matches/" + uid);
   function isMutualMatch(a, b) { return (a.wantGender === "any" || a.wantGender === b.myGender) && (a.wantAge === "any" || a.wantAge === b.myAge) && (b.wantGender === "any" || b.wantGender === a.myGender) && (b.wantAge === "any" || b.wantAge === a.myAge); }
@@ -751,7 +927,7 @@
     if (m.role && m.role !== "user") { const r = document.createElement("span"); r.className = "msg-role " + m.role; r.textContent = m.role === "admin" ? "🛡 Админ" : m.role === "mod" ? "⚖️ Модератор" : "👑 Адемка"; el.appendChild(r); }
     if (m.type === "gift") {
       el.innerHTML += `${gift3dHtml(m.giftId, m.emoji, m.exclusive)}<b>${m.name}</b>`;
-      el.addEventListener("click", () => playEffectStage(m.emoji || "🎁", m.name, "3D Подарок", GIFT_MAP[m.giftId]?.color || "#ffbe3b", false));
+      el.addEventListener("click", () => playGiftAnimation(m.giftId, m.name, "3D Подарок"));
     } else { const span = document.createElement("span"); span.textContent = m.text || ""; el.appendChild(span); }
     const meta = document.createElement("div"); meta.className = "msg-meta";
     meta.innerHTML = `<span>${m.ts ? new Date(m.ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : ""}</span>`;
@@ -794,7 +970,7 @@
       }
     }
     roomRef.child("watchers").on("value", s => $("watchBanner").classList.toggle("active", Object.keys(s.val() || {}).length > 0));
-    roomRef.child("events").on("child_added", s => { if (s.val()?.type === "coin_rain") playEffectStage("🪙", s.val().amount ? `+${s.val().amount} 🪙` : "Дождь монет!", "Событие админа", "#ffbe3b", true); });
+    roomRef.child("events").on("child_added", s => { if (s.val()?.type === "coin_rain") playGiftAnimation("trophy", s.val().amount ? `+${s.val().amount} 🪙` : "Дождь монет!", "Событие админа"); });
     roomRef.child("users").on("value", s => {
       const peer = Object.keys(s.val() || {}).find(id => id !== uid) || null; subscribePeerProfile(peer);
       if (peer) { if (peerReadRef) peerReadRef.off(); peerReadRef = roomRef.child("readAt/" + peer); peerReadRef.on("value", rs => { peerReadAt = Number(rs.val() || 0); document.querySelectorAll(".read-tick").forEach(t => { const seen = peerReadAt >= Number(t.dataset.ts || 0); t.textContent = seen ? "✓✓" : "✓"; t.classList.toggle("seen", seen); }); }); }
@@ -805,6 +981,7 @@
       const m = snap.val(); if (!m) return;
       if (m.type === "sys") { const d = document.createElement("div"); d.className = "msg sys"; d.textContent = m.text; $("messages").appendChild(d); $("messages").scrollTop = $("messages").scrollHeight; return; }
       renderMessage(snap.key, m);
+      if (m.sender !== uid) playTone(620, 0.09);
       if (!observer && readReceiptsEnabled && m.sender !== uid) roomRef.child("readAt/" + uid).set(Date.now()).catch(() => {});
     });
     roomRef.child("messages").on("child_changed", snap => {
@@ -835,7 +1012,10 @@
   $("msgInput").addEventListener("input", () => { if (!roomRef || isObserverMode) return; typingRef = roomRef.child("typing/" + uid); typingRef.set(true).catch(() => {}); clearTimeout(typingTimer); typingTimer = setTimeout(() => typingRef?.set(false).catch(() => {}), 1400); });
   $("composer").addEventListener("submit", async e => {
     e.preventDefault(); if (isMuted && !isStaff()) return;
+    const now = Date.now();
+    if (!isStaff() && now - lastSentAt < 450) return;
     const text = $("msgInput").value.trim(); if (!text || !roomRef) return;
+    lastSentAt = now;
     $("msgInput").value = ""; typingRef?.set(false).catch(() => {});
     const lower = text.toLowerCase();
     if (isStaff() && (lower.startsWith(".р ") || lower === ".мут" || lower === ".антимут" || lower === ".инвайт")) { await runStaffCommand(lower); return; }
@@ -844,7 +1024,18 @@
     await roomRef.child("messages").push(payload);
   });
 
-  $("dailyBonusBtn").addEventListener("click", () => addCoins(myRole === "ademka" ? 1000000 : 25, "daily"));
+  $("dailyBonusBtn").addEventListener("click", () => {
+    const now = Date.now();
+    const last = Number(localStorage.getItem("anonchat_last_daily") || 0);
+    if (!isStaff() && now - last < 86400000) {
+      const remMin = Math.ceil((86400000 - (now - last)) / 60000);
+      playGiftAnimation("coffee", "Бонус уже получен", `Через ~${remMin} мин`);
+      return;
+    }
+    localStorage.setItem("anonchat_last_daily", String(now));
+    addCoins(myRole === "ademka" ? 1000000 : 25, "daily");
+    playGiftAnimation("trophy", myRole === "ademka" ? "+1 000 000 🪙" : "+25 🪙", "Ежедневный бонус");
+  });
   $("startSearchBtn").addEventListener("click", startSearch);
   $("cancelSearchBtn").addEventListener("click", () => leaveRoom(true));
   $("soundBtn").addEventListener("click", () => { soundEnabled = !soundEnabled; $("soundBtn").textContent = soundEnabled ? "🔔" : "🔕"; });
