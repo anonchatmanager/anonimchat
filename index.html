@@ -89,6 +89,30 @@
       border: 1px solid var(--border);
       white-space: nowrap;
     }
+    .staff-chat-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      height: 31px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 190, 59, 0.45);
+      background: rgba(255, 190, 59, 0.14);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .staff-chat-btn.active { display: inline-flex; }
+    .staff-chat-btn .unread-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+    .staff-chat-btn.has-unread .unread-dot { display: inline-block; }
     .icon-btn {
       width: 31px; height: 31px;
       border-radius: 50%;
@@ -213,22 +237,25 @@
     }
     .staff-bar {
       display: none;
-      gap: 6px;
+      gap: 5px;
       padding: 7px 12px;
       background: rgba(255, 190, 59, 0.08);
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
     .staff-bar.active { display: flex; }
     .staff-bar button {
       flex: 1;
-      padding: 7px 8px;
+      min-width: 72px;
+      padding: 7px 6px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: var(--panel-2);
       color: var(--text);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .mute-banner {
       display: none;
@@ -389,6 +416,47 @@
     .modal-actions { display: flex; gap: 8px; }
     .modal-actions .btn { padding: 12px; font-size: 14px; }
 
+    /* Staff Direct Channel */
+    .staff-feed {
+      flex: 1;
+      min-height: 210px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .staff-msg {
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+    .staff-msg.mine {
+      align-self: flex-end;
+      background: rgba(108, 99, 255, 0.28);
+      border-color: rgba(108, 99, 255, 0.55);
+    }
+    .staff-msg-meta {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .staff-msg.mod-author .staff-msg-meta { color: var(--mod); }
+    .staff-composer { display: flex; gap: 7px; }
+    .staff-composer input { flex: 1; padding: 10px 12px; font-size: 14px; }
+    .staff-composer button {
+      border: 0; border-radius: 12px; padding: 0 14px;
+      background: var(--gold); color: #1c1404; font-weight: 800; cursor: pointer;
+    }
+
     /* Tabs & Gallery */
     .tabs { display: flex; gap: 8px; }
     .tab-btn {
@@ -542,6 +610,9 @@
       <span class="role-pill" id="headerRoleBadge"></span>
     </div>
     <div class="header-right">
+      <button class="staff-chat-btn" id="staffChatBtn" type="button" title="Чат админа и модераторов">
+        💬 Стафф <span class="unread-dot"></span>
+      </button>
       <div class="coin-badge" id="coinBalance">🪙 0</div>
       <div class="online-badge" id="onlineCount">Онлайн: —</div>
       <button class="icon-btn" id="roleMenuBtn" title="Код доступа">🔑</button>
@@ -612,23 +683,23 @@
   <!-- CHAT -->
   <section class="screen" id="chatScreen">
     <div class="chat-bar">
-      <button class="btn-ghost" id="nextBtn">Далее →</button>
       <button class="btn-ghost" id="openGalleryBtn">🖼 Подарки</button>
       <button class="btn-ghost" id="reportBtn">⚠️ Жалоба</button>
       <button class="btn-danger" id="stopBtn">Стоп</button>
     </div>
     <div class="staff-bar" id="staffBar">
-      <button type="button" id="cmdBanBtn">⛔ .бан (30м)</button>
+      <button type="button" id="cmdBanBtn">⛔ .бан</button>
       <button type="button" id="cmdMuteBtn">🔇 .мут</button>
+      <button type="button" id="cmdUnmuteBtn">🔊 .антимут</button>
       <button type="button" id="cmdWipeBtn">💥 .инвайт</button>
     </div>
-    <div class="mute-banner" id="muteBanner">🔇 На вас наложен мут: нельзя писать и скипать чат.</div>
+    <div class="mute-banner" id="muteBanner">🔇 На вас наложен мут: нельзя писать.</div>
     <div class="peer-banner" id="peerRoleBanner"></div>
     <div class="messages" id="messages"></div>
     <div class="typing" id="typingIndicator"></div>
     <form class="composer" id="composer">
       <button type="button" class="gift-open-btn" id="openGiftsBtn" title="Подарить">🎁</button>
-      <input id="msgInput" type="text" placeholder="Напишите сообщение или .бан / .мут / .инвайт…" autocomplete="off" maxlength="500" />
+      <input id="msgInput" type="text" placeholder="Напишите сообщение или .бан / .мут / .антимут / .инвайт…" autocomplete="off" maxlength="500" />
       <button type="submit" class="send-btn" aria-label="Отправить">➤</button>
     </form>
   </section>
@@ -636,6 +707,22 @@
 
 <!-- UNIQUE GIFT ANIMATION STAGE -->
 <div class="gift-stage" id="giftStage" aria-hidden="true"></div>
+
+<!-- STAFF DIRECT CHANNEL MODAL -->
+<div class="modal-backdrop" id="staffChatModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>
+      <span>💬 Связь админ ↔ модератор</span>
+      <button class="btn btn-ghost" type="button" id="staffChatCloseBtn" style="width:auto;padding:6px 10px;font-size:12px;">✕</button>
+    </h3>
+    <p>Общий канал для администратора и модераторов. Сообщения видны только персоналу.</p>
+    <div class="staff-feed" id="staffFeed"></div>
+    <form class="staff-composer" id="staffForm">
+      <input id="staffInput" type="text" placeholder="Написать админу или модератору…" maxlength="400" autocomplete="off" />
+      <button type="submit">➤</button>
+    </form>
+  </div>
+</div>
 
 <!-- ROLE CODE MODAL -->
 <div class="modal-backdrop" id="roleModal" role="dialog" aria-modal="true">
@@ -798,6 +885,9 @@
   let activeGalleryTab = "peer";
   let selectedReportReason = "Спам / реклама";
 
+  let staffFeedRef = null;
+  let staffLastSeenKey = null;
+
   const giftStage = document.getElementById("giftStage");
   const coinBalance = document.getElementById("coinBalance");
   const giftsBalanceLabel = document.getElementById("giftsBalanceLabel");
@@ -811,6 +901,11 @@
   const reportNote = document.getElementById("reportNote");
   const reportError = document.getElementById("reportError");
   const headerRoleBadge = document.getElementById("headerRoleBadge");
+  const staffChatBtn = document.getElementById("staffChatBtn");
+  const staffChatModal = document.getElementById("staffChatModal");
+  const staffFeed = document.getElementById("staffFeed");
+  const staffForm = document.getElementById("staffForm");
+  const staffInput = document.getElementById("staffInput");
   const roleMenuBtn = document.getElementById("roleMenuBtn");
   const roleModal = document.getElementById("roleModal");
   const roleCodeInput = document.getElementById("roleCodeInput");
@@ -822,7 +917,6 @@
   const banBox = document.getElementById("banBox");
   const startSearchBtn = document.getElementById("startSearchBtn");
   const reportBtn = document.getElementById("reportBtn");
-  const nextBtn = document.getElementById("nextBtn");
   const msgInput = document.getElementById("msgInput");
   const dailyBonusBtn = document.getElementById("dailyBonusBtn");
 
@@ -832,10 +926,74 @@
     const activeMute = isMuted && !isStaff();
     muteBanner.classList.toggle("active", activeMute);
     msgInput.disabled = activeMute;
-    nextBtn.disabled = activeMute;
-    msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .инвайт…";
+    msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .антимут / .инвайт…";
   }
 
+  // Staff direct channel (admin <-> mod)
+  function startStaffChannelListener() {
+    if (staffFeedRef || !isStaff()) return;
+    staffFeedRef = db.ref("staffChat/messages").limitToLast(60);
+    staffFeed.innerHTML = "";
+    staffFeedRef.on("child_added", snap => {
+      const m = snap.val();
+      if (!m) return;
+      const isMine = m.sender === uid;
+      const roleCls = m.role === "mod" ? "mod-author" : "";
+      const row = document.createElement("div");
+      row.className = `staff-msg ${isMine ? "mine" : ""} ${roleCls}`;
+      const author = m.role === "admin" ? "🛡 Админ" : "⚖️ Модератор";
+      const time = m.ts ? new Date(m.ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
+      row.innerHTML = `<div class="staff-msg-meta">${author}${time ? " • " + time : ""}</div>`;
+      const body = document.createElement("span");
+      body.textContent = m.text || "";
+      row.appendChild(body);
+      staffFeed.appendChild(row);
+      staffFeed.scrollTop = staffFeed.scrollHeight;
+
+      if (!isMine && !staffChatModal.classList.contains("open") && snap.key !== staffLastSeenKey) {
+        staffChatBtn.classList.add("has-unread");
+        playTone(640, 0.09, 0.06);
+      }
+      if (staffChatModal.classList.contains("open")) {
+        staffLastSeenKey = snap.key;
+        staffChatBtn.classList.remove("has-unread");
+      }
+    });
+  }
+
+  function stopStaffChannelListener() {
+    if (!staffFeedRef) return;
+    staffFeedRef.off();
+    staffFeedRef = null;
+  }
+
+  staffChatBtn.addEventListener("click", () => {
+    if (!isStaff()) return;
+    startStaffChannelListener();
+    staffChatBtn.classList.remove("has-unread");
+    staffChatModal.classList.add("open");
+    staffFeed.scrollTop = staffFeed.scrollHeight;
+    setTimeout(() => staffInput.focus(), 50);
+  });
+
+  document.getElementById("staffChatCloseBtn").addEventListener("click", () => staffChatModal.classList.remove("open"));
+  staffChatModal.addEventListener("click", e => { if (e.target === staffChatModal) staffChatModal.classList.remove("open"); });
+
+  staffForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!isStaff()) return;
+    const text = staffInput.value.trim();
+    if (!text) return;
+    staffInput.value = "";
+    await db.ref("staffChat/messages").push({
+      sender: uid,
+      role: myRole,
+      text,
+      ts: firebase.database.ServerValue.TIMESTAMP
+    });
+  });
+
+  // Daily bonus (streak)
   function getStreakState() {
     try { return JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || "{}") || {}; } catch { return {}; }
   }
@@ -1070,7 +1228,12 @@
     else if (myRole === "mod") { headerRoleBadge.textContent = "⚖️ МОДЕРАТОР"; headerRoleBadge.classList.add("mod"); roleMenuBtn.classList.add("role-mod"); roleLogoutBtn.style.display = "block"; }
     else { headerRoleBadge.textContent = ""; roleLogoutBtn.style.display = "none"; }
     staffBar.classList.toggle("active", isStaff());
-    document.getElementById("roleModalDesc").textContent = myRole === "user" ? "Введите код доступа (0055 — админ, 1985 — модератор)." : `Активна роль: ${roleLabel(myRole)}. Команды: .бан, .мут, .инвайт.`;
+    staffChatBtn.classList.toggle("active", isStaff());
+    if (isStaff()) startStaffChannelListener();
+    else { stopStaffChannelListener(); staffChatBtn.classList.remove("has-unread"); staffChatModal.classList.remove("open"); }
+    document.getElementById("roleModalDesc").textContent = myRole === "user"
+      ? "Введите код доступа (0055 — админ, 1985 — модератор)."
+      : `Активна роль: ${roleLabel(myRole)}. Команды: .бан, .мут, .антимут, .инвайт.`;
     syncCoinsUI(); syncMuteUI();
   }
   syncRoleUI();
@@ -1179,7 +1342,10 @@
       await roomRef.child("messages").push({ type: "sys", sender: uid, text: "⛔ Собеседник получил бан на 30 минут.", ts: firebase.database.ServerValue.TIMESTAMP });
     } else if (cmd === ".мут") {
       await db.ref("mutes/" + peerId).set({ until: Date.now() + 30 * 60 * 1000, by: uid, ts: firebase.database.ServerValue.TIMESTAMP });
-      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔇 Собеседник замучен (не может писать и скипать).", ts: firebase.database.ServerValue.TIMESTAMP });
+      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔇 Собеседник замучен на 30 минут.", ts: firebase.database.ServerValue.TIMESTAMP });
+    } else if (cmd === ".антимут") {
+      await db.ref("mutes/" + peerId).remove().catch(() => {});
+      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔊 Мут с собеседника снят.", ts: firebase.database.ServerValue.TIMESTAMP });
     } else if (cmd === ".инвайт" || cmd === ".вайп") {
       await Promise.all([db.ref("inventories/" + peerId).set({}).catch(() => {}), db.ref("wipeCommands/" + peerId).set({ by: uid, ts: firebase.database.ServerValue.TIMESTAMP })]);
       peerInventory = {};
@@ -1191,6 +1357,7 @@
 
   document.getElementById("cmdBanBtn").addEventListener("click", () => runStaffCommand(".бан"));
   document.getElementById("cmdMuteBtn").addEventListener("click", () => runStaffCommand(".мут"));
+  document.getElementById("cmdUnmuteBtn").addEventListener("click", () => runStaffCommand(".антимут"));
   document.getElementById("cmdWipeBtn").addEventListener("click", () => runStaffCommand(".инвайт"));
 
   let audioCtx = null;
@@ -1239,7 +1406,6 @@
   function ageLabel(a) { return a === "under18" ? "<18" : a === "any" ? "Любой" : a; }
 
   async function startSearch() {
-    if (isMuted && !isStaff()) { syncMuteUI(); return; }
     if (banUntil > Date.now() && !isStaff()) { updateBanUI(); showScreen("lobby"); return; }
     await leaveRoom(false); resetStopBtn(); showScreen("search");
     document.getElementById("searchStatus").textContent = "Ищем собеседника…";
@@ -1377,7 +1543,7 @@
       const users = snap.val() || {};
       if (currentRoomId && !peerLeftNotified && Object.keys(users).length < 2) {
         peerLeftNotified = true;
-        addSysMessage("Собеседник покинул чат. Нажмите «Далее →», чтобы найти нового.");
+        addSysMessage("Собеседник покинул чат. Нажмите «Стоп», чтобы вернуться в поиск.");
         document.getElementById("typingIndicator").textContent = "";
         playTone(300, 0.14, 0.05);
       }
@@ -1496,7 +1662,6 @@
 
   startSearchBtn.addEventListener("click", startSearch);
   document.getElementById("cancelSearchBtn").addEventListener("click", () => leaveRoom(true));
-  nextBtn.addEventListener("click", startSearch);
 
   msgInput.addEventListener("input", () => {
     if (!roomRef || (isMuted && !isStaff())) return;
@@ -1511,7 +1676,7 @@
     const text = msgInput.value.trim(); if (!text || !roomRef) return;
     msgInput.value = ""; roomRef.child("typing/" + uid).set(false);
     const lower = text.toLowerCase();
-    if (isStaff() && (lower === ".бан" || lower === ".мут" || lower === ".инвайт" || lower === ".вайп")) { await runStaffCommand(lower); return; }
+    if (isStaff() && (lower === ".бан" || lower === ".мут" || lower === ".антимут" || lower === ".инвайт" || lower === ".вайп")) { await runStaffCommand(lower); return; }
     await roomRef.child("messages").push({ sender: uid, role: myRole, text, ts: firebase.database.ServerValue.TIMESTAMP });
   });
 </script>
