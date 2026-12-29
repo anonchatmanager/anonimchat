@@ -210,6 +210,36 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .staff-bar {
+      display: none;
+      gap: 6px;
+      padding: 7px 12px;
+      background: rgba(255, 190, 59, 0.08);
+      border-bottom: 1px solid var(--border);
+    }
+    .staff-bar.active { display: flex; }
+    .staff-bar button {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mute-banner {
+      display: none;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      color: #ffd0dc;
+      background: rgba(255, 77, 109, 0.22);
+      border-bottom: 1px solid rgba(255, 77, 109, 0.45);
+    }
+    .mute-banner.active { display: block; }
     .peer-banner {
       display: none;
       align-items: center;
@@ -374,33 +404,16 @@
 
     /* Gift Grid */
     .gifts-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-      overflow-y: auto;
-      padding-right: 2px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; overflow-y: auto; padding-right: 2px;
     }
     .gift-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      color: var(--text);
-      text-align: center;
-      transition: transform 0.1s ease, border-color 0.15s ease;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; color: var(--text); text-align: center; transition: transform 0.1s ease;
     }
     .gift-item:active { transform: scale(0.95); }
     .gift-item.exclusive {
-      grid-column: span 3;
-      flex-direction: row;
-      justify-content: center;
-      gap: 12px;
-      padding: 12px;
+      grid-column: span 3; flex-direction: row; justify-content: center; gap: 12px; padding: 12px;
       background: linear-gradient(135deg, rgba(255, 190, 59, 0.18), rgba(168, 85, 247, 0.24));
       border: 1px solid var(--gold);
     }
@@ -410,59 +423,136 @@
     .gift-item .gi-name { font-size: 12px; font-weight: 600; }
     .gift-item .gi-price { font-size: 11px; color: var(--gold); font-weight: 700; }
 
-    /* Gift Animation Overlay */
+    /* UNIQUE GIFT ANIMATIONS OVERLAY */
     .gift-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      pointer-events: none;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 12px;
-      background: radial-gradient(circle, rgba(11, 13, 19, 0.78), rgba(11, 13, 19, 0.2) 70%);
-      overflow: hidden;
+      position: fixed; inset: 0; z-index: 95; pointer-events: none;
+      display: none; align-items: center; justify-content: center; overflow: hidden;
+      background: radial-gradient(circle, rgba(11, 13, 19, 0.82), rgba(11, 13, 19, 0.45) 75%);
     }
     .gift-stage.active { display: flex; }
-    .gift-stage.exclusive-stage {
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.42), rgba(11, 13, 19, 0.88) 75%);
-    }
-    .stage-halo {
-      position: absolute;
-      width: 220px; height: 220px;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, var(--accent), var(--gold), var(--accent-2), var(--accent));
-      filter: blur(22px);
-      opacity: 0.65;
-      animation: spinHalo 2.4s linear infinite;
-    }
-    @keyframes spinHalo { to { transform: rotate(360deg); } }
-    .stage-emoji {
-      position: relative; z-index: 2; font-size: 112px; line-height: 1;
-      animation: stagePop 1.5s cubic-bezier(0.2, 1.35, 0.4, 1) forwards;
-    }
-    @keyframes stagePop {
-      0% { transform: scale(0.15) rotate(-22deg); opacity: 0; }
-      25% { transform: scale(1.22) rotate(8deg); opacity: 1; }
-      55% { transform: scale(1) rotate(-5deg); opacity: 1; }
-      82% { transform: scale(1.08) rotate(3deg); opacity: 1; }
-      100% { transform: scale(0.6) translateY(-40px); opacity: 0; }
+    .gift-stage.shake { animation: screenShake 0.55s ease-in-out 2; }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-8px, 5px); }
+      40% { transform: translate(8px, -6px); }
+      60% { transform: translate(-6px, -4px); }
+      80% { transform: translate(6px, 4px); }
     }
     .stage-caption {
-      position: relative; z-index: 2; background: rgba(19, 23, 34, 0.9);
-      border: 1px solid rgba(255, 190, 59, 0.55); color: #fff;
-      padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 700;
-      animation: fadeStage 1.5s ease forwards;
+      position: fixed; bottom: 14%; left: 50%; transform: translateX(-50%);
+      z-index: 5; background: rgba(19, 23, 34, 0.92); border: 1px solid rgba(255, 190, 59, 0.65);
+      color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 700;
+      white-space: nowrap;
     }
-    @keyframes fadeStage { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
-    .spark {
-      position: absolute; z-index: 1; font-size: 24px;
-      animation: sparkFly 1.35s ease-out forwards;
+    .fx-layer { position: absolute; inset: 0; overflow: hidden; }
+
+    /* 1. Supercar drive across full screen */
+    .fx-car {
+      position: absolute; top: 50%; left: -260px; transform: translateY(-50%);
+      font-size: 120px; filter: drop-shadow(0 0 28px rgba(255, 60, 120, 0.9));
+      animation: carDrive 1.65s cubic-bezier(0.15, 0.9, 0.25, 1) forwards;
     }
-    @keyframes sparkFly {
-      0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
-      100% { transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(120deg); opacity: 0; }
+    .fx-car-trail {
+      position: absolute; top: 50%; left: 0; right: 0; height: 10px; transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent, rgba(255, 77, 109, 0.85), rgba(255, 190, 59, 0.95), transparent);
+      filter: blur(5px); animation: trailFlash 1.65s ease-out forwards;
+    }
+    @keyframes carDrive {
+      0% { left: -260px; transform: translateY(-50%) skewX(-12deg) scale(0.9); }
+      45% { left: 26%; transform: translateY(-50%) skewX(-8deg) scale(1.18); }
+      100% { left: 125%; transform: translateY(-50%) skewX(-14deg) scale(1.05); }
+    }
+    @keyframes trailFlash { 0%, 100% { opacity: 0; } 35%, 70% { opacity: 1; } }
+
+    /* 2. Scooter zip */
+    .fx-scooter {
+      position: absolute; top: 54%; left: -180px; font-size: 92px;
+      animation: scooterZip 1.45s ease-in-out forwards;
+    }
+    @keyframes scooterZip {
+      0% { left: -180px; transform: rotate(-6deg); }
+      50% { left: 38%; transform: rotate(4deg) translateY(-18px); }
+      100% { left: 120%; transform: rotate(-4deg); }
+    }
+
+    /* 3. Yacht waves */
+    .fx-yacht {
+      position: absolute; top: 44%; left: -220px; font-size: 112px;
+      animation: yachtSail 2s ease-in-out forwards;
+    }
+    .fx-wave {
+      position: fixed; bottom: 26%; left: -20%; right: -20%; height: 90px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.45), rgba(2, 132, 199, 0.78));
+      border-radius: 45% 45% 0 0; animation: waveRoll 2s ease-in-out forwards;
+    }
+    @keyframes yachtSail {
+      0% { left: -220px; transform: rotate(-3deg); }
+      50% { left: 32%; transform: rotate(2deg) translateY(-10px); }
+      100% { left: 120%; transform: rotate(-2deg); }
+    }
+    @keyframes waveRoll { 0%, 100% { opacity: 0; transform: translateY(40px); } 25%, 80% { opacity: 1; transform: translateY(0); } }
+
+    /* 4. Rose petals rain */
+    .fx-petal {
+      position: fixed; top: -60px; font-size: 34px;
+      animation: petalFall var(--dur, 1.8s) linear forwards;
+    }
+    @keyframes petalFall {
+      to { transform: translate(var(--dx, 40px), 112dvh) rotate(360deg); opacity: 0.2; }
+    }
+
+    /* 5. Balloons rise */
+    .fx-balloon {
+      position: fixed; bottom: -80px; font-size: 56px;
+      animation: balloonUp var(--dur, 1.8s) ease-out forwards;
+    }
+    @keyframes balloonUp {
+      to { transform: translate(var(--dx, 0px), -120dvh) rotate(var(--rot, 12deg)); opacity: 0; }
+    }
+
+    /* 6. Heartbeat pulse */
+    .fx-ring {
+      position: fixed; width: 120px; height: 120px; border-radius: 50%;
+      border: 5px solid #ff4d6d; animation: ringExpand 1.3s ease-out forwards;
+    }
+    @keyframes ringExpand { to { transform: scale(3.4); opacity: 0; } }
+
+    /* 7. Universe crown portal */
+    .fx-portal {
+      position: fixed; width: 340px; height: 340px; border-radius: 50%;
+      background: conic-gradient(from 0deg, #ffbe3b, #a855f7, #38bdf8, #00e5a8, #ffbe3b);
+      filter: blur(18px); animation: portalSpin 2.2s linear forwards;
+    }
+    @keyframes portalSpin {
+      0% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+      35% { transform: scale(1.25) rotate(180deg); opacity: 0.9; }
+      100% { transform: scale(0.5) rotate(420deg); opacity: 0; }
+    }
+
+    /* 8. Center hero & beams */
+    .fx-hero {
+      position: relative; z-index: 3; font-size: 112px;
+      animation: heroBounce 1.55s cubic-bezier(0.2, 1.4, 0.35, 1) forwards;
+    }
+    @keyframes heroBounce {
+      0% { transform: scale(0.1) rotate(-18deg); opacity: 0; }
+      30% { transform: scale(1.28) rotate(8deg); opacity: 1; }
+      60% { transform: scale(0.95) rotate(-5deg); opacity: 1; }
+      100% { transform: scale(0.75) translateY(-35px); opacity: 0; }
+    }
+    .fx-beam {
+      position: fixed; top: 0; bottom: 0; width: 90px;
+      background: linear-gradient(90deg, transparent, rgba(255, 224, 125, 0.55), transparent);
+      animation: beamSweep 1.4s ease-in-out forwards;
+    }
+    @keyframes beamSweep { 0% { left: -20%; opacity: 0; } 50% { opacity: 1; } 100% { left: 115%; opacity: 0; } }
+    .fx-particle {
+      position: fixed; font-size: 28px;
+      animation: particleBurst 1.4s ease-out forwards;
+    }
+    @keyframes particleBurst {
+      0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(220deg); opacity: 0; }
     }
   </style>
 </head>
@@ -545,18 +635,24 @@
       <button class="btn-ghost" id="reportBtn">⚠️ Жалоба</button>
       <button class="btn-danger" id="stopBtn">Стоп</button>
     </div>
+    <div class="staff-bar" id="staffBar">
+      <button type="button" id="cmdBanBtn">⛔ .бан (30м)</button>
+      <button type="button" id="cmdMuteBtn">🔇 .мут</button>
+      <button type="button" id="cmdWipeBtn">💥 .инвайт</button>
+    </div>
+    <div class="mute-banner" id="muteBanner">🔇 На вас наложен мут: нельзя писать и скипать чат.</div>
     <div class="peer-banner" id="peerRoleBanner"></div>
     <div class="messages" id="messages"></div>
     <div class="typing" id="typingIndicator"></div>
     <form class="composer" id="composer">
       <button type="button" class="gift-open-btn" id="openGiftsBtn" title="Подарить">🎁</button>
-      <input id="msgInput" type="text" placeholder="Напишите сообщение…" autocomplete="off" maxlength="500" />
+      <input id="msgInput" type="text" placeholder="Напишите сообщение или .бан / .мут / .инвайт…" autocomplete="off" maxlength="500" />
       <button type="submit" class="send-btn" aria-label="Отправить">➤</button>
     </form>
   </section>
 </div>
 
-<!-- GIFT ANIMATION OVERLAY -->
+<!-- UNIQUE GIFT ANIMATION STAGE -->
 <div class="gift-stage" id="giftStage" aria-hidden="true"></div>
 
 <!-- ROLE CODE MODAL -->
@@ -581,7 +677,7 @@
       <span>🎁 Подарки</span>
       <span style="font-size:13px;color:var(--gold);" id="giftsBalanceLabel">🪙 0</span>
     </h3>
-    <p style="font-size:12px;">За каждый чат вы получаете <b>+2 монеты</b>. Нажмите на подарок, чтобы отправить его с анимацией.</p>
+    <p style="font-size:12px;">За каждый чат вы получаете <b>+2 монеты</b>. У каждого подарка своя анимация.</p>
     <div class="gifts-grid" id="giftsGrid"></div>
     <div class="modal-error" id="giftsError"></div>
     <button class="btn btn-ghost" type="button" id="giftsCloseBtn" style="padding:11px;font-size:14px;">Закрыть</button>
@@ -694,6 +790,7 @@
   let reportedInRoom = false;
   let soundEnabled = true;
   let banUntil = 0;
+  let isMuted = false;
   let stageTimer = null;
   let activeGalleryTab = "peer";
   let selectedReportReason = "Спам / реклама";
@@ -717,16 +814,174 @@
   const roleError = document.getElementById("roleError");
   const roleLogoutBtn = document.getElementById("roleLogoutBtn");
   const peerRoleBanner = document.getElementById("peerRoleBanner");
+  const staffBar = document.getElementById("staffBar");
+  const muteBanner = document.getElementById("muteBanner");
   const banBox = document.getElementById("banBox");
   const startSearchBtn = document.getElementById("startSearchBtn");
   const reportBtn = document.getElementById("reportBtn");
-  const openGalleryBtn = document.getElementById("openGalleryBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const msgInput = document.getElementById("msgInput");
+
+  function isStaff() { return myRole === "admin" || myRole === "mod"; }
+
+  function syncMuteUI() {
+    const activeMute = isMuted && !isStaff();
+    muteBanner.classList.toggle("active", activeMute);
+    msgInput.disabled = activeMute;
+    nextBtn.disabled = activeMute;
+    msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .инвайт…";
+  }
+
+  function playGiftAnimation(gift, labelText = "") {
+    clearTimeout(stageTimer);
+    const id = gift.id || "";
+    const emoji = gift.emoji || "🎁";
+    giftStage.innerHTML = "";
+    giftStage.className = "gift-stage active";
+
+    const layer = document.createElement("div");
+    layer.className = "fx-layer";
+    giftStage.appendChild(layer);
+
+    let duration = 1550;
+
+    if (id === "car") {
+      duration = 1750;
+      giftStage.classList.add("shake");
+      const trail = document.createElement("div");
+      trail.className = "fx-car-trail";
+      const car = document.createElement("div");
+      car.className = "fx-car";
+      car.textContent = "🏎️";
+      layer.append(trail, car);
+    } else if (id === "scooter") {
+      duration = 1550;
+      const sc = document.createElement("div");
+      sc.className = "fx-scooter";
+      sc.textContent = "🛵";
+      layer.appendChild(sc);
+    } else if (id === "yacht") {
+      duration = 2050;
+      const wave = document.createElement("div");
+      wave.className = "fx-wave";
+      const yacht = document.createElement("div");
+      yacht.className = "fx-yacht";
+      yacht.textContent = "🛥️";
+      layer.append(wave, yacht);
+    } else if (id === "rose" || id === "bouquet") {
+      duration = 1900;
+      const petal = id === "rose" ? "🌹" : "💐";
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement("div");
+        p.className = "fx-petal";
+        p.textContent = petal;
+        p.style.left = `${(i * 6.5) % 96}%`;
+        p.style.setProperty("--dx", `${(Math.random() - 0.5) * 140}px`);
+        p.style.setProperty("--dur", `${1.3 + Math.random() * 0.7}s`);
+        layer.appendChild(p);
+      }
+      const hero = document.createElement("div");
+      hero.className = "fx-hero";
+      hero.textContent = emoji;
+      giftStage.appendChild(hero);
+    } else if (id === "balloon") {
+      duration = 1850;
+      for (let i = 0; i < 12; i++) {
+        const b = document.createElement("div");
+        b.className = "fx-balloon";
+        b.textContent = i % 2 ? "🎈" : "🎊";
+        b.style.left = `${(i * 8.2) % 94}%`;
+        b.style.setProperty("--dx", `${(Math.random() - 0.5) * 90}px`);
+        b.style.setProperty("--rot", `${(Math.random() - 0.5) * 35}deg`);
+        b.style.setProperty("--dur", `${1.2 + Math.random() * 0.7}s`);
+        layer.appendChild(b);
+      }
+    } else if (id === "heart") {
+      duration = 1500;
+      for (let i = 0; i < 3; i++) {
+        const r = document.createElement("div");
+        r.className = "fx-ring";
+        r.style.animationDelay = `${i * 0.22}s`;
+        layer.appendChild(r);
+      }
+      const hero = document.createElement("div");
+      hero.className = "fx-hero";
+      hero.textContent = "❤️";
+      giftStage.appendChild(hero);
+    } else if (id === "universe") {
+      duration = 2250;
+      giftStage.classList.add("shake");
+      const portal = document.createElement("div");
+      portal.className = "fx-portal";
+      layer.appendChild(portal);
+      for (let i = 0; i < 24; i++) {
+        const a = (Math.PI * 2 * i) / 24;
+        const sp = document.createElement("div");
+        sp.className = "fx-particle";
+        sp.textContent = ["👑", "✨", "🌟", "🪐", "💫"][i % 5];
+        sp.style.left = "50%"; sp.style.top = "50%";
+        sp.style.setProperty("--tx", `${Math.cos(a) * 190}px`);
+        sp.style.setProperty("--ty", `${Math.sin(a) * 190}px`);
+        layer.appendChild(sp);
+      }
+      const hero = document.createElement("div");
+      hero.className = "fx-hero";
+      hero.textContent = "🌌";
+      giftStage.appendChild(hero);
+    } else if (id === "trophy" || id === "ring" || id === "castle") {
+      duration = 1650;
+      const beam = document.createElement("div");
+      beam.className = "fx-beam";
+      layer.appendChild(beam);
+      const hero = document.createElement("div");
+      hero.className = "fx-hero";
+      hero.textContent = emoji;
+      giftStage.appendChild(hero);
+    } else {
+      const poolMap = {
+        bear: ["🧸", "💛", "✨"],
+        coffee: ["☕", "💨", "🤎"],
+        donut: ["🍩", " sprinkles", "🩷"],
+        icecream: ["🍦", "❄️", "🩵"],
+        candy: ["🍬", "🍭", "🎉"],
+        perfume: ["✨", "💜", "🌸"],
+        cat: ["🐱", "🐾", "💖"],
+        puppy: ["🐶", "🦴", "💛"],
+        cake: ["🎂", "🕯️", "🎉"],
+        phone: ["📱", "⚡", "🔷"],
+        guitar: ["🎸", "🎵", "🎶"]
+      };
+      const pool = (poolMap[id] || ["✨", "💫", emoji]).map(x => x.trim());
+      for (let i = 0; i < 10; i++) {
+        const a = (Math.PI * 2 * i) / 10;
+        const sp = document.createElement("div");
+        sp.className = "fx-particle";
+        sp.textContent = pool[i % pool.length];
+        sp.style.left = "50%"; sp.style.top = "50%";
+        sp.style.setProperty("--tx", `${Math.cos(a) * 135}px`);
+        sp.style.setProperty("--ty", `${Math.sin(a) * 135}px`);
+        layer.appendChild(sp);
+      }
+      const hero = document.createElement("div");
+      hero.className = "fx-hero";
+      hero.textContent = emoji;
+      giftStage.appendChild(hero);
+    }
+
+    const cap = document.createElement("div");
+    cap.className = "stage-caption";
+    cap.textContent = labelText || gift.name || "Подарок";
+    giftStage.appendChild(cap);
+
+    stageTimer = setTimeout(() => {
+      giftStage.className = "gift-stage";
+      giftStage.innerHTML = "";
+    }, duration);
+  }
 
   function saveInventory() {
     localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
-    if (roomRef) {
-      roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
-    }
+    if (roomRef) roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
   }
 
   function addReceivedGift(giftId, emoji, name, exclusive) {
@@ -764,7 +1019,7 @@
   }
 
   document.getElementById("openMyGalleryBtn").addEventListener("click", () => openGallery("mine"));
-  openGalleryBtn.addEventListener("click", () => openGallery("peer"));
+  document.getElementById("openGalleryBtn").addEventListener("click", () => openGallery("peer"));
   document.getElementById("galleryCloseBtn").addEventListener("click", () => galleryModal.classList.remove("open"));
   galleryModal.addEventListener("click", e => { if (e.target === galleryModal) galleryModal.classList.remove("open"); });
   galleryTabs.addEventListener("click", e => {
@@ -773,59 +1028,14 @@
     openGallery(btn.dataset.tab);
   });
 
-  function playGiftAnimation(gift, labelText = "") {
-    clearTimeout(stageTimer);
-    const isExclusive = Boolean(gift.exclusive);
-    const isRare = Boolean(gift.rare);
-    const sparkCount = isExclusive ? 22 : isRare ? 12 : 6;
-    const sparkPool = isExclusive ? ["✨", "🌟", "💫", "👑", "🌌"] : isRare ? ["✨", "💎", "⚡", "🎉"] : ["✨", "💫", "❤️"];
-
-    giftStage.innerHTML = "";
-    giftStage.className = "gift-stage active" + (isExclusive ? " exclusive-stage" : "");
-
-    if (isExclusive || isRare) {
-      const halo = document.createElement("div");
-      halo.className = "stage-halo";
-      giftStage.appendChild(halo);
-    }
-
-    for (let i = 0; i < sparkCount; i++) {
-      const angle = (Math.PI * 2 * i) / sparkCount;
-      const dist = isExclusive ? 165 : 115;
-      const sp = document.createElement("span");
-      sp.className = "spark";
-      sp.textContent = sparkPool[i % sparkPool.length];
-      sp.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
-      sp.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
-      giftStage.appendChild(sp);
-    }
-
-    const emojiEl = document.createElement("div");
-    emojiEl.className = "stage-emoji";
-    emojiEl.textContent = gift.emoji || "🎁";
-    giftStage.appendChild(emojiEl);
-
-    const cap = document.createElement("div");
-    cap.className = "stage-caption";
-    cap.textContent = labelText || gift.name || "Подарок";
-    giftStage.appendChild(cap);
-
-    stageTimer = setTimeout(() => {
-      giftStage.className = "gift-stage";
-      giftStage.innerHTML = "";
-    }, isExclusive ? 1900 : 1450);
-  }
-
-  function hasInfiniteCoins() { return myRole === "admin" || myRole === "mod"; }
-
   function syncCoinsUI() {
-    const label = hasInfiniteCoins() ? "🪙 ∞" : `🪙 ${coins.toLocaleString("ru-RU")}`;
+    const label = isStaff() ? "🪙 ∞" : `🪙 ${coins.toLocaleString("ru-RU")}`;
     coinBalance.textContent = label;
     giftsBalanceLabel.textContent = label;
   }
 
   function addCoins(amount) {
-    if (hasInfiniteCoins()) return;
+    if (isStaff()) return;
     coins += amount;
     localStorage.setItem(COINS_STORAGE_KEY, String(coins));
     syncCoinsUI();
@@ -833,7 +1043,7 @@
 
   function renderGifts() {
     giftsGrid.innerHTML = "";
-    const infinite = hasInfiniteCoins();
+    const infinite = isStaff();
     GIFTS.forEach(gift => {
       const canAfford = infinite || coins >= gift.price;
       const btn = document.createElement("button");
@@ -857,11 +1067,11 @@
       giftsError.textContent = "Сначала войдите в чат с собеседником.";
       return;
     }
-    if (!hasInfiniteCoins() && coins < gift.price) {
+    if (!isStaff() && coins < gift.price) {
       giftsError.textContent = `Недостаточно монет. Нужно: ${gift.price.toLocaleString("ru-RU")}.`;
       return;
     }
-    if (!hasInfiniteCoins()) {
+    if (!isStaff()) {
       coins -= gift.price;
       localStorage.setItem(COINS_STORAGE_KEY, String(coins));
       syncCoinsUI();
@@ -915,10 +1125,12 @@
       headerRoleBadge.textContent = "";
       roleLogoutBtn.style.display = "none";
     }
+    staffBar.classList.toggle("active", isStaff());
     document.getElementById("roleModalDesc").textContent = myRole === "user"
-      ? "Введите код доступа для активации статуса администратора или модератора."
-      : `Активна роль: ${roleLabel(myRole)}. Монеты: ∞. Собеседники видят ваш статус в чате.`;
+      ? "Введите код доступа (0055 — админ, 1985 — модератор)."
+      : `Активна роль: ${roleLabel(myRole)}. Команды: .бан, .мут, .инвайт.`;
     syncCoinsUI();
+    syncMuteUI();
   }
   syncRoleUI();
 
@@ -967,7 +1179,7 @@
     roleModal.classList.remove("open");
   });
 
-  // Ban watcher
+  // Ban & Mute & Wipe listeners for self
   function formatRemaining(ms) {
     const totalSec = Math.max(0, Math.ceil(ms / 1000));
     const h = Math.floor(totalSec / 3600);
@@ -979,9 +1191,9 @@
 
   function updateBanUI() {
     const left = banUntil - Date.now();
-    if (left > 0) {
+    if (left > 0 && !isStaff()) {
       banBox.classList.add("active");
-      banBox.textContent = `⛔ Вы временно заблокированы по жалобам. Осталось: ${formatRemaining(left)}.`;
+      banBox.textContent = `⛔ Вы временно заблокированы. Осталось: ${formatRemaining(left)}.`;
       startSearchBtn.disabled = true;
     } else {
       banUntil = 0;
@@ -995,8 +1207,103 @@
     const data = snap.val();
     banUntil = data && data.until ? Number(data.until) : 0;
     updateBanUI();
+    if (banUntil > Date.now() && !isStaff() && currentRoomId) {
+      leaveRoom(true);
+    }
   });
-  setInterval(updateBanUI, 1000);
+
+  db.ref("mutes/" + uid).on("value", snap => {
+    const data = snap.val();
+    isMuted = Boolean(data && data.until && Number(data.until) > Date.now());
+    syncMuteUI();
+  });
+
+  db.ref("wipeCommands/" + uid).on("value", async snap => {
+    const cmd = snap.val();
+    if (!cmd || isStaff()) return;
+    coins = 0;
+    myInventory = {};
+    localStorage.setItem(COINS_STORAGE_KEY, "0");
+    localStorage.setItem(INVENTORY_STORAGE_KEY, "{}");
+    syncCoinsUI();
+    if (roomRef) roomRef.child("showcases/" + uid).set({}).catch(() => {});
+    await db.ref("wipeCommands/" + uid).remove().catch(() => {});
+    addSysMessage("💥 Администратор/модератор обнулил ваши монеты и подарки.");
+  });
+
+  setInterval(() => {
+    updateBanUI();
+    if (isMuted) syncMuteUI();
+  }, 1000);
+
+  // Staff commands (.бан, .мут, .инвайт / .вайп)
+  async function resolvePeerId() {
+    if (currentPeerId) return currentPeerId;
+    if (!roomRef) return null;
+    const snap = await roomRef.child("users").once("value");
+    const users = Object.keys(snap.val() || {});
+    currentPeerId = users.find(id => id !== uid) || null;
+    return currentPeerId;
+  }
+
+  async function runStaffCommand(rawCmd) {
+    if (!isStaff() || !roomRef) return;
+    const peerId = await resolvePeerId();
+    if (!peerId) {
+      addSysMessage("Собеседник не найден.");
+      return;
+    }
+    const rolesSnap = await roomRef.child("roles/" + peerId).once("value");
+    const targetRole = rolesSnap.val() || currentPeerRole;
+    if (targetRole === "admin" || targetRole === "mod") {
+      addSysMessage("Команды не действуют на админа и модератора.");
+      return;
+    }
+
+    const cmd = rawCmd.trim().toLowerCase();
+    if (cmd === ".бан") {
+      await db.ref("bans/" + peerId).set({
+        count: 2,
+        until: Date.now() + 30 * 60 * 1000,
+        lastReason: "Команда .бан (30 мин)",
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      await roomRef.child("messages").push({
+        type: "sys",
+        sender: uid,
+        text: "⛔ Собеседник получил бан на 30 минут.",
+        ts: firebase.database.ServerValue.TIMESTAMP
+      });
+    } else if (cmd === ".мут") {
+      await db.ref("mutes/" + peerId).set({
+        until: Date.now() + 30 * 60 * 1000,
+        by: uid,
+        ts: firebase.database.ServerValue.TIMESTAMP
+      });
+      await roomRef.child("messages").push({
+        type: "sys",
+        sender: uid,
+        text: "🔇 Собеседник замучен (не может писать и скипать).",
+        ts: firebase.database.ServerValue.TIMESTAMP
+      });
+    } else if (cmd === ".инвайт" || cmd === ".вайп") {
+      await db.ref("wipeCommands/" + peerId).set({
+        by: uid,
+        ts: firebase.database.ServerValue.TIMESTAMP
+      });
+      await roomRef.child("showcases/" + peerId).set({}).catch(() => {});
+      await roomRef.child("messages").push({
+        type: "sys",
+        sender: uid,
+        text: "💥 Монеты и подарки собеседника обнулены.",
+        ts: firebase.database.ServerValue.TIMESTAMP
+      });
+    }
+  }
+
+  document.getElementById("cmdBanBtn").addEventListener("click", () => runStaffCommand(".бан"));
+  document.getElementById("cmdMuteBtn").addEventListener("click", () => runStaffCommand(".мут"));
+  document.getElementById("cmdWipeBtn").addEventListener("click", () => runStaffCommand(".инвайт"));
 
   // Audio
   let audioCtx = null;
@@ -1067,7 +1374,11 @@
   function ageLabel(a) { return a === "under18" ? "<18" : a === "any" ? "Любой" : a; }
 
   async function startSearch() {
-    if (banUntil > Date.now()) {
+    if (isMuted && !isStaff()) {
+      syncMuteUI();
+      return;
+    }
+    if (banUntil > Date.now() && !isStaff()) {
       updateBanUI();
       showScreen("lobby");
       return;
@@ -1135,12 +1446,13 @@
     reportBtn.disabled = false;
     reportBtn.textContent = "⚠️ Жалоба";
     applyPeerBanner("user");
+    syncMuteUI();
 
     roomRef = db.ref("rooms/" + roomId);
     document.getElementById("messages").innerHTML = "";
     document.getElementById("typingIndicator").textContent = "";
 
-    if (!hasInfiniteCoins()) {
+    if (!isStaff()) {
       addCoins(2);
       addSysMessage("Собеседник найден! +2 монеты 🪙");
     } else {
@@ -1176,6 +1488,10 @@
     roomRef.child("messages").on("child_added", snap => {
       const m = snap.val();
       if (!m) return;
+      if (m.type === "sys") {
+        addSysMessage(m.text || "");
+        return;
+      }
       if (m.type === "role_join") {
         if (m.sender !== uid) {
           currentPeerRole = m.role || "user";
@@ -1262,12 +1578,8 @@
 
   document.getElementById("reportConfirmBtn").addEventListener("click", async () => {
     if (!roomRef || reportedInRoom) return;
-    if (!currentPeerId) {
-      const snap = await roomRef.child("users").once("value");
-      const users = Object.keys(snap.val() || {});
-      currentPeerId = users.find(id => id !== uid) || null;
-    }
-    if (!currentPeerId) {
+    const peerId = await resolvePeerId();
+    if (!peerId) {
       reportError.textContent = "Собеседник не найден.";
       return;
     }
@@ -1281,20 +1593,20 @@
     await db.ref("reports").push({
       roomId: currentRoomId,
       from: uid,
-      target: currentPeerId,
+      target: peerId,
       reason: selectedReportReason,
       note,
       ts: firebase.database.ServerValue.TIMESTAMP
     }).catch(() => {});
 
-    const rolesSnap = await roomRef.child("roles/" + currentPeerId).once("value");
+    const rolesSnap = await roomRef.child("roles/" + peerId).once("value");
     const targetRole = rolesSnap.val() || currentPeerRole;
     if (targetRole === "admin" || targetRole === "mod") {
       addSysMessage(`Жалоба (${selectedReportReason}) записана. На администратора и модератора бан не применяется.`);
       return;
     }
 
-    const banRef = db.ref("bans/" + currentPeerId);
+    const banRef = db.ref("bans/" + peerId);
     const banSnap = await banRef.once("value");
     const prev = banSnap.val() || { count: 0 };
     const nextCount = Math.min(2, (Number(prev.count) || 0) + 1);
@@ -1385,11 +1697,10 @@
 
   startSearchBtn.addEventListener("click", startSearch);
   document.getElementById("cancelSearchBtn").addEventListener("click", () => leaveRoom(true));
-  document.getElementById("nextBtn").addEventListener("click", startSearch);
+  nextBtn.addEventListener("click", startSearch);
 
-  const msgInput = document.getElementById("msgInput");
   msgInput.addEventListener("input", () => {
-    if (!roomRef) return;
+    if (!roomRef || (isMuted && !isStaff())) return;
     roomRef.child("typing/" + uid).set(true);
     clearTimeout(typingTimeout);
     typingTimeout = setTimeout(() => roomRef?.child("typing/" + uid).set(false), 1200);
@@ -1397,10 +1708,18 @@
 
   document.getElementById("composer").addEventListener("submit", async e => {
     e.preventDefault();
+    if (isMuted && !isStaff()) return;
     const text = msgInput.value.trim();
     if (!text || !roomRef) return;
     msgInput.value = "";
     roomRef.child("typing/" + uid).set(false);
+
+    const lower = text.toLowerCase();
+    if (isStaff() && (lower === ".бан" || lower === ".мут" || lower === ".инвайт" || lower === ".вайп")) {
+      await runStaffCommand(lower);
+      return;
+    }
+
     await roomRef.child("messages").push({
       sender: uid,
       role: myRole,
