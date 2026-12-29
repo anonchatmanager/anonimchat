@@ -117,6 +117,7 @@
       line-height: 1.45;
     }
     .ban-box.active { display: block; }
+    .daily-row { display: flex; gap: 8px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -257,9 +258,11 @@
       display: flex; flex-direction: column; gap: 9px; scroll-behavior: smooth;
     }
     .msg {
+      position: relative;
       max-width: 82%; padding: 10px 14px; border-radius: 16px;
       font-size: 15px; line-height: 1.42; word-wrap: break-word; overflow-wrap: anywhere;
       animation: pop 0.14s ease-out;
+      user-select: none;
     }
     @keyframes pop {
       from { opacity: 0; transform: translateY(6px); }
@@ -288,6 +291,22 @@
     .msg.sys {
       align-self: center; background: rgba(255, 255, 255, 0.04);
       color: var(--muted); font-size: 12.5px; padding: 6px 12px; border-radius: 999px; text-align: center;
+    }
+    .msg-reactions {
+      display: inline-flex; align-items: center; gap: 3px;
+      margin-top: 5px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25); font-size: 12px;
+    }
+    .msg-reactions.empty { display: none; }
+    .heart-burst {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 46px; pointer-events: none;
+      animation: heartPop 0.72s cubic-bezier(0.2, 1.4, 0.35, 1) forwards;
+    }
+    @keyframes heartPop {
+      0% { transform: scale(0.2) rotate(-14deg); opacity: 0; }
+      35% { transform: scale(1.25) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1.55) translateY(-18px); opacity: 0; }
     }
     .msg.gift-card {
       text-align: center;
@@ -445,7 +464,6 @@
       white-space: nowrap;
     }
     .fx-layer { position: absolute; inset: 0; overflow: hidden; }
-
     .fx-car {
       position: absolute; top: 50%; left: -260px; transform: translateY(-50%);
       font-size: 120px; filter: drop-shadow(0 0 28px rgba(255, 60, 120, 0.9));
@@ -462,21 +480,13 @@
       100% { left: 125%; transform: translateY(-50%) skewX(-14deg) scale(1.05); }
     }
     @keyframes trailFlash { 0%, 100% { opacity: 0; } 35%, 70% { opacity: 1; } }
-
-    .fx-scooter {
-      position: absolute; top: 54%; left: -180px; font-size: 92px;
-      animation: scooterZip 1.45s ease-in-out forwards;
-    }
+    .fx-scooter { position: absolute; top: 54%; left: -180px; font-size: 92px; animation: scooterZip 1.45s ease-in-out forwards; }
     @keyframes scooterZip {
       0% { left: -180px; transform: rotate(-6deg); }
       50% { left: 38%; transform: rotate(4deg) translateY(-18px); }
       100% { left: 120%; transform: rotate(-4deg); }
     }
-
-    .fx-yacht {
-      position: absolute; top: 44%; left: -220px; font-size: 112px;
-      animation: yachtSail 2s ease-in-out forwards;
-    }
+    .fx-yacht { position: absolute; top: 44%; left: -220px; font-size: 112px; animation: yachtSail 2s ease-in-out forwards; }
     .fx-wave {
       position: fixed; bottom: 26%; left: -20%; right: -20%; height: 90px;
       background: linear-gradient(180deg, rgba(56, 189, 248, 0.45), rgba(2, 132, 199, 0.78));
@@ -488,29 +498,12 @@
       100% { left: 120%; transform: rotate(-2deg); }
     }
     @keyframes waveRoll { 0%, 100% { opacity: 0; transform: translateY(40px); } 25%, 80% { opacity: 1; transform: translateY(0); } }
-
-    .fx-petal {
-      position: fixed; top: -60px; font-size: 34px;
-      animation: petalFall var(--dur, 1.8s) linear forwards;
-    }
-    @keyframes petalFall {
-      to { transform: translate(var(--dx, 40px), 112dvh) rotate(360deg); opacity: 0.2; }
-    }
-
-    .fx-balloon {
-      position: fixed; bottom: -80px; font-size: 56px;
-      animation: balloonUp var(--dur, 1.8s) ease-out forwards;
-    }
-    @keyframes balloonUp {
-      to { transform: translate(var(--dx, 0px), -120dvh) rotate(var(--rot, 12deg)); opacity: 0; }
-    }
-
-    .fx-ring {
-      position: fixed; width: 120px; height: 120px; border-radius: 50%;
-      border: 5px solid #ff4d6d; animation: ringExpand 1.3s ease-out forwards;
-    }
+    .fx-petal { position: fixed; top: -60px; font-size: 34px; animation: petalFall var(--dur, 1.8s) linear forwards; }
+    @keyframes petalFall { to { transform: translate(var(--dx, 40px), 112dvh) rotate(360deg); opacity: 0.2; } }
+    .fx-balloon { position: fixed; bottom: -80px; font-size: 56px; animation: balloonUp var(--dur, 1.8s) ease-out forwards; }
+    @keyframes balloonUp { to { transform: translate(var(--dx, 0px), -120dvh) rotate(var(--rot, 12deg)); opacity: 0; } }
+    .fx-ring { position: fixed; width: 120px; height: 120px; border-radius: 50%; border: 5px solid #ff4d6d; animation: ringExpand 1.3s ease-out forwards; }
     @keyframes ringExpand { to { transform: scale(3.4); opacity: 0; } }
-
     .fx-portal {
       position: fixed; width: 340px; height: 340px; border-radius: 50%;
       background: conic-gradient(from 0deg, #ffbe3b, #a855f7, #38bdf8, #00e5a8, #ffbe3b);
@@ -521,11 +514,7 @@
       35% { transform: scale(1.25) rotate(180deg); opacity: 0.9; }
       100% { transform: scale(0.5) rotate(420deg); opacity: 0; }
     }
-
-    .fx-hero {
-      position: relative; z-index: 3; font-size: 112px;
-      animation: heroBounce 1.55s cubic-bezier(0.2, 1.4, 0.35, 1) forwards;
-    }
+    .fx-hero { position: relative; z-index: 3; font-size: 112px; animation: heroBounce 1.55s cubic-bezier(0.2, 1.4, 0.35, 1) forwards; }
     @keyframes heroBounce {
       0% { transform: scale(0.1) rotate(-18deg); opacity: 0; }
       30% { transform: scale(1.28) rotate(8deg); opacity: 1; }
@@ -538,10 +527,7 @@
       animation: beamSweep 1.4s ease-in-out forwards;
     }
     @keyframes beamSweep { 0% { left: -20%; opacity: 0; } 50% { opacity: 1; } 100% { left: 115%; opacity: 0; } }
-    .fx-particle {
-      position: fixed; font-size: 28px;
-      animation: particleBurst 1.4s ease-out forwards;
-    }
+    .fx-particle { position: fixed; font-size: 28px; animation: particleBurst 1.4s ease-out forwards; }
     @keyframes particleBurst {
       0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
       100% { transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(220deg); opacity: 0; }
@@ -566,6 +552,11 @@
   <!-- LOBBY -->
   <section class="screen active lobby" id="lobbyScreen">
     <div class="ban-box" id="banBox"></div>
+
+    <div class="daily-row">
+      <button class="btn btn-gold" id="dailyBonusBtn" style="padding:12px;font-size:14px;">🎁 Ежедневный бонус</button>
+      <button class="btn btn-ghost" id="openMyGalleryBtn" style="padding:12px;font-size:14px;">🏆 Мои подарки</button>
+    </div>
 
     <div class="card">
       <h3>Ваш пол</h3>
@@ -605,7 +596,6 @@
       </div>
     </div>
 
-    <button class="btn btn-ghost" id="openMyGalleryBtn">🏆 Мои подарки</button>
     <button class="btn btn-primary" id="startSearchBtn">Найти собеседника</button>
   </section>
 
@@ -669,7 +659,7 @@
       <span>🎁 Подарки</span>
       <span style="font-size:13px;color:var(--gold);" id="giftsBalanceLabel">🪙 0</span>
     </h3>
-    <p style="font-size:12px;">За каждый чат вы получаете <b>+2 монеты</b>. У каждого подарка своя анимация.</p>
+    <p style="font-size:12px;">За каждый чат вы получаете <b>+2 монеты</b>. Двойной тап по сообщению ставит ❤️.</p>
     <div class="gifts-grid" id="giftsGrid"></div>
     <div class="modal-error" id="giftsError"></div>
     <button class="btn btn-ghost" type="button" id="giftsCloseBtn" style="padding:11px;font-size:14px;">Закрыть</button>
@@ -728,6 +718,8 @@
   const UID_STORAGE_KEY = "anonchat_uid";
   const COINS_STORAGE_KEY = "anonchat_coins";
   const INVENTORY_STORAGE_KEY = "anonchat_inventory";
+  const STREAK_STORAGE_KEY = "anonchat_streak";
+  const DEVICE_ID_KEY = "anonchat_device_hash";
 
   const GIFTS = [
     { id: "bear", emoji: "🧸", name: "Мишка", price: 10 },
@@ -760,17 +752,36 @@
   const uid = localStorage.getItem(UID_STORAGE_KEY) || ("u_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36));
   localStorage.setItem(UID_STORAGE_KEY, uid);
 
+  function getDeviceHash() {
+    let h = localStorage.getItem(DEVICE_ID_KEY);
+    if (!h) {
+      const raw = [navigator.userAgent, screen.width, screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone, uid].join("|");
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        hash ^= raw.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      h = "d_" + (hash >>> 0).toString(16);
+      localStorage.setItem(DEVICE_ID_KEY, h);
+    }
+    return h;
+  }
+  const deviceHash = getDeviceHash();
+
   const prefs = { myGender: "m", myAge: "18-24", wantGender: "any", wantAge: "any" };
 
   let myRole = localStorage.getItem(ROLE_STORAGE_KEY) || "user";
-  let coins = Number(localStorage.getItem(COINS_STORAGE_KEY) || 0);
-  if (Number.isNaN(coins) || coins < 0) coins = 0;
+  let coins = Math.max(0, Number(localStorage.getItem(COINS_STORAGE_KEY) || 0) || 0);
 
   let myInventory = {};
   try { myInventory = JSON.parse(localStorage.getItem(INVENTORY_STORAGE_KEY) || "{}") || {}; } catch { myInventory = {}; }
   let peerInventory = {};
   let peerInventoryRef = null;
   const processedGiftKeys = new Set();
+  const messageElements = new Map();
+  const reactionsData = new Map();
+  const reactionCooldowns = new Map();
+  let lastGlobalReactionAt = 0;
 
   let currentRoomId = null;
   let currentPeerId = null;
@@ -815,6 +826,7 @@
   const reportBtn = document.getElementById("reportBtn");
   const nextBtn = document.getElementById("nextBtn");
   const msgInput = document.getElementById("msgInput");
+  const dailyBonusBtn = document.getElementById("dailyBonusBtn");
 
   function isStaff() { return myRole === "admin" || myRole === "mod"; }
 
@@ -826,40 +838,87 @@
     msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .инвайт…";
   }
 
+  // Daily bonus (streak)
+  function getStreakState() {
+    try { return JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || "{}") || {}; } catch { return {}; }
+  }
+  function syncDailyBonusUI() {
+    const st = getStreakState();
+    const now = Date.now();
+    const lastClaim = Number(st.lastClaim || 0);
+    const dayMs = 24 * 60 * 60 * 1000;
+    const streak = Number(st.streak || 0);
+    const canClaim = now - lastClaim >= dayMs;
+    const nextStreak = (lastClaim && now - lastClaim <= dayMs * 2) ? streak + 1 : 1;
+    const nextReward = Math.min(100, 15 + Math.min(nextStreak - 1, 7) * 10);
+    dailyBonusBtn.disabled = !canClaim;
+    dailyBonusBtn.textContent = canClaim
+      ? `🔥 ${nextStreak} дн. • +${nextReward} 🪙`
+      : `✅ ${Math.max(1, streak)} дн. • завтра`;
+  }
+  syncDailyBonusUI();
+
+  dailyBonusBtn.addEventListener("click", async () => {
+    const st = getStreakState();
+    const now = Date.now();
+    const lastClaim = Number(st.lastClaim || 0);
+    const dayMs = 24 * 60 * 60 * 1000;
+    if (now - lastClaim < dayMs) return;
+
+    const streak = (lastClaim && now - lastClaim <= dayMs * 2) ? (Number(st.streak || 0) + 1) : 1;
+    const reward = Math.min(100, 15 + Math.min(streak - 1, 7) * 10);
+    const nextState = { streak, lastClaim: now, deviceHash };
+    localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(nextState));
+    addCoins(reward, "daily_bonus");
+    await db.ref("users/" + uid + "/streak").set(nextState).catch(() => {});
+    syncDailyBonusUI();
+    playTone(820, 0.16, 0.08);
+  });
+
+  // Coins with basic anti-tamper ledger
+  function syncCoinsUI() {
+    const label = isStaff() ? "🪙 ∞" : `🪙 ${coins.toLocaleString("ru-RU")}`;
+    coinBalance.textContent = label;
+    giftsBalanceLabel.textContent = label;
+  }
+
+  function addCoins(amount, source = "chat") {
+    if (isStaff()) return;
+    coins = Math.max(0, coins + amount);
+    localStorage.setItem(COINS_STORAGE_KEY, String(coins));
+    syncCoinsUI();
+    db.ref("coinLedger/" + uid).push({
+      delta: amount,
+      source,
+      deviceHash,
+      ts: firebase.database.ServerValue.TIMESTAMP
+    }).catch(() => {});
+  }
+
+  // Inventory sync
   function saveInventory() {
     localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
     db.ref("inventories/" + uid).set(myInventory).catch(() => {});
     if (roomRef) roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
   }
 
-  // Load saved inventory from Firebase on start
   db.ref("inventories/" + uid).once("value").then(snap => {
     const cloudInv = snap.val();
     if (cloudInv && typeof cloudInv === "object") {
       myInventory = cloudInv;
       localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
-      if (galleryModal.classList.contains("open") && activeGalleryTab === "mine") {
-        renderGallery(myInventory);
-      }
-    } else if (Object.keys(myInventory).length) {
-      db.ref("inventories/" + uid).set(myInventory).catch(() => {});
     }
   }).catch(() => {});
 
   function subscribePeerInventory(peerId) {
-    if (peerInventoryRef) {
-      peerInventoryRef.off();
-      peerInventoryRef = null;
-    }
+    if (peerInventoryRef) { peerInventoryRef.off(); peerInventoryRef = null; }
     if (!peerId) return;
     peerInventoryRef = db.ref("inventories/" + peerId);
     peerInventoryRef.on("value", snap => {
       const cloudInv = snap.val();
       if (cloudInv && typeof cloudInv === "object") {
         peerInventory = cloudInv;
-        if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") {
-          renderGallery(peerInventory);
-        }
+        if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory);
       }
     });
   }
@@ -867,9 +926,7 @@
   function addReceivedGift(giftId, emoji, name, exclusive) {
     const key = giftId || name;
     if (!key) return;
-    if (!myInventory[key]) {
-      myInventory[key] = { emoji: emoji || "🎁", name: name || "Подарок", count: 0, exclusive: Boolean(exclusive) };
-    }
+    if (!myInventory[key]) myInventory[key] = { emoji: emoji || "🎁", name: name || "Подарок", count: 0, exclusive: Boolean(exclusive) };
     myInventory[key].count += 1;
     saveInventory();
   }
@@ -880,58 +937,37 @@
     const emoji = gift.emoji || "🎁";
     giftStage.innerHTML = "";
     giftStage.className = "gift-stage active";
-
     const layer = document.createElement("div");
     layer.className = "fx-layer";
     giftStage.appendChild(layer);
-
     let duration = 1550;
 
     if (id === "car") {
-      duration = 1750;
-      giftStage.classList.add("shake");
-      const trail = document.createElement("div");
-      trail.className = "fx-car-trail";
-      const car = document.createElement("div");
-      car.className = "fx-car";
-      car.textContent = "🏎️";
+      duration = 1750; giftStage.classList.add("shake");
+      const trail = document.createElement("div"); trail.className = "fx-car-trail";
+      const car = document.createElement("div"); car.className = "fx-car"; car.textContent = "🏎️";
       layer.append(trail, car);
     } else if (id === "scooter") {
-      duration = 1550;
-      const sc = document.createElement("div");
-      sc.className = "fx-scooter";
-      sc.textContent = "🛵";
-      layer.appendChild(sc);
+      duration = 1550; const sc = document.createElement("div"); sc.className = "fx-scooter"; sc.textContent = "🛵"; layer.appendChild(sc);
     } else if (id === "yacht") {
       duration = 2050;
-      const wave = document.createElement("div");
-      wave.className = "fx-wave";
-      const yacht = document.createElement("div");
-      yacht.className = "fx-yacht";
-      yacht.textContent = "🛥️";
+      const wave = document.createElement("div"); wave.className = "fx-wave";
+      const yacht = document.createElement("div"); yacht.className = "fx-yacht"; yacht.textContent = "🛥️";
       layer.append(wave, yacht);
     } else if (id === "rose" || id === "bouquet") {
-      duration = 1900;
-      const petal = id === "rose" ? "🌹" : "💐";
+      duration = 1900; const petal = id === "rose" ? "🌹" : "💐";
       for (let i = 0; i < 16; i++) {
-        const p = document.createElement("div");
-        p.className = "fx-petal";
-        p.textContent = petal;
+        const p = document.createElement("div"); p.className = "fx-petal"; p.textContent = petal;
         p.style.left = `${(i * 6.5) % 96}%`;
         p.style.setProperty("--dx", `${(Math.random() - 0.5) * 140}px`);
         p.style.setProperty("--dur", `${1.3 + Math.random() * 0.7}s`);
         layer.appendChild(p);
       }
-      const hero = document.createElement("div");
-      hero.className = "fx-hero";
-      hero.textContent = emoji;
-      giftStage.appendChild(hero);
+      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = emoji; giftStage.appendChild(hero);
     } else if (id === "balloon") {
       duration = 1850;
       for (let i = 0; i < 12; i++) {
-        const b = document.createElement("div");
-        b.className = "fx-balloon";
-        b.textContent = i % 2 ? "🎈" : "🎊";
+        const b = document.createElement("div"); b.className = "fx-balloon"; b.textContent = i % 2 ? "🎈" : "🎊";
         b.style.left = `${(i * 8.2) % 94}%`;
         b.style.setProperty("--dx", `${(Math.random() - 0.5) * 90}px`);
         b.style.setProperty("--rot", `${(Math.random() - 0.5) * 35}deg`);
@@ -940,102 +976,50 @@
       }
     } else if (id === "heart") {
       duration = 1500;
-      for (let i = 0; i < 3; i++) {
-        const r = document.createElement("div");
-        r.className = "fx-ring";
-        r.style.animationDelay = `${i * 0.22}s`;
-        layer.appendChild(r);
-      }
-      const hero = document.createElement("div");
-      hero.className = "fx-hero";
-      hero.textContent = "❤️";
-      giftStage.appendChild(hero);
+      for (let i = 0; i < 3; i++) { const r = document.createElement("div"); r.className = "fx-ring"; r.style.animationDelay = `${i * 0.22}s`; layer.appendChild(r); }
+      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = "❤️"; giftStage.appendChild(hero);
     } else if (id === "universe") {
-      duration = 2250;
-      giftStage.classList.add("shake");
-      const portal = document.createElement("div");
-      portal.className = "fx-portal";
-      layer.appendChild(portal);
+      duration = 2250; giftStage.classList.add("shake");
+      const portal = document.createElement("div"); portal.className = "fx-portal"; layer.appendChild(portal);
       for (let i = 0; i < 24; i++) {
         const a = (Math.PI * 2 * i) / 24;
-        const sp = document.createElement("div");
-        sp.className = "fx-particle";
-        sp.textContent = ["👑", "✨", "🌟", "🪐", "💫"][i % 5];
+        const sp = document.createElement("div"); sp.className = "fx-particle"; sp.textContent = ["👑", "✨", "🌟", "🪐", "💫"][i % 5];
         sp.style.left = "50%"; sp.style.top = "50%";
-        sp.style.setProperty("--tx", `${Math.cos(a) * 190}px`);
-        sp.style.setProperty("--ty", `${Math.sin(a) * 190}px`);
+        sp.style.setProperty("--tx", `${Math.cos(a) * 190}px`); sp.style.setProperty("--ty", `${Math.sin(a) * 190}px`);
         layer.appendChild(sp);
       }
-      const hero = document.createElement("div");
-      hero.className = "fx-hero";
-      hero.textContent = "🌌";
-      giftStage.appendChild(hero);
+      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = "🌌"; giftStage.appendChild(hero);
     } else if (id === "trophy" || id === "ring" || id === "castle") {
       duration = 1650;
-      const beam = document.createElement("div");
-      beam.className = "fx-beam";
-      layer.appendChild(beam);
-      const hero = document.createElement("div");
-      hero.className = "fx-hero";
-      hero.textContent = emoji;
-      giftStage.appendChild(hero);
+      const beam = document.createElement("div"); beam.className = "fx-beam"; layer.appendChild(beam);
+      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = emoji; giftStage.appendChild(hero);
     } else {
-      const poolMap = {
-        bear: ["🧸", "💛", "✨"],
-        coffee: ["☕", "💨", "🤎"],
-        donut: ["🍩", "✨", "🩷"],
-        icecream: ["🍦", "❄️", "🩵"],
-        candy: ["🍬", "🍭", "🎉"],
-        perfume: ["✨", "💜", "🌸"],
-        cat: ["🐱", "🐾", "💖"],
-        puppy: ["🐶", "🦴", "💛"],
-        cake: ["🎂", "🕯️", "🎉"],
-        phone: ["📱", "⚡", "🔷"],
-        guitar: ["🎸", "🎵", "🎶"]
-      };
-      const pool = poolMap[id] || ["✨", "💫", emoji];
+      const pool = ["✨", "💫", emoji];
       for (let i = 0; i < 10; i++) {
         const a = (Math.PI * 2 * i) / 10;
-        const sp = document.createElement("div");
-        sp.className = "fx-particle";
-        sp.textContent = pool[i % pool.length];
+        const sp = document.createElement("div"); sp.className = "fx-particle"; sp.textContent = pool[i % pool.length];
         sp.style.left = "50%"; sp.style.top = "50%";
-        sp.style.setProperty("--tx", `${Math.cos(a) * 135}px`);
-        sp.style.setProperty("--ty", `${Math.sin(a) * 135}px`);
+        sp.style.setProperty("--tx", `${Math.cos(a) * 135}px`); sp.style.setProperty("--ty", `${Math.sin(a) * 135}px`);
         layer.appendChild(sp);
       }
-      const hero = document.createElement("div");
-      hero.className = "fx-hero";
-      hero.textContent = emoji;
-      giftStage.appendChild(hero);
+      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = emoji; giftStage.appendChild(hero);
     }
 
-    const cap = document.createElement("div");
-    cap.className = "stage-caption";
-    cap.textContent = labelText || gift.name || "Подарок";
+    const cap = document.createElement("div"); cap.className = "stage-caption"; cap.textContent = labelText || gift.name || "Подарок";
     giftStage.appendChild(cap);
-
-    stageTimer = setTimeout(() => {
-      giftStage.className = "gift-stage";
-      giftStage.innerHTML = "";
-    }, duration);
+    stageTimer = setTimeout(() => { giftStage.className = "gift-stage"; giftStage.innerHTML = ""; }, duration);
   }
 
   function renderGallery(items) {
     const entries = Object.values(items || {}).filter(x => x && x.count > 0);
-    if (!entries.length) {
-      galleryGrid.innerHTML = `<div class="empty-gallery" style="grid-column:span 3;">Пока подарков нет.</div>`;
-      return;
-    }
-    galleryGrid.innerHTML = entries
-      .sort((a, b) => b.count - a.count)
-      .map(item => `
-        <div class="gallery-card${item.exclusive ? " exclusive" : ""}">
-          <div class="gc-emoji">${item.emoji || "🎁"}</div>
-          <div class="gc-name">${item.name || "Подарок"}</div>
-          <div class="gc-count">×${item.count}</div>
-        </div>
-      `).join("");
+    if (!entries.length) { galleryGrid.innerHTML = `<div class="empty-gallery" style="grid-column:span 3;">Пока подарков нет.</div>`; return; }
+    galleryGrid.innerHTML = entries.sort((a, b) => b.count - a.count).map(item => `
+      <div class="gallery-card${item.exclusive ? " exclusive" : ""}">
+        <div class="gc-emoji">${item.emoji || "🎁"}</div>
+        <div class="gc-name">${item.name || "Подарок"}</div>
+        <div class="gc-count">×${item.count}</div>
+      </div>
+    `).join("");
   }
 
   function openGallery(tab = "peer") {
@@ -1049,24 +1033,7 @@
   document.getElementById("openGalleryBtn").addEventListener("click", () => openGallery("peer"));
   document.getElementById("galleryCloseBtn").addEventListener("click", () => galleryModal.classList.remove("open"));
   galleryModal.addEventListener("click", e => { if (e.target === galleryModal) galleryModal.classList.remove("open"); });
-  galleryTabs.addEventListener("click", e => {
-    const btn = e.target.closest(".tab-btn");
-    if (!btn) return;
-    openGallery(btn.dataset.tab);
-  });
-
-  function syncCoinsUI() {
-    const label = isStaff() ? "🪙 ∞" : `🪙 ${coins.toLocaleString("ru-RU")}`;
-    coinBalance.textContent = label;
-    giftsBalanceLabel.textContent = label;
-  }
-
-  function addCoins(amount) {
-    if (isStaff()) return;
-    coins += amount;
-    localStorage.setItem(COINS_STORAGE_KEY, String(coins));
-    syncCoinsUI();
-  }
+  galleryTabs.addEventListener("click", e => { const btn = e.target.closest(".tab-btn"); if (btn) openGallery(btn.dataset.tab); });
 
   function renderGifts() {
     giftsGrid.innerHTML = "";
@@ -1076,13 +1043,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "gift-item" + (gift.exclusive ? " exclusive" : "") + (canAfford ? "" : " locked");
-      btn.innerHTML = `
-        <span class="gi-emoji">${gift.emoji}</span>
-        <div>
-          <div class="gi-name">${gift.name}</div>
-          <div class="gi-price">🪙 ${gift.price.toLocaleString("ru-RU")}</div>
-        </div>
-      `;
+      btn.innerHTML = `<span class="gi-emoji">${gift.emoji}</span><div><div class="gi-name">${gift.name}</div><div class="gi-price">🪙 ${gift.price.toLocaleString("ru-RU")}</div></div>`;
       btn.addEventListener("click", () => sendGift(gift));
       giftsGrid.appendChild(btn);
     });
@@ -1090,153 +1051,86 @@
 
   async function sendGift(gift) {
     giftsError.textContent = "";
-    if (!roomRef) {
-      giftsError.textContent = "Сначала войдите в чат с собеседником.";
-      return;
-    }
-    if (!isStaff() && coins < gift.price) {
-      giftsError.textContent = `Недостаточно монет. Нужно: ${gift.price.toLocaleString("ru-RU")}.`;
-      return;
-    }
-    if (!isStaff()) {
-      coins -= gift.price;
-      localStorage.setItem(COINS_STORAGE_KEY, String(coins));
-      syncCoinsUI();
-    }
+    if (!roomRef) { giftsError.textContent = "Сначала войдите в чат с собеседником."; return; }
+    if (!isStaff() && coins < gift.price) { giftsError.textContent = `Недостаточно монет. Нужно: ${gift.price.toLocaleString("ru-RU")}.`; return; }
+    if (!isStaff()) addCoins(-gift.price, "gift:" + gift.id);
     giftsModal.classList.remove("open");
     playGiftAnimation(gift, `Вы подарили: ${gift.name}`);
     await roomRef.child("messages").push({
-      type: "gift",
-      sender: uid,
-      role: myRole,
-      giftId: gift.id,
-      emoji: gift.emoji,
-      name: gift.name,
-      price: gift.price,
-      rare: Boolean(gift.rare),
-      exclusive: Boolean(gift.exclusive),
+      type: "gift", sender: uid, role: myRole, giftId: gift.id, emoji: gift.emoji,
+      name: gift.name, price: gift.price, rare: Boolean(gift.rare), exclusive: Boolean(gift.exclusive),
       ts: firebase.database.ServerValue.TIMESTAMP
     });
     playTone(gift.exclusive ? 880 : 660, 0.16, 0.08);
   }
 
-  document.getElementById("openGiftsBtn").addEventListener("click", () => {
-    giftsError.textContent = "";
-    syncCoinsUI();
-    renderGifts();
-    giftsModal.classList.add("open");
-  });
+  document.getElementById("openGiftsBtn").addEventListener("click", () => { giftsError.textContent = ""; syncCoinsUI(); renderGifts(); giftsModal.classList.add("open"); });
   document.getElementById("giftsCloseBtn").addEventListener("click", () => giftsModal.classList.remove("open"));
   giftsModal.addEventListener("click", e => { if (e.target === giftsModal) giftsModal.classList.remove("open"); });
 
-  function roleLabel(role) {
-    if (role === "admin") return "🛡 АДМИН";
-    if (role === "mod") return "⚖️ МОДЕРАТОР";
-    return "";
-  }
+  function roleLabel(role) { return role === "admin" ? "🛡 АДМИН" : role === "mod" ? "⚖️ МОДЕРАТОР" : ""; }
 
   function syncRoleUI() {
-    headerRoleBadge.className = "role-pill";
-    roleMenuBtn.className = "icon-btn";
-    if (myRole === "admin") {
-      headerRoleBadge.textContent = "🛡 АДМИН";
-      headerRoleBadge.classList.add("admin");
-      roleMenuBtn.classList.add("role-admin");
-      roleLogoutBtn.style.display = "block";
-    } else if (myRole === "mod") {
-      headerRoleBadge.textContent = "⚖️ МОДЕРАТОР";
-      headerRoleBadge.classList.add("mod");
-      roleMenuBtn.classList.add("role-mod");
-      roleLogoutBtn.style.display = "block";
-    } else {
-      headerRoleBadge.textContent = "";
-      roleLogoutBtn.style.display = "none";
-    }
+    headerRoleBadge.className = "role-pill"; roleMenuBtn.className = "icon-btn";
+    if (myRole === "admin") { headerRoleBadge.textContent = "🛡 АДМИН"; headerRoleBadge.classList.add("admin"); roleMenuBtn.classList.add("role-admin"); roleLogoutBtn.style.display = "block"; }
+    else if (myRole === "mod") { headerRoleBadge.textContent = "⚖️ МОДЕРАТОР"; headerRoleBadge.classList.add("mod"); roleMenuBtn.classList.add("role-mod"); roleLogoutBtn.style.display = "block"; }
+    else { headerRoleBadge.textContent = ""; roleLogoutBtn.style.display = "none"; }
     staffBar.classList.toggle("active", isStaff());
-    document.getElementById("roleModalDesc").textContent = myRole === "user"
-      ? "Введите код доступа (0055 — админ, 1985 — модератор)."
-      : `Активна роль: ${roleLabel(myRole)}. Команды: .бан, .мут, .инвайт.`;
-    syncCoinsUI();
-    syncMuteUI();
+    document.getElementById("roleModalDesc").textContent = myRole === "user" ? "Введите код доступа (0055 — админ, 1985 — модератор)." : `Активна роль: ${roleLabel(myRole)}. Команды: .бан, .мут, .инвайт.`;
+    syncCoinsUI(); syncMuteUI();
   }
   syncRoleUI();
 
-  roleMenuBtn.addEventListener("click", () => {
-    roleError.textContent = "";
-    roleCodeInput.value = "";
-    syncRoleUI();
-    roleModal.classList.add("open");
-    setTimeout(() => roleCodeInput.focus(), 50);
-  });
-
+  roleMenuBtn.addEventListener("click", () => { roleError.textContent = ""; roleCodeInput.value = ""; syncRoleUI(); roleModal.classList.add("open"); setTimeout(() => roleCodeInput.focus(), 50); });
   document.getElementById("roleCloseBtn").addEventListener("click", () => roleModal.classList.remove("open"));
   roleModal.addEventListener("click", e => { if (e.target === roleModal) roleModal.classList.remove("open"); });
 
   async function announceRoleInRoom() {
     if (myRole === "user" || !roomRef) return;
     await roomRef.child("roles/" + uid).set(myRole);
-    await roomRef.child("messages").push({
-      type: "role_join",
-      sender: uid,
-      role: myRole,
-      text: myRole === "admin" ? "К чату подключился администратор этого сайта." : "К чату подключился модератор этого сайта.",
-      ts: firebase.database.ServerValue.TIMESTAMP
-    });
+    await roomRef.child("messages").push({ type: "role_join", sender: uid, role: myRole, text: myRole === "admin" ? "К чату подключился администратор этого сайта." : "К чату подключился модератор этого сайта.", ts: firebase.database.ServerValue.TIMESTAMP });
   }
 
   document.getElementById("roleSubmitBtn").addEventListener("click", async () => {
-    const code = roleCodeInput.value.trim();
-    const role = ROLE_CODES[code];
-    if (!role) {
-      roleError.textContent = "Неверный код.";
-      return;
-    }
-    myRole = role;
-    localStorage.setItem(ROLE_STORAGE_KEY, myRole);
-    syncRoleUI();
-    roleModal.classList.remove("open");
-    await announceRoleInRoom();
+    const role = ROLE_CODES[roleCodeInput.value.trim()];
+    if (!role) { roleError.textContent = "Неверный код."; return; }
+    myRole = role; localStorage.setItem(ROLE_STORAGE_KEY, myRole); syncRoleUI(); roleModal.classList.remove("open"); await announceRoleInRoom();
   });
 
   roleLogoutBtn.addEventListener("click", async () => {
-    myRole = "user";
-    localStorage.removeItem(ROLE_STORAGE_KEY);
+    myRole = "user"; localStorage.removeItem(ROLE_STORAGE_KEY);
     if (roomRef) await roomRef.child("roles/" + uid).remove().catch(() => {});
-    syncRoleUI();
-    roleModal.classList.remove("open");
+    syncRoleUI(); roleModal.classList.remove("open");
   });
 
+  // Ban & device-ban enforcement
   function formatRemaining(ms) {
     const totalSec = Math.max(0, Math.ceil(ms / 1000));
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    if (h > 0) return `${h} ч ${m} мин`;
-    return `${m} мин ${String(s).padStart(2, "0")} сек`;
+    const h = Math.floor(totalSec / 3600); const m = Math.floor((totalSec % 3600) / 60); const s = totalSec % 60;
+    return h > 0 ? `${h} ч ${m} мин` : `${m} мин ${String(s).padStart(2, "0")} сек`;
   }
 
   function updateBanUI() {
     const left = banUntil - Date.now();
     if (left > 0 && !isStaff()) {
       banBox.classList.add("active");
-      banBox.textContent = `⛔ Вы временно заблокированы. Осталось: ${formatRemaining(left)}.`;
+      banBox.textContent = `⛔ Вы временно заблокированы (аккаунт/устройство). Осталось: ${formatRemaining(left)}.`;
       startSearchBtn.disabled = true;
     } else {
-      banUntil = 0;
-      banBox.classList.remove("active");
-      banBox.textContent = "";
-      startSearchBtn.disabled = false;
+      banUntil = 0; banBox.classList.remove("active"); banBox.textContent = ""; startSearchBtn.disabled = false;
     }
   }
 
-  db.ref("bans/" + uid).on("value", snap => {
+  function applyBanSnap(snap) {
     const data = snap.val();
-    banUntil = data && data.until ? Number(data.until) : 0;
+    const until = data && data.until ? Number(data.until) : 0;
+    if (until > banUntil) banUntil = until;
     updateBanUI();
-    if (banUntil > Date.now() && !isStaff() && currentRoomId) {
-      leaveRoom(true);
-    }
-  });
+    if (banUntil > Date.now() && !isStaff() && currentRoomId) leaveRoom(true);
+  }
+
+  db.ref("bans/" + uid).on("value", applyBanSnap);
+  db.ref("deviceBans/" + deviceHash).on("value", applyBanSnap);
 
   db.ref("mutes/" + uid).on("value", snap => {
     const data = snap.val();
@@ -1247,8 +1141,7 @@
   db.ref("wipeCommands/" + uid).on("value", async snap => {
     const cmd = snap.val();
     if (!cmd || isStaff()) return;
-    coins = 0;
-    myInventory = {};
+    coins = 0; myInventory = {};
     localStorage.setItem(COINS_STORAGE_KEY, "0");
     localStorage.setItem(INVENTORY_STORAGE_KEY, "{}");
     syncCoinsUI();
@@ -1258,10 +1151,7 @@
     addSysMessage("💥 Администратор/модератор обнулил ваши монеты и подарки.");
   });
 
-  setInterval(() => {
-    updateBanUI();
-    if (isMuted) syncMuteUI();
-  }, 1000);
+  setInterval(() => { updateBanUI(); syncDailyBonusUI(); if (isMuted) syncMuteUI(); }, 1000);
 
   async function resolvePeerId() {
     if (currentPeerId) return currentPeerId;
@@ -1273,65 +1163,36 @@
     return currentPeerId;
   }
 
+  async function applyBanToTarget(peerId, durationMs, reason) {
+    const until = Date.now() + durationMs;
+    const devSnap = await db.ref("users/" + peerId + "/deviceHash").once("value");
+    const targetDevice = devSnap.val();
+    const payload = { until, lastReason: reason, updatedAt: firebase.database.ServerValue.TIMESTAMP };
+    await db.ref("bans/" + peerId).update(payload);
+    if (targetDevice) await db.ref("deviceBans/" + targetDevice).update(payload).catch(() => {});
+  }
+
   async function runStaffCommand(rawCmd) {
     if (!isStaff() || !roomRef) return;
     const peerId = await resolvePeerId();
-    if (!peerId) {
-      addSysMessage("Собеседник не найден.");
-      return;
-    }
+    if (!peerId) { addSysMessage("Собеседник не найден."); return; }
     const rolesSnap = await roomRef.child("roles/" + peerId).once("value");
     const targetRole = rolesSnap.val() || currentPeerRole;
-    if (targetRole === "admin" || targetRole === "mod") {
-      addSysMessage("Команды не действуют на админа и модератора.");
-      return;
-    }
+    if (targetRole === "admin" || targetRole === "mod") { addSysMessage("Команды не действуют на админа и модератора."); return; }
 
     const cmd = rawCmd.trim().toLowerCase();
     if (cmd === ".бан") {
-      await db.ref("bans/" + peerId).set({
-        count: 2,
-        until: Date.now() + 30 * 60 * 1000,
-        lastReason: "Команда .бан (30 мин)",
-        updatedAt: firebase.database.ServerValue.TIMESTAMP
-      });
-      await roomRef.child("messages").push({
-        type: "sys",
-        sender: uid,
-        text: "⛔ Собеседник получил бан на 30 минут.",
-        ts: firebase.database.ServerValue.TIMESTAMP
-      });
+      await applyBanToTarget(peerId, 30 * 60 * 1000, "Команда .бан (30 мин)");
+      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "⛔ Собеседник получил бан на 30 минут.", ts: firebase.database.ServerValue.TIMESTAMP });
     } else if (cmd === ".мут") {
-      await db.ref("mutes/" + peerId).set({
-        until: Date.now() + 30 * 60 * 1000,
-        by: uid,
-        ts: firebase.database.ServerValue.TIMESTAMP
-      });
-      await roomRef.child("messages").push({
-        type: "sys",
-        sender: uid,
-        text: "🔇 Собеседник замучен (не может писать и скипать).",
-        ts: firebase.database.ServerValue.TIMESTAMP
-      });
+      await db.ref("mutes/" + peerId).set({ until: Date.now() + 30 * 60 * 1000, by: uid, ts: firebase.database.ServerValue.TIMESTAMP });
+      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔇 Собеседник замучен (не может писать и скипать).", ts: firebase.database.ServerValue.TIMESTAMP });
     } else if (cmd === ".инвайт" || cmd === ".вайп") {
-      await Promise.all([
-        db.ref("inventories/" + peerId).set({}).catch(() => {}),
-        db.ref("wipeCommands/" + peerId).set({
-          by: uid,
-          ts: firebase.database.ServerValue.TIMESTAMP
-        })
-      ]);
+      await Promise.all([db.ref("inventories/" + peerId).set({}).catch(() => {}), db.ref("wipeCommands/" + peerId).set({ by: uid, ts: firebase.database.ServerValue.TIMESTAMP })]);
       peerInventory = {};
-      if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") {
-        renderGallery(peerInventory);
-      }
+      if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory);
       await roomRef.child("showcases/" + peerId).set({}).catch(() => {});
-      await roomRef.child("messages").push({
-        type: "sys",
-        sender: uid,
-        text: "💥 Монеты и подарки собеседника обнулены.",
-        ts: firebase.database.ServerValue.TIMESTAMP
-      });
+      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "💥 Монеты и подарки собеседника обнулены.", ts: firebase.database.ServerValue.TIMESTAMP });
     }
   }
 
@@ -1344,42 +1205,23 @@
     if (!soundEnabled) return;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.value = vol;
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq; gain.gain.value = vol;
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration);
     } catch {}
   }
 
   const soundBtn = document.getElementById("soundBtn");
-  soundBtn.addEventListener("click", () => {
-    soundEnabled = !soundEnabled;
-    soundBtn.textContent = soundEnabled ? "🔔" : "🔕";
-  });
+  soundBtn.addEventListener("click", () => { soundEnabled = !soundEnabled; soundBtn.textContent = soundEnabled ? "🔔" : "🔕"; });
 
-  const screens = {
-    lobby: document.getElementById("lobbyScreen"),
-    search: document.getElementById("searchScreen"),
-    chat: document.getElementById("chatScreen")
-  };
-  function showScreen(name) {
-    Object.values(screens).forEach(s => s.classList.remove("active"));
-    screens[name].classList.add("active");
-  }
+  const screens = { lobby: document.getElementById("lobbyScreen"), search: document.getElementById("searchScreen"), chat: document.getElementById("chatScreen") };
+  function showScreen(name) { Object.values(screens).forEach(s => s.classList.remove("active")); screens[name].classList.add("active"); }
 
   document.querySelectorAll(".chips").forEach(group => {
     const key = group.dataset.group;
     group.addEventListener("click", e => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      group.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      btn.classList.add("active");
-      prefs[key] = btn.dataset.val;
+      const btn = e.target.closest(".chip"); if (!btn) return;
+      group.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); prefs[key] = btn.dataset.val;
     });
   });
 
@@ -1387,9 +1229,8 @@
   db.ref(".info/connected").on("value", snap => {
     if (!snap.val()) return;
     myOnlineRef.set(true);
-    myOnlineRef.onDisconnect().remove();
-    queueRef.onDisconnect().remove();
-    matchListenerRef.onDisconnect().remove();
+    db.ref("users/" + uid + "/deviceHash").set(deviceHash).catch(() => {});
+    myOnlineRef.onDisconnect().remove(); queueRef.onDisconnect().remove(); matchListenerRef.onDisconnect().remove();
   });
 
   db.ref("online").on("value", snap => {
@@ -1398,50 +1239,31 @@
   });
 
   function isMutualMatch(me, them) {
-    const iWantThem = (me.wantGender === "any" || me.wantGender === them.myGender) && (me.wantAge === "any" || me.wantAge === them.myAge);
-    const theyWantMe = (them.wantGender === "any" || them.wantGender === me.myGender) && (them.wantAge === "any" || them.wantAge === me.myAge);
-    return iWantThem && theyWantMe;
+    return ((me.wantGender === "any" || me.wantGender === them.myGender) && (me.wantAge === "any" || me.wantAge === them.myAge))
+      && ((them.wantGender === "any" || them.wantGender === me.myGender) && (them.wantAge === "any" || them.wantAge === me.myAge));
   }
-
   function genderLabel(g) { return g === "m" ? "Парень" : g === "f" ? "Девушка" : "Любой"; }
   function ageLabel(a) { return a === "under18" ? "<18" : a === "any" ? "Любой" : a; }
 
   async function startSearch() {
-    if (isMuted && !isStaff()) {
-      syncMuteUI();
-      return;
-    }
-    if (banUntil > Date.now() && !isStaff()) {
-      updateBanUI();
-      showScreen("lobby");
-      return;
-    }
-    await leaveRoom(false);
-    resetStopBtn();
-    showScreen("search");
+    if (isMuted && !isStaff()) { syncMuteUI(); return; }
+    if (banUntil > Date.now() && !isStaff()) { updateBanUI(); showScreen("lobby"); return; }
+    await leaveRoom(false); resetStopBtn(); showScreen("search");
     document.getElementById("searchStatus").textContent = "Ищем собеседника…";
     document.getElementById("searchMeta").textContent = `Фильтр: ${genderLabel(prefs.wantGender)} • Возраст: ${ageLabel(prefs.wantAge)}`;
-
     try {
       const snap = await db.ref("queue").once("value");
       const queue = snap.val() || {};
       const candidateId = Object.keys(queue).find(id => id !== uid && isMutualMatch(prefs, queue[id]));
-
       if (candidateId) {
         const roomId = "room_" + [uid, candidateId].sort().join("_") + "_" + Date.now();
-        await db.ref("rooms/" + roomId).set({
-          users: { [uid]: true, [candidateId]: true },
-          createdAt: firebase.database.ServerValue.TIMESTAMP
-        });
+        await db.ref("rooms/" + roomId).set({ users: { [uid]: true, [candidateId]: true }, createdAt: firebase.database.ServerValue.TIMESTAMP });
         await Promise.all([
-          db.ref("queue/" + candidateId).remove(),
-          db.ref("queue/" + uid).remove(),
-          db.ref("matches/" + candidateId).set({ roomId, peerId: uid }),
-          db.ref("matches/" + uid).set({ roomId, peerId: candidateId })
+          db.ref("queue/" + candidateId).remove(), db.ref("queue/" + uid).remove(),
+          db.ref("matches/" + candidateId).set({ roomId, peerId: uid }), db.ref("matches/" + uid).set({ roomId, peerId: candidateId })
         ]);
         return;
       }
-
       await queueRef.set({ ...prefs, role: myRole, ts: Date.now() });
     } catch (err) {
       document.getElementById("searchStatus").textContent = "Ошибка подключения к базе";
@@ -1450,57 +1272,56 @@
   }
 
   matchListenerRef.on("value", async snap => {
-    const data = snap.val();
-    if (!data || !data.roomId) return;
-    currentPeerId = data.peerId || null;
-    await matchListenerRef.remove();
-    enterRoom(data.roomId);
+    const data = snap.val(); if (!data || !data.roomId) return;
+    currentPeerId = data.peerId || null; await matchListenerRef.remove(); enterRoom(data.roomId);
   });
 
   function applyPeerBanner(role) {
     peerRoleBanner.className = "peer-banner";
-    if (role === "admin") {
-      peerRoleBanner.textContent = "🛡 Собеседник — администратор этого сайта";
-      peerRoleBanner.classList.add("admin");
-    } else if (role === "mod") {
-      peerRoleBanner.textContent = "⚖️ Собеседник — модератор этого сайта";
-      peerRoleBanner.classList.add("mod");
-    } else {
-      peerRoleBanner.textContent = "";
-    }
+    if (role === "admin") { peerRoleBanner.textContent = "🛡 Собеседник — администратор этого сайта"; peerRoleBanner.classList.add("admin"); }
+    else if (role === "mod") { peerRoleBanner.textContent = "⚖️ Собеседник — модератор этого сайта"; peerRoleBanner.classList.add("mod"); }
+    else peerRoleBanner.textContent = "";
+  }
+
+  function updateReactionsBadge(msgId) {
+    const el = messageElements.get(msgId);
+    if (!el) return;
+    const badge = el.querySelector(".msg-reactions");
+    if (!badge) return;
+    const map = reactionsData.get(msgId) || {};
+    const count = Object.values(map).filter(v => v === "heart").length;
+    if (count > 0) { badge.textContent = `❤️ ${count}`; badge.classList.remove("empty"); }
+    else { badge.textContent = ""; badge.classList.add("empty"); }
+  }
+
+  function triggerHeartBurst(el) {
+    const burst = document.createElement("div");
+    burst.className = "heart-burst";
+    burst.textContent = "❤️";
+    el.appendChild(burst);
+    setTimeout(() => burst.remove(), 750);
   }
 
   function enterRoom(roomId) {
-    currentRoomId = roomId;
-    currentPeerRole = "user";
-    peerInventory = {};
-    peerLeftNotified = false;
-    reportedInRoom = false;
-    reportBtn.disabled = false;
-    reportBtn.textContent = "⚠️ Жалоба";
-    applyPeerBanner("user");
-    syncMuteUI();
+    currentRoomId = roomId; currentPeerRole = "user"; peerInventory = {};
+    peerLeftNotified = false; reportedInRoom = false;
+    reportBtn.disabled = false; reportBtn.textContent = "⚠️ Жалоба";
+    messageElements.clear(); reactionsData.clear(); reactionCooldowns.clear();
+    applyPeerBanner("user"); syncMuteUI();
 
     roomRef = db.ref("rooms/" + roomId);
     document.getElementById("messages").innerHTML = "";
     document.getElementById("typingIndicator").textContent = "";
 
-    if (!isStaff()) {
-      addCoins(2);
-      addSysMessage("Собеседник найден! +2 монеты 🪙");
-    } else {
-      addSysMessage("Собеседник найден! Баланс: ∞");
-    }
+    if (!isStaff()) { addCoins(2, "chat_match"); addSysMessage("Собеседник найден! +2 монеты 🪙"); }
+    else addSysMessage("Собеседник найден! Баланс: ∞");
 
-    showScreen("chat");
-    playTone(720, 0.12, 0.07);
-    if (navigator.vibrate) navigator.vibrate(40);
+    showScreen("chat"); playTone(720, 0.12, 0.07); if (navigator.vibrate) navigator.vibrate(40);
 
     roomRef.child("users/" + uid).onDisconnect().remove();
     roomRef.child("roles/" + uid).onDisconnect().remove();
     roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
     db.ref("inventories/" + uid).set(myInventory).catch(() => {});
-
     if (currentPeerId) subscribePeerInventory(currentPeerId);
     if (myRole !== "user") announceRoleInRoom();
 
@@ -1508,15 +1329,10 @@
       const showcases = snap.val() || {};
       const peerEntry = Object.entries(showcases).find(([id]) => id !== uid);
       if (peerEntry) {
-        if (!currentPeerId) {
-          currentPeerId = peerEntry[0];
-          subscribePeerInventory(currentPeerId);
-        }
+        if (!currentPeerId) { currentPeerId = peerEntry[0]; subscribePeerInventory(currentPeerId); }
         if (!Object.keys(peerInventory).length) {
           peerInventory = peerEntry[1] || {};
-          if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") {
-            renderGallery(peerInventory);
-          }
+          if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory);
         }
       }
     });
@@ -1524,29 +1340,28 @@
     roomRef.child("roles").on("value", snap => {
       const roles = snap.val() || {};
       const peerEntry = Object.entries(roles).find(([id]) => id !== uid);
-      currentPeerRole = peerEntry ? peerEntry[1] : "user";
-      applyPeerBanner(currentPeerRole);
+      currentPeerRole = peerEntry ? peerEntry[1] : "user"; applyPeerBanner(currentPeerRole);
+    });
+
+    roomRef.child("reactions").on("value", snap => {
+      const all = snap.val() || {};
+      reactionsData.clear();
+      Object.entries(all).forEach(([msgId, map]) => reactionsData.set(msgId, map || {}));
+      messageElements.forEach((_, msgId) => updateReactionsBadge(msgId));
     });
 
     roomRef.child("messages").on("child_added", snap => {
-      const m = snap.val();
-      if (!m) return;
-      if (m.type === "sys") {
-        addSysMessage(m.text || "");
-        return;
-      }
+      const m = snap.val(); if (!m) return;
+      const msgId = snap.key;
+      if (m.type === "sys") { addSysMessage(m.text || ""); return; }
       if (m.type === "role_join") {
-        if (m.sender !== uid) {
-          currentPeerRole = m.role || "user";
-          applyPeerBanner(currentPeerRole);
-          addSysMessage(m.role === "admin" ? "🛡 К вам подключился администратор этого сайта." : "⚖️ К вам подключился модератор этого сайта.");
-        }
+        if (m.sender !== uid) { currentPeerRole = m.role || "user"; applyPeerBanner(currentPeerRole); addSysMessage(m.role === "admin" ? "🛡 К вам подключился администратор этого сайта." : "⚖️ К вам подключился модератор этого сайта."); }
         return;
       }
       if (m.type === "gift") {
         const isMe = m.sender === uid;
-        addGiftMessage(m, isMe ? "me" : "peer");
-        const msgKey = `${roomId}_${snap.key}`;
+        addGiftMessage(m, isMe ? "me" : "peer", msgId);
+        const msgKey = `${roomId}_${msgId}`;
         if (!isMe && !processedGiftKeys.has(msgKey)) {
           processedGiftKeys.add(msgKey);
           addReceivedGift(m.giftId, m.emoji, m.name, m.exclusive);
@@ -1556,14 +1371,13 @@
         return;
       }
       const isMe = m.sender === uid;
-      addMessage(m.text, isMe ? "me" : "peer", m.ts, m.role || "user");
+      addMessage(m.text, isMe ? "me" : "peer", m.ts, m.role || "user", msgId);
       if (!isMe) playTone(520, 0.06, 0.05);
     });
 
     roomRef.child("typing").on("value", snap => {
       const typing = snap.val() || {};
-      const peerTyping = Object.entries(typing).some(([id, v]) => id !== uid && v);
-      document.getElementById("typingIndicator").textContent = peerTyping ? "Собеседник печатает…" : "";
+      document.getElementById("typingIndicator").textContent = Object.entries(typing).some(([id, v]) => id !== uid && v) ? "Собеседник печатает…" : "";
     });
 
     roomRef.child("users").on("value", snap => {
@@ -1578,168 +1392,118 @@
   }
 
   async function leaveRoom(goLobby = true) {
-    await queueRef.remove().catch(() => {});
-    await matchListenerRef.remove().catch(() => {});
-    if (peerInventoryRef) {
-      peerInventoryRef.off();
-      peerInventoryRef = null;
-    }
+    await queueRef.remove().catch(() => {}); await matchListenerRef.remove().catch(() => {});
+    if (peerInventoryRef) { peerInventoryRef.off(); peerInventoryRef = null; }
     if (roomRef) {
-      roomRef.child("messages").off();
-      roomRef.child("typing").off();
-      roomRef.child("users").off();
-      roomRef.child("roles").off();
-      roomRef.child("showcases").off();
-      await Promise.all([
-        roomRef.child("users/" + uid).remove().catch(() => {}),
-        roomRef.child("roles/" + uid).remove().catch(() => {})
-      ]);
+      roomRef.child("messages").off(); roomRef.child("typing").off(); roomRef.child("users").off();
+      roomRef.child("roles").off(); roomRef.child("showcases").off(); roomRef.child("reactions").off();
+      await Promise.all([roomRef.child("users/" + uid).remove().catch(() => {}), roomRef.child("roles/" + uid).remove().catch(() => {})]);
       roomRef = null;
     }
-    currentRoomId = null;
-    currentPeerId = null;
-    currentPeerRole = "user";
-    peerInventory = {};
-    peerLeftNotified = false;
-    applyPeerBanner("user");
-    resetStopBtn();
+    currentRoomId = null; currentPeerId = null; currentPeerRole = "user"; peerInventory = {}; peerLeftNotified = false;
+    applyPeerBanner("user"); resetStopBtn();
     if (goLobby) showScreen("lobby");
   }
 
   document.getElementById("reportReasons").addEventListener("click", e => {
-    const btn = e.target.closest(".reason-btn");
-    if (!btn) return;
+    const btn = e.target.closest(".reason-btn"); if (!btn) return;
     document.querySelectorAll("#reportReasons .reason-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    selectedReportReason = btn.dataset.reason;
+    btn.classList.add("active"); selectedReportReason = btn.dataset.reason;
   });
 
   reportBtn.addEventListener("click", async () => {
     if (!roomRef || reportedInRoom) return;
-    reportError.textContent = "";
-    reportNote.value = "";
-    reportModal.classList.add("open");
+    reportError.textContent = ""; reportNote.value = ""; reportModal.classList.add("open");
   });
-
   document.getElementById("reportCancelBtn").addEventListener("click", () => reportModal.classList.remove("open"));
   reportModal.addEventListener("click", e => { if (e.target === reportModal) reportModal.classList.remove("open"); });
 
   document.getElementById("reportConfirmBtn").addEventListener("click", async () => {
     if (!roomRef || reportedInRoom) return;
     const peerId = await resolvePeerId();
-    if (!peerId) {
-      reportError.textContent = "Собеседник не найден.";
-      return;
-    }
-
+    if (!peerId) { reportError.textContent = "Собеседник не найден."; return; }
     const note = reportNote.value.trim();
-    reportModal.classList.remove("open");
-    reportedInRoom = true;
-    reportBtn.disabled = true;
-    reportBtn.textContent = "✓ Жалоба";
+    reportModal.classList.remove("open"); reportedInRoom = true; reportBtn.disabled = true; reportBtn.textContent = "✓ Жалоба";
 
-    await db.ref("reports").push({
-      roomId: currentRoomId,
-      from: uid,
-      target: peerId,
-      reason: selectedReportReason,
-      note,
-      ts: firebase.database.ServerValue.TIMESTAMP
-    }).catch(() => {});
-
+    await db.ref("reports").push({ roomId: currentRoomId, from: uid, target: peerId, reason: selectedReportReason, note, ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
     const rolesSnap = await roomRef.child("roles/" + peerId).once("value");
     const targetRole = rolesSnap.val() || currentPeerRole;
-    if (targetRole === "admin" || targetRole === "mod") {
-      addSysMessage(`Жалоба (${selectedReportReason}) записана. На администратора и модератора бан не применяется.`);
-      return;
-    }
+    if (targetRole === "admin" || targetRole === "mod") { addSysMessage(`Жалоба (${selectedReportReason}) записана. На администратора и модератора бан не применяется.`); return; }
 
     const banRef = db.ref("bans/" + peerId);
     const banSnap = await banRef.once("value");
     const prev = banSnap.val() || { count: 0 };
     const nextCount = Math.min(2, (Number(prev.count) || 0) + 1);
     const durationMs = nextCount === 1 ? 10 * 60 * 1000 : 2 * 60 * 60 * 1000;
-    const until = Date.now() + durationMs;
-
-    await banRef.set({
-      count: nextCount,
-      until,
-      lastReason: selectedReportReason,
-      updatedAt: firebase.database.ServerValue.TIMESTAMP
-    });
-
-    addSysMessage(nextCount === 1
-      ? `Жалоба (${selectedReportReason}) отправлена. Бан на 10 минут.`
-      : `Жалоба (${selectedReportReason}) отправлена. Бан на 2 часа.`);
+    await applyBanToTarget(peerId, durationMs, selectedReportReason);
+    await banRef.update({ count: nextCount });
+    addSysMessage(nextCount === 1 ? `Жалоба (${selectedReportReason}) отправлена. Бан на 10 минут.` : `Жалоба (${selectedReportReason}) отправлена. Бан на 2 часа.`);
   });
 
-  function formatTime(ts) {
-    if (!ts) return "";
-    const d = new Date(ts);
-    return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  function formatTime(ts) { if (!ts) return ""; const d = new Date(ts); return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); }
+
+  function attachDoubleTapHeart(el, msgId) {
+    if (!msgId) return;
+    let lastTap = 0;
+    el.addEventListener("click", () => {
+      const now = Date.now();
+      if (now - lastTap > 320) { lastTap = now; return; }
+      lastTap = 0;
+
+      const perMsgLast = reactionCooldowns.get(msgId) || 0;
+      if (now - perMsgLast < 700 || now - lastGlobalReactionAt < 350) return;
+      reactionCooldowns.set(msgId, now);
+      lastGlobalReactionAt = now;
+
+      if (!roomRef) return;
+      const cur = (reactionsData.get(msgId) || {})[uid];
+      const nextVal = cur === "heart" ? null : "heart";
+      roomRef.child(`reactions/${msgId}/${uid}`).set(nextVal).catch(() => {});
+      if (nextVal === "heart") { triggerHeartBurst(el); playTone(780, 0.08, 0.05); }
+    });
   }
 
-  function addGiftMessage(m, cls) {
+  function addGiftMessage(m, cls, msgId) {
     const el = document.createElement("div");
     el.className = `msg ${cls} gift-card${m.rare ? " rare" : ""}${m.exclusive ? " exclusive" : ""}`;
     el.innerHTML = `
       <span class="gift-emoji-big">${m.emoji || "🎁"}</span>
       <span class="gift-title">${cls === "me" ? "Вы подарили" : "Вам подарили"}: ${m.name || "Подарок"}</span>
       <span class="gift-sub">🪙 ${Number(m.price || 0).toLocaleString("ru-RU")}${m.exclusive ? " • ЭКСКЛЮЗИВ" : ""}</span>
+      <span class="msg-reactions empty"></span>
     `;
-    el.addEventListener("click", () => {
-      playGiftAnimation(m, `${cls === "me" ? "Вы подарили" : "Вам подарили"}: ${m.name}`);
-      playTone(m.exclusive ? 880 : 660, 0.14, 0.07);
-    });
-    const box = document.getElementById("messages");
-    box.appendChild(el);
-    box.scrollTop = box.scrollHeight;
+    el.addEventListener("click", () => { playGiftAnimation(m, `${cls === "me" ? "Вы подарили" : "Вам подарили"}: ${m.name}`); playTone(m.exclusive ? 880 : 660, 0.14, 0.07); });
+    attachDoubleTapHeart(el, msgId);
+    if (msgId) messageElements.set(msgId, el);
+    const box = document.getElementById("messages"); box.appendChild(el); box.scrollTop = box.scrollHeight;
+    if (msgId) updateReactionsBadge(msgId);
   }
 
-  function addMessage(text, cls, ts, senderRole = "user") {
+  function addMessage(text, cls, ts, senderRole = "user", msgId = null) {
     const el = document.createElement("div");
     const roleClass = senderRole === "admin" ? " role-admin" : senderRole === "mod" ? " role-mod" : "";
     el.className = "msg " + cls + (cls !== "sys" ? roleClass : "");
-
     if (cls !== "sys" && (senderRole === "admin" || senderRole === "mod")) {
-      const roleEl = document.createElement("span");
-      roleEl.className = "msg-role " + senderRole;
-      roleEl.textContent = senderRole === "admin" ? "🛡 Администратор" : "⚖️ Модератор";
-      el.appendChild(roleEl);
+      const roleEl = document.createElement("span"); roleEl.className = "msg-role " + senderRole;
+      roleEl.textContent = senderRole === "admin" ? "🛡 Администратор" : "⚖️ Модератор"; el.appendChild(roleEl);
     }
-
-    const body = document.createElement("span");
-    body.textContent = text;
-    el.appendChild(body);
-
-    if (cls !== "sys" && ts) {
-      const time = document.createElement("span");
-      time.className = "msg-time";
-      time.textContent = formatTime(ts);
-      el.appendChild(time);
+    const body = document.createElement("span"); body.textContent = text; el.appendChild(body);
+    if (cls !== "sys") {
+      const badge = document.createElement("span"); badge.className = "msg-reactions empty"; el.appendChild(badge);
+      attachDoubleTapHeart(el, msgId);
+      if (msgId) messageElements.set(msgId, el);
     }
-
-    const box = document.getElementById("messages");
-    box.appendChild(el);
-    box.scrollTop = box.scrollHeight;
+    if (cls !== "sys" && ts) { const time = document.createElement("span"); time.className = "msg-time"; time.textContent = formatTime(ts); el.appendChild(time); }
+    const box = document.getElementById("messages"); box.appendChild(el); box.scrollTop = box.scrollHeight;
+    if (msgId) updateReactionsBadge(msgId);
   }
 
   function addSysMessage(text) { addMessage(text, "sys"); }
 
   const stopBtn = document.getElementById("stopBtn");
-  function resetStopBtn() {
-    clearTimeout(stopConfirmTimer);
-    stopBtn.classList.remove("confirm");
-    stopBtn.textContent = "Стоп";
-  }
-
+  function resetStopBtn() { clearTimeout(stopConfirmTimer); stopBtn.classList.remove("confirm"); stopBtn.textContent = "Стоп"; }
   stopBtn.addEventListener("click", () => {
-    if (!stopBtn.classList.contains("confirm")) {
-      stopBtn.classList.add("confirm");
-      stopBtn.textContent = "Точно?";
-      stopConfirmTimer = setTimeout(resetStopBtn, 2500);
-      return;
-    }
+    if (!stopBtn.classList.contains("confirm")) { stopBtn.classList.add("confirm"); stopBtn.textContent = "Точно?"; stopConfirmTimer = setTimeout(resetStopBtn, 2500); return; }
     leaveRoom(true);
   });
 
@@ -1757,23 +1521,11 @@
   document.getElementById("composer").addEventListener("submit", async e => {
     e.preventDefault();
     if (isMuted && !isStaff()) return;
-    const text = msgInput.value.trim();
-    if (!text || !roomRef) return;
-    msgInput.value = "";
-    roomRef.child("typing/" + uid).set(false);
-
+    const text = msgInput.value.trim(); if (!text || !roomRef) return;
+    msgInput.value = ""; roomRef.child("typing/" + uid).set(false);
     const lower = text.toLowerCase();
-    if (isStaff() && (lower === ".бан" || lower === ".мут" || lower === ".инвайт" || lower === ".вайп")) {
-      await runStaffCommand(lower);
-      return;
-    }
-
-    await roomRef.child("messages").push({
-      sender: uid,
-      role: myRole,
-      text,
-      ts: firebase.database.ServerValue.TIMESTAMP
-    });
+    if (isStaff() && (lower === ".бан" || lower === ".мут" || lower === ".инвайт" || lower === ".вайп")) { await runStaffCommand(lower); return; }
+    await roomRef.child("messages").push({ sender: uid, role: myRole, text, ts: firebase.database.ServerValue.TIMESTAMP });
   });
 </script>
 </body>
