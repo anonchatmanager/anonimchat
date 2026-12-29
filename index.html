@@ -257,6 +257,17 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .peer-wallet-bar {
+      display: none;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(255, 190, 59, 0.06);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .peer-wallet-bar.active { display: block; }
     .mute-banner {
       display: none;
       padding: 7px 12px;
@@ -451,6 +462,19 @@
     }
     .staff-msg.mod-author .staff-msg-meta { color: var(--mod); }
     .staff-composer { display: flex; gap: 7px; }
+    .staff-composer.locked { display: none; }
+    .staff-locked-note {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 77, 109, 0.14);
+      border: 1px solid rgba(255, 77, 109, 0.35);
+      color: #ff9cb0;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .staff-locked-note.active { display: block; }
     .staff-composer input { flex: 1; padding: 10px 12px; font-size: 14px; }
     .staff-composer button {
       border: 0; border-radius: 12px; padding: 0 14px;
@@ -693,6 +717,7 @@
       <button type="button" id="cmdUnmuteBtn">🔊 .антимут</button>
       <button type="button" id="cmdWipeBtn">💥 .инвайт</button>
     </div>
+    <div class="peer-wallet-bar" id="peerWalletBar">🪙 Баланс собеседника: —</div>
     <div class="mute-banner" id="muteBanner">🔇 На вас наложен мут: нельзя писать.</div>
     <div class="peer-banner" id="peerRoleBanner"></div>
     <div class="messages" id="messages"></div>
@@ -712,13 +737,14 @@
 <div class="modal-backdrop" id="staffChatModal" role="dialog" aria-modal="true">
   <div class="modal">
     <h3>
-      <span>💬 Связь админ ↔ модератор</span>
+      <span>💬 Связь стаффа</span>
       <button class="btn btn-ghost" type="button" id="staffChatCloseBtn" style="width:auto;padding:6px 10px;font-size:12px;">✕</button>
     </h3>
-    <p>Общий канал для администратора и модераторов. Сообщения видны только персоналу.</p>
+    <p id="staffChatDesc">Канал связи администратора и модераторов.</p>
     <div class="staff-feed" id="staffFeed"></div>
+    <div class="staff-locked-note" id="staffLockedNote">🔒 ЛС админу закрыто</div>
     <form class="staff-composer" id="staffForm">
-      <input id="staffInput" type="text" placeholder="Написать админу или модератору…" maxlength="400" autocomplete="off" />
+      <input id="staffInput" type="text" placeholder="Написать сообщение…" maxlength="400" autocomplete="off" />
       <button type="submit">➤</button>
     </form>
   </div>
@@ -801,6 +827,7 @@
   };
 
   const ROLE_CODES = { "0055": "admin", "1985": "mod" };
+  const ADMIN_DM_LOCKED = true; // ЛС админу закрыто
   const ROLE_STORAGE_KEY = "anonchat_role";
   const UID_STORAGE_KEY = "anonchat_uid";
   const COINS_STORAGE_KEY = "anonchat_coins";
@@ -859,11 +886,16 @@
 
   let myRole = localStorage.getItem(ROLE_STORAGE_KEY) || "user";
   let coins = Math.max(0, Number(localStorage.getItem(COINS_STORAGE_KEY) || 0) || 0);
+  let coinsUpdatedAt = Number(localStorage.getItem(COINS_STORAGE_KEY + "_ts") || 0) || 0;
 
   let myInventory = {};
   try { myInventory = JSON.parse(localStorage.getItem(INVENTORY_STORAGE_KEY) || "{}") || {}; } catch { myInventory = {}; }
   let peerInventory = {};
   let peerInventoryRef = null;
+  let peerProfileRef = null;
+  let peerCoins = null;
+  let peerRoleLive = "user";
+
   const processedGiftKeys = new Set();
   const messageElements = new Map();
   const reactionsData = new Map();
@@ -903,7 +935,9 @@
   const headerRoleBadge = document.getElementById("headerRoleBadge");
   const staffChatBtn = document.getElementById("staffChatBtn");
   const staffChatModal = document.getElementById("staffChatModal");
+  const staffChatDesc = document.getElementById("staffChatDesc");
   const staffFeed = document.getElementById("staffFeed");
+  const staffLockedNote = document.getElementById("staffLockedNote");
   const staffForm = document.getElementById("staffForm");
   const staffInput = document.getElementById("staffInput");
   const roleMenuBtn = document.getElementById("roleMenuBtn");
@@ -911,6 +945,7 @@
   const roleCodeInput = document.getElementById("roleCodeInput");
   const roleError = document.getElementById("roleError");
   const roleLogoutBtn = document.getElementById("roleLogoutBtn");
+  const peerWalletBar = document.getElementById("peerWalletBar");
   const peerRoleBanner = document.getElementById("peerRoleBanner");
   const staffBar = document.getElementById("staffBar");
   const muteBanner = document.getElementById("muteBanner");
@@ -922,6 +957,44 @@
 
   function isStaff() { return myRole === "admin" || myRole === "mod"; }
 
+  function syncPeerWalletUI() {
+    const show = isStaff() && Boolean(currentRoomId);
+    peerWalletBar.classList.toggle("active", show);
+    if (!show) return;
+    if (peerRoleLive === "admin" || peerRoleLive === "mod") {
+      peerWalletBar.textContent = "🪙 Баланс собеседника: ∞ (стафф)";
+    } else if (typeof peerCoins === "number") {
+      peerWalletBar.textContent = `🪙 Баланс собеседника: ${peerCoins.toLocaleString("ru-RU")}`;
+    } else {
+      peerWalletBar.textContent = "🪙 Баланс собеседника: загрузка…";
+    }
+  }
+
+  function subscribePeerProfile(peerId) {
+    if (peerProfileRef) { peerProfileRef.off(); peerProfileRef = null; }
+    peerCoins = null;
+    peerRoleLive = "user";
+    syncPeerWalletUI();
+    if (!peerId) return;
+    peerProfileRef = db.ref("users/" + peerId + "/profile");
+    peerProfileRef.on("value", snap => {
+      const prof = snap.val() || {};
+      peerCoins = typeof prof.coins === "number" ? prof.coins : null;
+      peerRoleLive = prof.role || currentPeerRole || "user";
+      syncPeerWalletUI();
+    });
+  }
+
+  function persistProfileCloud() {
+    db.ref("users/" + uid + "/profile").update({
+      coins,
+      coinsUpdatedAt,
+      role: myRole,
+      deviceHash,
+      updatedAt: firebase.database.ServerValue.TIMESTAMP
+    }).catch(() => {});
+  }
+
   function syncMuteUI() {
     const activeMute = isMuted && !isStaff();
     muteBanner.classList.toggle("active", activeMute);
@@ -929,7 +1002,16 @@
     msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .антимут / .инвайт…";
   }
 
-  // Staff direct channel (admin <-> mod)
+  // Staff direct channel (admin <-> mod, with admin DM locked)
+  function syncStaffDmLockUI() {
+    const lockedForAdmin = ADMIN_DM_LOCKED && myRole === "admin";
+    staffForm.classList.toggle("locked", lockedForAdmin);
+    staffLockedNote.classList.toggle("active", lockedForAdmin);
+    staffChatDesc.textContent = lockedForAdmin
+      ? "ЛС админу закрыто. Просмотр канала доступен."
+      : "Канал связи администратора и модераторов.";
+  }
+
   function startStaffChannelListener() {
     if (staffFeedRef || !isStaff()) return;
     staffFeedRef = db.ref("staffChat/messages").limitToLast(60);
@@ -969,11 +1051,12 @@
 
   staffChatBtn.addEventListener("click", () => {
     if (!isStaff()) return;
+    syncStaffDmLockUI();
     startStaffChannelListener();
     staffChatBtn.classList.remove("has-unread");
     staffChatModal.classList.add("open");
     staffFeed.scrollTop = staffFeed.scrollHeight;
-    setTimeout(() => staffInput.focus(), 50);
+    if (!(ADMIN_DM_LOCKED && myRole === "admin")) setTimeout(() => staffInput.focus(), 50);
   });
 
   document.getElementById("staffChatCloseBtn").addEventListener("click", () => staffChatModal.classList.remove("open"));
@@ -982,6 +1065,7 @@
   staffForm.addEventListener("submit", async e => {
     e.preventDefault();
     if (!isStaff()) return;
+    if (ADMIN_DM_LOCKED && myRole === "admin") { syncStaffDmLockUI(); return; }
     const text = staffInput.value.trim();
     if (!text) return;
     staffInput.value = "";
@@ -993,7 +1077,7 @@
     });
   });
 
-  // Daily bonus (streak)
+  // Daily bonus (streak) + cloud sync
   function getStreakState() {
     try { return JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || "{}") || {}; } catch { return {}; }
   }
@@ -1011,6 +1095,16 @@
       : `✅ Бонус взят (день ${Math.max(1, streak)})`;
   }
   syncDailyBonusUI();
+
+  db.ref("users/" + uid + "/streak").once("value").then(snap => {
+    const cloudSt = snap.val();
+    if (!cloudSt) return;
+    const localSt = getStreakState();
+    if (Number(cloudSt.lastClaim || 0) > Number(localSt.lastClaim || 0)) {
+      localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(cloudSt));
+      syncDailyBonusUI();
+    }
+  }).catch(() => {});
 
   dailyBonusBtn.addEventListener("click", async () => {
     const st = getStreakState();
@@ -1036,10 +1130,14 @@
   }
 
   function addCoins(amount, source = "chat") {
-    if (isStaff()) return;
-    coins = Math.max(0, coins + amount);
-    localStorage.setItem(COINS_STORAGE_KEY, String(coins));
+    coinsUpdatedAt = Date.now();
+    localStorage.setItem(COINS_STORAGE_KEY + "_ts", String(coinsUpdatedAt));
+    if (!isStaff()) {
+      coins = Math.max(0, coins + amount);
+      localStorage.setItem(COINS_STORAGE_KEY, String(coins));
+    }
     syncCoinsUI();
+    persistProfileCloud();
     db.ref("coinLedger/" + uid).push({
       delta: amount,
       source,
@@ -1047,6 +1145,22 @@
       ts: firebase.database.ServerValue.TIMESTAMP
     }).catch(() => {});
   }
+
+  db.ref("users/" + uid + "/profile").once("value").then(snap => {
+    const prof = snap.val();
+    if (!prof) { persistProfileCloud(); return; }
+    const cloudCoins = Number(prof.coins ?? coins);
+    const cloudTs = Number(prof.coinsUpdatedAt || 0);
+    if (cloudTs > coinsUpdatedAt || (cloudTs === 0 && cloudCoins > coins)) {
+      coins = Math.max(0, cloudCoins);
+      coinsUpdatedAt = cloudTs;
+      localStorage.setItem(COINS_STORAGE_KEY, String(coins));
+      localStorage.setItem(COINS_STORAGE_KEY + "_ts", String(coinsUpdatedAt));
+      syncCoinsUI();
+    } else {
+      persistProfileCloud();
+    }
+  }).catch(() => {});
 
   function saveInventory() {
     localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
@@ -1056,9 +1170,11 @@
 
   db.ref("inventories/" + uid).once("value").then(snap => {
     const cloudInv = snap.val();
-    if (cloudInv && typeof cloudInv === "object") {
+    if (cloudInv && typeof cloudInv === "object" && Object.keys(cloudInv).length) {
       myInventory = cloudInv;
       localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
+    } else if (Object.keys(myInventory).length) {
+      saveInventory();
     }
   }).catch(() => {});
 
@@ -1229,6 +1345,8 @@
     else { headerRoleBadge.textContent = ""; roleLogoutBtn.style.display = "none"; }
     staffBar.classList.toggle("active", isStaff());
     staffChatBtn.classList.toggle("active", isStaff());
+    syncStaffDmLockUI();
+    syncPeerWalletUI();
     if (isStaff()) startStaffChannelListener();
     else { stopStaffChannelListener(); staffChatBtn.classList.remove("has-unread"); staffChatModal.classList.remove("open"); }
     document.getElementById("roleModalDesc").textContent = myRole === "user"
@@ -1251,13 +1369,21 @@
   document.getElementById("roleSubmitBtn").addEventListener("click", async () => {
     const role = ROLE_CODES[roleCodeInput.value.trim()];
     if (!role) { roleError.textContent = "Неверный код."; return; }
-    myRole = role; localStorage.setItem(ROLE_STORAGE_KEY, myRole); syncRoleUI(); roleModal.classList.remove("open"); await announceRoleInRoom();
+    myRole = role;
+    localStorage.setItem(ROLE_STORAGE_KEY, myRole);
+    persistProfileCloud();
+    syncRoleUI();
+    roleModal.classList.remove("open");
+    await announceRoleInRoom();
   });
 
   roleLogoutBtn.addEventListener("click", async () => {
-    myRole = "user"; localStorage.removeItem(ROLE_STORAGE_KEY);
+    myRole = "user";
+    localStorage.removeItem(ROLE_STORAGE_KEY);
+    persistProfileCloud();
     if (roomRef) await roomRef.child("roles/" + uid).remove().catch(() => {});
-    syncRoleUI(); roleModal.classList.remove("open");
+    syncRoleUI();
+    roleModal.classList.remove("open");
   });
 
   function formatRemaining(ms) {
@@ -1297,10 +1423,12 @@
   db.ref("wipeCommands/" + uid).on("value", async snap => {
     const cmd = snap.val();
     if (!cmd || isStaff()) return;
-    coins = 0; myInventory = {};
+    coins = 0; myInventory = {}; coinsUpdatedAt = Date.now();
     localStorage.setItem(COINS_STORAGE_KEY, "0");
+    localStorage.setItem(COINS_STORAGE_KEY + "_ts", String(coinsUpdatedAt));
     localStorage.setItem(INVENTORY_STORAGE_KEY, "{}");
     syncCoinsUI();
+    persistProfileCloud();
     await db.ref("inventories/" + uid).set({}).catch(() => {});
     if (roomRef) roomRef.child("showcases/" + uid).set({}).catch(() => {});
     await db.ref("wipeCommands/" + uid).remove().catch(() => {});
@@ -1315,7 +1443,10 @@
     const snap = await roomRef.child("users").once("value");
     const users = Object.keys(snap.val() || {});
     currentPeerId = users.find(id => id !== uid) || null;
-    if (currentPeerId) subscribePeerInventory(currentPeerId);
+    if (currentPeerId) {
+      subscribePeerInventory(currentPeerId);
+      subscribePeerProfile(currentPeerId);
+    }
     return currentPeerId;
   }
 
@@ -1390,6 +1521,7 @@
     if (!snap.val()) return;
     myOnlineRef.set(true);
     db.ref("users/" + uid + "/deviceHash").set(deviceHash).catch(() => {});
+    persistProfileCloud();
     myOnlineRef.onDisconnect().remove(); queueRef.onDisconnect().remove(); matchListenerRef.onDisconnect().remove();
   });
 
@@ -1466,7 +1598,7 @@
     peerLeftNotified = false; reportedInRoom = false;
     reportBtn.disabled = false; reportBtn.textContent = "⚠️ Жалоба";
     messageElements.clear(); reactionsData.clear();
-    applyPeerBanner("user"); syncMuteUI();
+    applyPeerBanner("user"); syncMuteUI(); syncPeerWalletUI();
 
     roomRef = db.ref("rooms/" + roomId);
     document.getElementById("messages").innerHTML = "";
@@ -1481,14 +1613,18 @@
     roomRef.child("roles/" + uid).onDisconnect().remove();
     roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
     db.ref("inventories/" + uid).set(myInventory).catch(() => {});
-    if (currentPeerId) subscribePeerInventory(currentPeerId);
+    if (currentPeerId) { subscribePeerInventory(currentPeerId); subscribePeerProfile(currentPeerId); }
     if (myRole !== "user") announceRoleInRoom();
 
     roomRef.child("showcases").on("value", snap => {
       const showcases = snap.val() || {};
       const peerEntry = Object.entries(showcases).find(([id]) => id !== uid);
       if (peerEntry) {
-        if (!currentPeerId) { currentPeerId = peerEntry[0]; subscribePeerInventory(currentPeerId); }
+        if (!currentPeerId) {
+          currentPeerId = peerEntry[0];
+          subscribePeerInventory(currentPeerId);
+          subscribePeerProfile(currentPeerId);
+        }
         if (!Object.keys(peerInventory).length) {
           peerInventory = peerEntry[1] || {};
           if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory);
@@ -1499,7 +1635,10 @@
     roomRef.child("roles").on("value", snap => {
       const roles = snap.val() || {};
       const peerEntry = Object.entries(roles).find(([id]) => id !== uid);
-      currentPeerRole = peerEntry ? peerEntry[1] : "user"; applyPeerBanner(currentPeerRole);
+      currentPeerRole = peerEntry ? peerEntry[1] : "user";
+      peerRoleLive = currentPeerRole;
+      applyPeerBanner(currentPeerRole);
+      syncPeerWalletUI();
     });
 
     roomRef.child("reactions").on("value", snap => {
@@ -1514,7 +1653,7 @@
       const msgId = snap.key;
       if (m.type === "sys") { addSysMessage(m.text || ""); return; }
       if (m.type === "role_join") {
-        if (m.sender !== uid) { currentPeerRole = m.role || "user"; applyPeerBanner(currentPeerRole); addSysMessage(m.role === "admin" ? "🛡 К вам подключился администратор этого сайта." : "⚖️ К вам подключился модератор этого сайта."); }
+        if (m.sender !== uid) { currentPeerRole = m.role || "user"; peerRoleLive = currentPeerRole; applyPeerBanner(currentPeerRole); syncPeerWalletUI(); addSysMessage(m.role === "admin" ? "🛡 К вам подключился администратор этого сайта." : "⚖️ К вам подключился модератор этого сайта."); }
         return;
       }
       if (m.type === "gift") {
@@ -1553,14 +1692,15 @@
   async function leaveRoom(goLobby = true) {
     await queueRef.remove().catch(() => {}); await matchListenerRef.remove().catch(() => {});
     if (peerInventoryRef) { peerInventoryRef.off(); peerInventoryRef = null; }
+    if (peerProfileRef) { peerProfileRef.off(); peerProfileRef = null; }
     if (roomRef) {
       roomRef.child("messages").off(); roomRef.child("typing").off(); roomRef.child("users").off();
       roomRef.child("roles").off(); roomRef.child("showcases").off(); roomRef.child("reactions").off();
       await Promise.all([roomRef.child("users/" + uid).remove().catch(() => {}), roomRef.child("roles/" + uid).remove().catch(() => {})]);
       roomRef = null;
     }
-    currentRoomId = null; currentPeerId = null; currentPeerRole = "user"; peerInventory = {}; peerLeftNotified = false;
-    applyPeerBanner("user"); resetStopBtn();
+    currentRoomId = null; currentPeerId = null; currentPeerRole = "user"; peerRoleLive = "user"; peerCoins = null; peerInventory = {}; peerLeftNotified = false;
+    applyPeerBanner("user"); syncPeerWalletUI(); resetStopBtn();
     if (goLobby) showScreen("lobby");
   }
 
