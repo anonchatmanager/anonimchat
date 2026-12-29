@@ -213,6 +213,7 @@
     }
     .staff-bar {
       display: none;
+      flex-wrap: wrap;
       gap: 6px;
       padding: 7px 12px;
       background: rgba(255, 190, 59, 0.08);
@@ -220,7 +221,7 @@
     }
     .staff-bar.active { display: flex; }
     .staff-bar button {
-      flex: 1;
+      flex: 1 1 calc(50% - 6px);
       padding: 7px 8px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -229,6 +230,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .mute-banner {
       display: none;
@@ -620,6 +622,7 @@
     <div class="staff-bar" id="staffBar">
       <button type="button" id="cmdBanBtn">⛔ .бан (30м)</button>
       <button type="button" id="cmdMuteBtn">🔇 .мут</button>
+      <button type="button" id="cmdUnmuteBtn">🔊 .размут</button>
       <button type="button" id="cmdWipeBtn">💥 .инвайт</button>
     </div>
     <div class="mute-banner" id="muteBanner">🔇 На вас наложен мут: нельзя писать и скипать чат.</div>
@@ -628,7 +631,7 @@
     <div class="typing" id="typingIndicator"></div>
     <form class="composer" id="composer">
       <button type="button" class="gift-open-btn" id="openGiftsBtn" title="Подарить">🎁</button>
-      <input id="msgInput" type="text" placeholder="Напишите сообщение или .бан / .мут / .инвайт…" autocomplete="off" maxlength="500" />
+      <input id="msgInput" type="text" placeholder="Напишите сообщение или .бан / .мут / .размут / .инвайт…" autocomplete="off" maxlength="500" />
       <button type="submit" class="send-btn" aria-label="Отправить">➤</button>
     </form>
   </section>
@@ -796,6 +799,7 @@
   let soundEnabled = true;
   let banUntil = 0;
   let isMuted = false;
+  let wasMuted = false;
   let stageTimer = null;
   let activeGalleryTab = "peer";
   let selectedReportReason = "Спам / реклама";
@@ -835,10 +839,9 @@
     muteBanner.classList.toggle("active", activeMute);
     msgInput.disabled = activeMute;
     nextBtn.disabled = activeMute;
-    msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .инвайт…";
+    msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .размут / .инвайт…";
   }
 
-  // Daily bonus (streak)
   function getStreakState() {
     try { return JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || "{}") || {}; } catch { return {}; }
   }
@@ -875,7 +878,6 @@
     playTone(820, 0.16, 0.08);
   });
 
-  // Coins with basic anti-tamper ledger
   function syncCoinsUI() {
     const label = isStaff() ? "🪙 ∞" : `🪙 ${coins.toLocaleString("ru-RU")}`;
     coinBalance.textContent = label;
@@ -895,7 +897,6 @@
     }).catch(() => {});
   }
 
-  // Inventory sync
   function saveInventory() {
     localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
     db.ref("inventories/" + uid).set(myInventory).catch(() => {});
@@ -1076,7 +1077,7 @@
     else if (myRole === "mod") { headerRoleBadge.textContent = "⚖️ МОДЕРАТОР"; headerRoleBadge.classList.add("mod"); roleMenuBtn.classList.add("role-mod"); roleLogoutBtn.style.display = "block"; }
     else { headerRoleBadge.textContent = ""; roleLogoutBtn.style.display = "none"; }
     staffBar.classList.toggle("active", isStaff());
-    document.getElementById("roleModalDesc").textContent = myRole === "user" ? "Введите код доступа (0055 — админ, 1985 — модератор)." : `Активна роль: ${roleLabel(myRole)}. Команды: .бан, .мут, .инвайт.`;
+    document.getElementById("roleModalDesc").textContent = myRole === "user" ? "Введите код доступа (0055 — админ, 1985 — модератор)." : `Активна роль: ${roleLabel(myRole)}. Команды: .бан, .мут, .размут, .инвайт.`;
     syncCoinsUI(); syncMuteUI();
   }
   syncRoleUI();
@@ -1103,7 +1104,6 @@
     syncRoleUI(); roleModal.classList.remove("open");
   });
 
-  // Ban & device-ban enforcement
   function formatRemaining(ms) {
     const totalSec = Math.max(0, Math.ceil(ms / 1000));
     const h = Math.floor(totalSec / 3600); const m = Math.floor((totalSec % 3600) / 60); const s = totalSec % 60;
@@ -1136,6 +1136,10 @@
     const data = snap.val();
     isMuted = Boolean(data && data.until && Number(data.until) > Date.now());
     syncMuteUI();
+    if (wasMuted && !isMuted && currentRoomId) {
+      addSysMessage("🔊 С вас снят мут.");
+    }
+    wasMuted = isMuted;
   });
 
   db.ref("wipeCommands/" + uid).on("value", async snap => {
@@ -1187,6 +1191,9 @@
     } else if (cmd === ".мут") {
       await db.ref("mutes/" + peerId).set({ until: Date.now() + 30 * 60 * 1000, by: uid, ts: firebase.database.ServerValue.TIMESTAMP });
       await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔇 Собеседник замучен (не может писать и скипать).", ts: firebase.database.ServerValue.TIMESTAMP });
+    } else if (cmd === ".размут" || cmd === ".анмут") {
+      await db.ref("mutes/" + peerId).remove().catch(() => {});
+      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔊 С собеседника снят мут.", ts: firebase.database.ServerValue.TIMESTAMP });
     } else if (cmd === ".инвайт" || cmd === ".вайп") {
       await Promise.all([db.ref("inventories/" + peerId).set({}).catch(() => {}), db.ref("wipeCommands/" + peerId).set({ by: uid, ts: firebase.database.ServerValue.TIMESTAMP })]);
       peerInventory = {};
@@ -1198,6 +1205,7 @@
 
   document.getElementById("cmdBanBtn").addEventListener("click", () => runStaffCommand(".бан"));
   document.getElementById("cmdMuteBtn").addEventListener("click", () => runStaffCommand(".мут"));
+  document.getElementById("cmdUnmuteBtn").addEventListener("click", () => runStaffCommand(".размут"));
   document.getElementById("cmdWipeBtn").addEventListener("click", () => runStaffCommand(".инвайт"));
 
   let audioCtx = null;
@@ -1524,7 +1532,7 @@
     const text = msgInput.value.trim(); if (!text || !roomRef) return;
     msgInput.value = ""; roomRef.child("typing/" + uid).set(false);
     const lower = text.toLowerCase();
-    if (isStaff() && (lower === ".бан" || lower === ".мут" || lower === ".инвайт" || lower === ".вайп")) { await runStaffCommand(lower); return; }
+    if (isStaff() && (lower === ".бан" || lower === ".мут" || lower === ".размут" || lower === ".анмут" || lower === ".инвайт" || lower === ".вайп")) { await runStaffCommand(lower); return; }
     await roomRef.child("messages").push({ sender: uid, role: myRole, text, ts: firebase.database.ServerValue.TIMESTAMP });
   });
 </script>
