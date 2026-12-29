@@ -41,19 +41,35 @@
       padding-bottom: env(safe-area-inset-bottom);
       background: radial-gradient(circle at top right, rgba(108, 99, 255, 0.14), transparent 45%);
     }
+
+    /* Fixed non-overlapping mobile header */
     header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
-      background: rgba(19, 23, 34, 0.86);
+      background: rgba(19, 23, 34, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      gap: 8px;
+      gap: 7px 8px;
       z-index: 10;
     }
-    .brand { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 15px; min-width: 0; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 14.5px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .brand-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .dot {
       width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
       background: var(--accent-2);
@@ -68,35 +84,43 @@
       display: none;
       align-items: center;
       gap: 3px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .role-pill.admin { display: inline-flex; color: #1c1404; background: linear-gradient(135deg, #ffe07d, var(--gold)); }
     .role-pill.mod { display: inline-flex; color: #041926; background: linear-gradient(135deg, #7dd3fc, var(--mod)); }
     .role-pill.ademka { display: inline-flex; color: #2b091c; background: linear-gradient(135deg, #fbcfe8, var(--ademka)); }
-    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 100%;
+    }
     .coin-badge {
-      font-size: 12px; font-weight: 700; color: var(--gold);
+      font-size: 11px; font-weight: 700; color: var(--gold);
       background: rgba(255, 190, 59, 0.12);
-      padding: 6px 9px; border-radius: 999px;
+      padding: 5px 8px; border-radius: 999px;
       border: 1px solid rgba(255, 190, 59, 0.35);
-      white-space: nowrap;
+      white-space: nowrap; flex-shrink: 0;
       transition: transform 0.25s var(--ease);
     }
     .coin-badge.bump { transform: scale(1.12); }
     .online-badge {
-      font-size: 11.5px; color: var(--muted);
-      background: var(--panel-2); padding: 6px 9px; border-radius: 999px;
-      border: 1px solid var(--border); white-space: nowrap;
+      font-size: 11px; color: var(--muted);
+      background: var(--panel-2); padding: 5px 8px; border-radius: 999px;
+      border: 1px solid var(--border); white-space: nowrap; flex-shrink: 0;
     }
     .pill-btn {
-      display: none; align-items: center; gap: 4px; height: 31px; padding: 0 10px;
+      display: none; align-items: center; gap: 4px; height: 28px; padding: 0 9px;
       border-radius: 999px; border: 1px solid rgba(255, 190, 59, 0.45);
       background: rgba(255, 190, 59, 0.14); color: var(--gold);
-      font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
       transition: transform 0.2s var(--ease), background 0.2s var(--ease);
     }
     .pill-btn:active { transform: scale(0.95); }
@@ -104,9 +128,9 @@
     .pill-btn .unread-dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
     .pill-btn.has-unread .unread-dot { display: inline-block; }
     .icon-btn {
-      width: 31px; height: 31px; border-radius: 50%;
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
       border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
-      display: grid; place-items: center; font-size: 13.5px; cursor: pointer;
+      display: grid; place-items: center; font-size: 13px; cursor: pointer;
       transition: transform 0.2s var(--ease), box-shadow 0.25s var(--ease);
     }
     .icon-btn:active { transform: scale(0.92); }
@@ -124,7 +148,7 @@
     .screen.visible { opacity: 1; transform: translateY(0); }
 
     /* Lobby */
-    .lobby { padding: 18px 16px 24px; gap: 14px; overflow-y: auto; }
+    .lobby { padding: 16px 14px 24px; gap: 13px; overflow-y: auto; }
     .ban-box {
       display: none; background: rgba(255, 77, 109, 0.14);
       border: 1px solid rgba(255, 77, 109, 0.45); color: #ff9cb0;
@@ -213,25 +237,12 @@
       from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .peer-wallet-bar {
-      display: none; padding: 6px 12px; font-size: 12px; font-weight: 700;
-      color: var(--gold); background: rgba(255, 190, 59, 0.06);
-      border-bottom: 1px solid var(--border); text-align: center;
-    }
-    .peer-wallet-bar.active { display: block; }
     .mute-banner {
       display: none; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
       text-align: center; color: #ffd0dc; background: rgba(255, 77, 109, 0.22);
       border-bottom: 1px solid rgba(255, 77, 109, 0.45);
     }
     .mute-banner.active { display: block; }
-    .peer-banner {
-      display: none; align-items: center; justify-content: center; gap: 6px;
-      padding: 7px 12px; font-size: 12.5px; font-weight: 700;
-    }
-    .peer-banner.admin { display: flex; color: #1c1404; background: linear-gradient(135deg, #ffe07d, var(--gold)); }
-    .peer-banner.mod { display: flex; color: #041926; background: linear-gradient(135deg, #7dd3fc, var(--mod)); }
-    .peer-banner.ademka { display: flex; color: #2b091c; background: linear-gradient(135deg, #fbcfe8, var(--ademka)); }
 
     .messages {
       flex: 1; overflow-y: auto; padding: 14px;
@@ -371,11 +382,6 @@
     .gift-card-shop.locked { opacity: 0.45; }
     .gift-send-main { width: 100%; border: 0; background: transparent; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .gift-card-shop.exclusive .gift-send-main { flex-direction: row; gap: 10px; text-align: left; width: auto; }
-    .gift-self-btn {
-      width: 100%; border: 1px solid rgba(244, 114, 182, 0.5); background: rgba(244, 114, 182, 0.16);
-      color: #fbcfe8; border-radius: 8px; padding: 5px 6px; font-size: 10.5px; font-weight: 800; cursor: pointer;
-    }
-    .gift-card-shop.exclusive .gift-self-btn { width: auto; padding: 7px 10px; }
     .gc-sell-btn {
       border: 1px solid rgba(0, 229, 168, 0.45); background: rgba(0, 229, 168, 0.12);
       color: var(--accent-2); border-radius: 8px; padding: 4px 6px; font-size: 10.5px; font-weight: 700; cursor: pointer;
@@ -429,7 +435,8 @@
 <div class="app">
   <header>
     <div class="brand">
-      <span class="dot"></span>AnonChat
+      <span class="dot"></span>
+      <span class="brand-title">AnonChat</span>
       <span class="role-pill" id="headerRoleBadge"></span>
     </div>
     <div class="header-right">
@@ -518,9 +525,7 @@
       <button type="button" id="cmdWipeBtn">💥 .инвайт</button>
       <button type="button" id="cmdRainBtn" style="display:none;">🌧 Дождь</button>
     </div>
-    <div class="peer-wallet-bar" id="peerWalletBar">🪙 Баланс собеседника: —</div>
     <div class="mute-banner" id="muteBanner">🔇 На вас наложен мут: нельзя писать.</div>
-    <div class="peer-banner" id="peerRoleBanner"></div>
     <div class="messages" id="messages"></div>
     <div class="typing" id="typingIndicator"></div>
     <form class="composer" id="composer">
@@ -719,19 +724,12 @@
   try { myInventory = JSON.parse(localStorage.getItem(INVENTORY_STORAGE_KEY) || "{}") || {}; } catch { myInventory = {}; }
 
   let peerInventory = {};
-  let peerInventoryRef = null;
-  let peerProfileRef = null;
-  let peerCoins = null;
-  let peerRoleLive = "user";
-
   let currentRoomId = null;
   let currentPeerId = null;
-  let currentPeerRole = "user";
   let isObserverMode = false;
   let roomRef = null;
   let queueRef = db.ref("queue/" + uid);
   let matchListenerRef = db.ref("matches/" + uid);
-  let typingTimeout = null;
   let stopConfirmTimer = null;
   let peerLeftNotified = false;
   let reportedInRoom = false;
@@ -745,7 +743,6 @@
   let selectedReportReason = "Спам / реклама";
   let selectedBanMinutes = 30;
   let staffFeedRef = null;
-  let staffLastSeenKey = null;
   const processedGiftKeys = new Set();
 
   const $ = id => document.getElementById(id);
@@ -799,7 +796,6 @@
     db.ref("coinLedger/" + uid).push({ delta: amount, source, deviceHash, ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
   }
 
-  // Listen for incoming admin .р grants
   db.ref("coinGrants/" + uid).on("child_added", async snap => {
     const g = snap.val();
     if (!g || !g.amount) return;
@@ -808,7 +804,6 @@
     await snap.ref.remove().catch(() => {});
   });
 
-  // Ademka auto-commission payout listener
   db.ref("ademkaPayouts/" + uid).on("child_added", async snap => {
     const p = snap.val();
     if (!p || !p.amount || myRole !== "ademka") return;
@@ -816,7 +811,6 @@
     await snap.ref.remove().catch(() => {});
   });
 
-  // Visual Coin Rain canvas
   function playCoinRain(label = "Дождь монет!") {
     clearTimeout(stageTimer);
     if (stageRaf) cancelAnimationFrame(stageRaf);
@@ -966,19 +960,11 @@
       const canAfford = isStaff() || coins >= gift.price;
       const card = document.createElement("div");
       card.className = "gift-card-shop" + (gift.exclusive ? " exclusive" : "") + (canAfford ? "" : " locked");
-      if (showSelf) {
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = "gift-send-main";
-        btn.innerHTML = `<span style="font-size:28px;">${gift.emoji}</span><div><div style="font-size:12px;font-weight:700;">${gift.name}</div><div style="font-size:10.5px;color:var(--gold);">🪙 ${gift.price.toLocaleString("ru-RU")} • Себе</div></div>`;
-        btn.addEventListener("click", () => sendGiftToSelf(gift));
-        card.appendChild(btn);
-      } else {
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = "gift-send-main";
-        btn.innerHTML = `<span style="font-size:28px;">${gift.emoji}</span><div><div style="font-size:12px;font-weight:700;">${gift.name}</div><div style="font-size:10.5px;color:var(--gold);">🪙 ${gift.price.toLocaleString("ru-RU")} • ${gift.tag}</div></div>`;
-        btn.addEventListener("click", () => sendGift(gift));
-        card.appendChild(btn);
-      }
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "gift-send-main";
+      btn.innerHTML = `<span style="font-size:28px;">${gift.emoji}</span><div><div style="font-size:12px;font-weight:700;">${gift.name}</div><div style="font-size:10.5px;color:var(--gold);">🪙 ${gift.price.toLocaleString("ru-RU")} • ${showSelf ? "Себе" : gift.tag}</div></div>`;
+      btn.addEventListener("click", () => showSelf ? sendGiftToSelf(gift) : sendGift(gift));
+      card.appendChild(btn);
       grid.appendChild(card);
     });
   }
@@ -1016,7 +1002,6 @@
   });
   $("giftsCloseBtn").addEventListener("click", () => $("giftsModal").classList.remove("open"));
 
-  // Admin active rooms observer
   watchChatsBtn.addEventListener("click", async () => {
     if (!isAdmin()) return;
     const snap = await db.ref("rooms").once("value");
@@ -1048,7 +1033,6 @@
     await enterRoom(btn.dataset.room, true);
   });
 
-  // Role & UI
   function syncRoleUI() {
     const badge = $("headerRoleBadge");
     badge.className = "role-pill";
@@ -1078,7 +1062,6 @@
     syncRoleUI(); $("roleModal").classList.remove("open");
   });
 
-  // Staff chat
   $("staffChatBtn").addEventListener("click", () => {
     if (!isStaff()) return;
     const locked = ADMIN_DM_LOCKED && myRole === "admin";
@@ -1107,7 +1090,6 @@
     await db.ref("staffChat/messages").push({ sender: uid, role: myRole, text, ts: firebase.database.ServerValue.TIMESTAMP });
   });
 
-  // Ban modal with duration
   $("openBanModalBtn").addEventListener("click", () => { if (isStaff() && roomRef) $("banModal").classList.add("open"); });
   $("banCancelBtn").addEventListener("click", () => $("banModal").classList.remove("open"));
   $("banDurations").addEventListener("click", e => {
@@ -1177,7 +1159,6 @@
   $("cmdUnmuteBtn").addEventListener("click", () => runStaffCommand(".антимут"));
   $("cmdWipeBtn").addEventListener("click", () => runStaffCommand(".инвайт"));
 
-  // Bans & mutes listeners
   function checkBanSnap(snap) {
     const d = snap.val();
     if (d && Number(d.until) > Date.now() && !isStaff()) {
@@ -1200,7 +1181,6 @@
     $("msgInput").disabled = isMuted && !isStaff();
   });
 
-  // Online & matchmaking
   const myOnlineRef = db.ref("online/" + uid);
   db.ref(".info/connected").on("value", snap => {
     if (!snap.val()) return;
@@ -1340,7 +1320,6 @@
     $("messages").appendChild(el); $("messages").scrollTop = $("messages").scrollHeight;
   }
 
-  // Reports
   $("reportBtn").addEventListener("click", () => { if (roomRef && !reportedInRoom) $("reportModal").classList.add("open"); });
   $("reportCancelBtn").addEventListener("click", () => $("reportModal").classList.remove("open"));
   $("reportReasons").addEventListener("click", e => {
@@ -1353,7 +1332,6 @@
     await applyBanToPeer(10 * 60 * 1000, selectedReportReason);
   });
 
-  // Daily bonus
   $("dailyBonusBtn").addEventListener("click", async () => {
     const st = JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || "{}");
     const now = Date.now();
