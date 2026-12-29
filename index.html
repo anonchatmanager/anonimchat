@@ -19,6 +19,7 @@
       --accent-2: #00e5a8;
       --gold: #ffbe3b;
       --mod: #38bdf8;
+      --ademka: #f472b6;
       --danger: #ff4d6d;
       --border: rgba(255, 255, 255, 0.08);
     }
@@ -70,6 +71,7 @@
     }
     .role-pill.admin { display: inline-flex; color: #1c1404; background: linear-gradient(135deg, #ffe07d, var(--gold)); }
     .role-pill.mod { display: inline-flex; color: #041926; background: linear-gradient(135deg, #7dd3fc, var(--mod)); }
+    .role-pill.ademka { display: inline-flex; color: #2b091c; background: linear-gradient(135deg, #fbcfe8, var(--ademka)); }
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .coin-badge {
       font-size: 12px;
@@ -125,6 +127,7 @@
     }
     .icon-btn.role-admin { border-color: var(--gold); box-shadow: 0 0 12px rgba(255, 190, 59, 0.35); }
     .icon-btn.role-mod { border-color: var(--mod); box-shadow: 0 0 12px rgba(56, 189, 248, 0.35); }
+    .icon-btn.role-ademka { border-color: var(--ademka); box-shadow: 0 0 12px rgba(244, 114, 182, 0.45); }
     .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
     .screen.active { display: flex; }
 
@@ -291,6 +294,7 @@
     }
     .peer-banner.admin { display: flex; color: #1c1404; background: linear-gradient(135deg, #ffe07d, var(--gold)); }
     .peer-banner.mod { display: flex; color: #041926; background: linear-gradient(135deg, #7dd3fc, var(--mod)); }
+    .peer-banner.ademka { display: flex; color: #2b091c; background: linear-gradient(135deg, #fbcfe8, var(--ademka)); }
     .messages {
       flex: 1; overflow-y: auto; padding: 14px;
       display: flex; flex-direction: column; gap: 9px; scroll-behavior: smooth;
@@ -318,14 +322,17 @@
     }
     .msg.role-admin { border: 1px solid rgba(255, 190, 59, 0.65); }
     .msg.role-mod { border: 1px solid rgba(56, 189, 248, 0.65); }
+    .msg.role-ademka { border: 1px solid rgba(244, 114, 182, 0.75); }
     .msg-role {
       display: block; font-size: 10.5px; font-weight: 800;
       letter-spacing: 0.3px; margin-bottom: 4px; text-transform: uppercase;
     }
     .msg-role.admin { color: var(--gold); }
     .msg-role.mod { color: var(--mod); }
+    .msg-role.ademka { color: var(--ademka); }
     .msg.me .msg-role.admin { color: #ffe79a; }
     .msg.me .msg-role.mod { color: #bae6fd; }
+    .msg.me .msg-role.ademka { color: #fbcfe8; }
     .msg.sys {
       align-self: center; background: rgba(255, 255, 255, 0.04);
       color: var(--muted); font-size: 12.5px; padding: 6px 12px; border-radius: 999px; text-align: center;
@@ -493,7 +500,7 @@
     }
     .gallery-card {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 6px; text-align: center; display: flex; flex-direction: column; gap: 3px;
+      padding: 10px 6px; text-align: center; display: flex; flex-direction: column; gap: 4px;
     }
     .gallery-card.exclusive {
       border-color: var(--gold);
@@ -502,6 +509,17 @@
     .gallery-card .gc-emoji { font-size: 30px; line-height: 1.1; }
     .gallery-card .gc-name { font-size: 12px; font-weight: 600; }
     .gallery-card .gc-count { font-size: 11px; color: var(--gold); font-weight: 700; }
+    .gc-sell-btn {
+      margin-top: 2px;
+      border: 1px solid rgba(0, 229, 168, 0.45);
+      background: rgba(0, 229, 168, 0.12);
+      color: var(--accent-2);
+      border-radius: 8px;
+      padding: 4px 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .empty-gallery { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 10px; }
 
     /* Reasons */
@@ -517,22 +535,39 @@
     .gifts-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; overflow-y: auto; padding-right: 2px;
     }
-    .gift-item {
+    .gift-card-shop {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-      cursor: pointer; color: var(--text); text-align: center; transition: transform 0.1s ease;
+      padding: 9px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: var(--text); text-align: center;
     }
-    .gift-item:active { transform: scale(0.95); }
-    .gift-item.exclusive {
-      grid-column: span 3; flex-direction: row; justify-content: center; gap: 12px; padding: 12px;
+    .gift-card-shop.exclusive {
+      grid-column: span 3; flex-direction: row; justify-content: space-between; gap: 10px; padding: 11px 12px;
       background: linear-gradient(135deg, rgba(255, 190, 59, 0.18), rgba(168, 85, 247, 0.24));
       border: 1px solid var(--gold);
     }
-    .gift-item.locked { opacity: 0.45; }
-    .gift-item .gi-emoji { font-size: 28px; line-height: 1; }
-    .gift-item.exclusive .gi-emoji { font-size: 34px; animation: giftFloat 2s infinite ease-in-out; }
-    .gift-item .gi-name { font-size: 12px; font-weight: 600; }
-    .gift-item .gi-price { font-size: 11px; color: var(--gold); font-weight: 700; }
+    .gift-card-shop.locked { opacity: 0.45; }
+    .gift-send-main {
+      width: 100%; border: 0; background: transparent; color: inherit; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px;
+    }
+    .gift-card-shop.exclusive .gift-send-main { flex-direction: row; gap: 10px; text-align: left; width: auto; }
+    .gift-card-shop .gi-emoji { font-size: 28px; line-height: 1; }
+    .gift-card-shop.exclusive .gi-emoji { font-size: 34px; animation: giftFloat 2s infinite ease-in-out; }
+    .gift-card-shop .gi-name { font-size: 11.5px; font-weight: 600; }
+    .gift-card-shop .gi-price { font-size: 10.5px; color: var(--gold); font-weight: 700; }
+    .gift-self-btn {
+      width: 100%;
+      border: 1px solid rgba(244, 114, 182, 0.5);
+      background: rgba(244, 114, 182, 0.16);
+      color: #fbcfe8;
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .gift-card-shop.exclusive .gift-self-btn { width: auto; padding: 7px 10px; }
 
     /* UNIQUE VISUAL GIFT ENGINE OVERLAY */
     .gift-stage {
@@ -549,9 +584,7 @@
       60% { transform: translate(-7px, -4px); }
       80% { transform: translate(7px, 5px); }
     }
-    .gift-canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-    }
+    .gift-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .stage-badge {
       position: relative; z-index: 4;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -569,12 +602,8 @@
       100% { transform: scale(0.92) translateY(-18px); opacity: 0; }
     }
     .stage-icon { font-size: 62px; line-height: 1; filter: drop-shadow(0 0 16px var(--fx-glow, rgba(255,190,59,0.7))); }
-    .stage-caption {
-      color: #fff; font-size: 14px; font-weight: 800; white-space: nowrap; letter-spacing: 0.2px;
-    }
-    .stage-sub {
-      color: var(--gold); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
-    }
+    .stage-caption { color: #fff; font-size: 14px; font-weight: 800; white-space: nowrap; letter-spacing: 0.2px; }
+    .stage-sub { color: var(--gold); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
   </style>
 </head>
 <body>
@@ -675,7 +704,7 @@
     <div class="typing" id="typingIndicator"></div>
     <form class="composer" id="composer">
       <button type="button" class="gift-open-btn" id="openGiftsBtn" title="Подарить">🎁</button>
-      <input id="msgInput" type="text" placeholder="Напишите сообщение или .бан / .мут / .антимут / .инвайт…" autocomplete="off" maxlength="500" />
+      <input id="msgInput" type="text" placeholder="Напишите сообщение…" autocomplete="off" maxlength="500" />
       <button type="submit" class="send-btn" aria-label="Отправить">➤</button>
     </form>
   </section>
@@ -705,7 +734,7 @@
 <div class="modal-backdrop" id="roleModal" role="dialog" aria-modal="true">
   <div class="modal">
     <h3>🔑 Вход по коду</h3>
-    <p id="roleModalDesc">Введите код доступа для активации статуса администратора или модератора.</p>
+    <p id="roleModalDesc">Введите код доступа.</p>
     <input id="roleCodeInput" type="password" placeholder="Код доступа…" autocomplete="off" inputmode="numeric" />
     <div class="modal-error" id="roleError"></div>
     <div class="modal-actions">
@@ -723,7 +752,7 @@
       <span>🎁 Подарки</span>
       <span style="font-size:13px;color:var(--gold);" id="giftsBalanceLabel">🪙 0</span>
     </h3>
-    <p style="font-size:12px;">У каждого подарка свой визуальный эффект на экране. За чат: <b>+2 монеты</b>.</p>
+    <p style="font-size:12px;" id="giftsShopDesc">У каждого подарка свой визуальный эффект. За чат: <b>+2 монеты</b>.</p>
     <div class="gifts-grid" id="giftsGrid"></div>
     <div class="modal-error" id="giftsError"></div>
     <button class="btn btn-ghost" type="button" id="giftsCloseBtn" style="padding:11px;font-size:14px;">Закрыть</button>
@@ -738,6 +767,7 @@
       <button type="button" class="tab-btn active" data-tab="peer">Собеседник</button>
       <button type="button" class="tab-btn" data-tab="mine">Мои</button>
     </div>
+    <p style="font-size:12px;" id="galleryHint">Свои подарки можно продать за 80% цены (20% комиссия).</p>
     <div class="gallery-grid" id="galleryGrid"></div>
     <button class="btn btn-ghost" type="button" id="galleryCloseBtn" style="padding:11px;font-size:14px;">Закрыть</button>
   </div>
@@ -777,7 +807,7 @@
     appId: "1:1058710748439:web:c89478f50b2fb9b51d0b52"
   };
 
-  const ROLE_CODES = { "0055": "admin", "1985": "mod" };
+  const ROLE_CODES = { "0055": "admin", "1985": "mod", "1678": "ademka" };
   const ADMIN_DM_LOCKED = true;
   const ROLE_STORAGE_KEY = "anonchat_role";
   const UID_STORAGE_KEY = "anonchat_uid";
@@ -824,10 +854,7 @@
     if (!h) {
       const raw = [navigator.userAgent, screen.width, screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone, uid].join("|");
       let hash = 2166136261;
-      for (let i = 0; i < raw.length; i++) {
-        hash ^= raw.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
+      for (let i = 0; i < raw.length; i++) { hash ^= raw.charCodeAt(i); hash = Math.imul(hash, 16777619); }
       h = "d_" + (hash >>> 0).toString(16);
       localStorage.setItem(DEVICE_ID_KEY, h);
     }
@@ -880,6 +907,7 @@
   const giftsModal = document.getElementById("giftsModal");
   const giftsGrid = document.getElementById("giftsGrid");
   const giftsError = document.getElementById("giftsError");
+  const giftsShopDesc = document.getElementById("giftsShopDesc");
   const galleryModal = document.getElementById("galleryModal");
   const galleryGrid = document.getElementById("galleryGrid");
   const galleryTabs = document.getElementById("galleryTabs");
@@ -910,6 +938,7 @@
   const dailyBonusBtn = document.getElementById("dailyBonusBtn");
 
   function isStaff() { return myRole === "admin" || myRole === "mod"; }
+  function canGiftSelf() { return myRole === "admin" || myRole === "mod" || myRole === "ademka"; }
 
   function syncPeerWalletUI() {
     const show = isStaff() && Boolean(currentRoomId);
@@ -926,9 +955,7 @@
 
   function subscribePeerProfile(peerId) {
     if (peerProfileRef) { peerProfileRef.off(); peerProfileRef = null; }
-    peerCoins = null;
-    peerRoleLive = "user";
-    syncPeerWalletUI();
+    peerCoins = null; peerRoleLive = "user"; syncPeerWalletUI();
     if (!peerId) return;
     peerProfileRef = db.ref("users/" + peerId + "/profile");
     peerProfileRef.on("value", snap => {
@@ -949,7 +976,7 @@
     const activeMute = isMuted && !isStaff();
     muteBanner.classList.toggle("active", activeMute);
     msgInput.disabled = activeMute;
-    msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .антимут / .инвайт…";
+    msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение…";
   }
 
   function syncStaffDmLockUI() {
@@ -998,13 +1025,17 @@
     await db.ref("staffChat/messages").push({ sender: uid, role: myRole, text, ts: firebase.database.ServerValue.TIMESTAMP });
   });
 
+  // Daily bonus (Ademka gets 1,000,000/day)
   function getStreakState() { try { return JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || "{}") || {}; } catch { return {}; } }
   function syncDailyBonusUI() {
     const st = getStreakState(); const now = Date.now(); const lastClaim = Number(st.lastClaim || 0);
     const dayMs = 24 * 60 * 60 * 1000; const canClaim = now - lastClaim >= dayMs;
-    const streak = Number(st.streak || 0); const nextReward = Math.min(100, 15 + Math.min(streak, 7) * 10);
+    const streak = Number(st.streak || 0);
+    const nextReward = myRole === "ademka" ? 1000000 : Math.min(100, 15 + Math.min(streak, 7) * 10);
     dailyBonusBtn.disabled = !canClaim;
-    dailyBonusBtn.textContent = canClaim ? `🎁 Бонус +${nextReward} 🪙` : `✅ Бонус взят (день ${Math.max(1, streak)})`;
+    dailyBonusBtn.textContent = canClaim
+      ? `🎁 Бонус +${nextReward.toLocaleString("ru-RU")} 🪙`
+      : `✅ Бонус взят (день ${Math.max(1, streak)})`;
   }
   syncDailyBonusUI();
 
@@ -1018,10 +1049,10 @@
     const st = getStreakState(); const now = Date.now(); const lastClaim = Number(st.lastClaim || 0); const dayMs = 24 * 60 * 60 * 1000;
     if (now - lastClaim < dayMs) return;
     const streak = (now - lastClaim <= dayMs * 2) ? (Number(st.streak || 0) + 1) : 1;
-    const reward = Math.min(100, 15 + Math.min(streak - 1, 7) * 10);
+    const reward = myRole === "ademka" ? 1000000 : Math.min(100, 15 + Math.min(streak - 1, 7) * 10);
     const nextState = { streak, lastClaim: now, deviceHash };
     localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(nextState));
-    addCoins(reward, "daily_bonus");
+    addCoins(reward, myRole === "ademka" ? "ademka_daily" : "daily_bonus");
     await db.ref("users/" + uid + "/streak").set(nextState).catch(() => {});
     syncDailyBonusUI(); playTone(820, 0.16, 0.08);
   });
@@ -1071,8 +1102,28 @@
 
   function addReceivedGift(giftId, emoji, name, exclusive) {
     const key = giftId || name; if (!key) return;
-    if (!myInventory[key]) myInventory[key] = { emoji: emoji || "🎁", name: name || "Подарок", count: 0, exclusive: Boolean(exclusive) };
+    if (!myInventory[key]) myInventory[key] = { id: giftId || key, emoji: emoji || "🎁", name: name || "Подарок", count: 0, exclusive: Boolean(exclusive) };
     myInventory[key].count += 1; saveInventory();
+  }
+
+  async function sellGift(key) {
+    const item = myInventory[key];
+    if (!item || item.count <= 0) return;
+    const giftMeta = GIFT_MAP[item.id || key] || GIFTS.find(g => g.name === item.name);
+    const fullPrice = giftMeta ? giftMeta.price : 10;
+    const payout = Math.max(1, Math.floor(fullPrice * 0.8));
+    const commission = Math.max(0, fullPrice - payout);
+
+    item.count -= 1;
+    if (item.count <= 0) delete myInventory[key];
+    saveInventory();
+    addCoins(payout, "sell_gift:" + key);
+
+    if (commission > 0) {
+      db.ref("ademkaPool/commission").transaction(cur => (Number(cur) || 0) + commission).catch(() => {});
+    }
+    playTone(620, 0.1, 0.06);
+    renderGallery(myInventory);
   }
 
   /* CANVAS VISUAL ENGINE FOR EVERY SINGLE GIFT */
@@ -1102,46 +1153,33 @@
     giftStage.appendChild(badge);
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    const ctx = canvas.getContext("2d");
-    ctx.scale(dpr, dpr);
+    const w = window.innerWidth; const h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext("2d"); ctx.scale(dpr, dpr);
 
     const particles = Array.from({ length: 68 }, (_, i) => ({
-      angle: (Math.PI * 2 * i) / 68 + Math.random() * 0.2,
-      speed: 1.5 + Math.random() * 5.2,
-      r: 2 + Math.random() * 5.5,
-      x: Math.random() * w,
-      y: Math.random() * h,
-      phase: Math.random() * Math.PI * 2,
-      hue: (i * 19) % 360
+      angle: (Math.PI * 2 * i) / 68 + Math.random() * 0.2, speed: 1.5 + Math.random() * 5.2,
+      r: 2 + Math.random() * 5.5, x: Math.random() * w, y: Math.random() * h,
+      phase: Math.random() * Math.PI * 2, hue: (i * 19) % 360
     }));
 
-    const start = performance.now();
-    const cx = w / 2, cy = h / 2;
+    const start = performance.now(); const cx = w / 2, cy = h / 2;
 
     function frame(now) {
       const t = Math.min(1, (now - start) / duration);
       const alpha = t < 0.8 ? 1 : (1 - t) / 0.2;
-      ctx.clearRect(0, 0, w, h);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.clearRect(0, 0, w, h); ctx.save(); ctx.globalAlpha = Math.max(0, alpha);
 
       if (fx === "hypercar") {
         const carX = -220 + t * (w + 460);
         const grad = ctx.createLinearGradient(0, cy, w, cy);
         grad.addColorStop(0, "transparent"); grad.addColorStop(0.5, "rgba(255,77,109,0.75)"); grad.addColorStop(1, "transparent");
         ctx.fillStyle = grad; ctx.fillRect(0, cy - 16, w, 32);
-        ctx.strokeStyle = "#ffbe3b"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(0, cy + 46); ctx.lineTo(carX, cy + 46); ctx.stroke();
-        ctx.fillStyle = "#ff4d6d"; ctx.beginPath();
-        ctx.moveTo(carX - 130, cy + 16); ctx.lineTo(carX + 60, cy - 14); ctx.lineTo(carX + 135, cy + 16); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#ffbe3b"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, cy + 46); ctx.lineTo(carX, cy + 46); ctx.stroke();
+        ctx.fillStyle = "#ff4d6d"; ctx.beginPath(); ctx.moveTo(carX - 130, cy + 16); ctx.lineTo(carX + 60, cy - 14); ctx.lineTo(carX + 135, cy + 16); ctx.closePath(); ctx.fill();
       } else if (fx === "ocean") {
         for (let row = 0; row < 4; row++) {
-          ctx.beginPath();
-          const baseY = h * 0.56 + row * 38;
+          ctx.beginPath(); const baseY = h * 0.56 + row * 38;
           for (let x = 0; x <= w + 24; x += 24) {
             const y = baseY + Math.sin(x * 0.022 + t * 12 + row) * 16;
             if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
@@ -1150,54 +1188,44 @@
         }
       } else if (fx === "galaxy") {
         for (let ring = 1; ring <= 5; ring++) {
-          ctx.beginPath();
-          ctx.arc(cx, cy, ring * 44 * (0.4 + t * 1.1), t * 5 * ring, t * 5 * ring + Math.PI * 1.4);
-          ctx.strokeStyle = `hsla(${(ring * 65 + t * 240) % 360}, 95%, 65%, 0.78)`;
-          ctx.lineWidth = 6; ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, ring * 44 * (0.4 + t * 1.1), t * 5 * ring, t * 5 * ring + Math.PI * 1.4);
+          ctx.strokeStyle = `hsla(${(ring * 65 + t * 240) % 360}, 95%, 65%, 0.78)`; ctx.lineWidth = 6; ctx.stroke();
         }
       } else if (fx === "wave" || fx === "scan") {
         for (let b = 0; b < 24; b++) {
-          const bw = w / 24;
-          const bh = (Math.sin(t * 14 + b * 0.6) * 0.5 + 0.5) * 150 + 20;
+          const bw = w / 24; const bh = (Math.sin(t * 14 + b * 0.6) * 0.5 + 0.5) * 150 + 20;
           ctx.fillStyle = fx === "wave" ? `hsla(${270 + b * 4}, 90%, 68%, 0.72)` : `rgba(56, 189, 248, 0.65)`;
           ctx.fillRect(b * bw + 2, cy + 90 - bh, bw - 4, bh);
         }
       } else if (fx === "stadium" || fx === "prism") {
         for (let beam = -3; beam <= 3; beam++) {
           ctx.save(); ctx.translate(cx + beam * 55, h); ctx.rotate(beam * 0.16 + Math.sin(t * 6) * 0.08);
-          const g = ctx.createLinearGradient(0, 0, 0, -h * 0.9);
-          g.addColorStop(0, color); g.addColorStop(1, "transparent");
+          const g = ctx.createLinearGradient(0, 0, 0, -h * 0.9); g.addColorStop(0, color); g.addColorStop(1, "transparent");
           ctx.fillStyle = g; ctx.fillRect(-18, -h * 0.9, 36, h * 0.9); ctx.restore();
         }
       } else if (fx === "fireworks") {
         [0.25, 0.5, 0.75].forEach((bx, idx) => {
           const ox = w * bx, oy = h * (0.28 + (idx % 2) * 0.12);
           for (let k = 0; k < 18; k++) {
-            const a = (Math.PI * 2 * k) / 18;
-            const dist = t * 140;
+            const a = (Math.PI * 2 * k) / 18; const dist = t * 140;
             ctx.beginPath(); ctx.arc(ox + Math.cos(a) * dist, oy + Math.sin(a) * dist, 4, 0, Math.PI * 2);
             ctx.fillStyle = `hsla(${(idx * 110 + k * 20) % 360}, 95%, 65%, 0.9)`; ctx.fill();
           }
         });
       } else if (fx === "pulse") {
         [0, 0.25, 0.5].forEach(off => {
-          const p = Math.max(0, t - off);
-          ctx.beginPath(); ctx.arc(cx, cy, p * Math.max(w, h) * 0.45, 0, Math.PI * 2);
+          const p = Math.max(0, t - off); ctx.beginPath(); ctx.arc(cx, cy, p * Math.max(w, h) * 0.45, 0, Math.PI * 2);
           ctx.strokeStyle = `rgba(255, 77, 109, ${Math.max(0, 1 - p * 1.4)})`; ctx.lineWidth = 6; ctx.stroke();
         });
       } else {
         particles.forEach(pt => {
           const rad = t * 240 * (pt.speed / 4);
-          const px = fx === "steam" || fx === "balloons"
-            ? pt.x + Math.sin(t * 8 + pt.phase) * 26
-            : fx === "petals" || fx === "frost" || fx === "confetti"
-              ? (pt.x + Math.cos(t * 6 + pt.phase) * 45) % w
-              : cx + Math.cos(pt.angle + t * 3) * rad;
-          const py = fx === "steam" || fx === "balloons"
-            ? h - t * (h * 0.95) + pt.phase * 15
-            : fx === "petals" || fx === "frost" || fx === "confetti"
-              ? (pt.y + t * h * 0.9) % h
-              : cy + Math.sin(pt.angle + t * 3) * rad;
+          const px = fx === "steam" || fx === "balloons" ? pt.x + Math.sin(t * 8 + pt.phase) * 26
+            : fx === "petals" || fx === "frost" || fx === "confetti" ? (pt.x + Math.cos(t * 6 + pt.phase) * 45) % w
+            : cx + Math.cos(pt.angle + t * 3) * rad;
+          const py = fx === "steam" || fx === "balloons" ? h - t * (h * 0.95) + pt.phase * 15
+            : fx === "petals" || fx === "frost" || fx === "confetti" ? (pt.y + t * h * 0.9) % h
+            : cy + Math.sin(pt.angle + t * 3) * rad;
           ctx.beginPath();
           if (fx === "confetti") { ctx.fillStyle = `hsla(${pt.hue}, 90%, 65%, 0.9)`; ctx.fillRect(px, py, pt.r * 2.2, pt.r * 1.1); }
           else { ctx.fillStyle = color; ctx.arc(px, py, pt.r, 0, Math.PI * 2); ctx.fill(); }
@@ -1206,25 +1234,31 @@
       ctx.restore();
       if (t < 1) stageRaf = requestAnimationFrame(frame);
     }
-
     stageRaf = requestAnimationFrame(frame);
-    stageTimer = setTimeout(() => {
-      if (stageRaf) cancelAnimationFrame(stageRaf);
-      giftStage.className = "gift-stage"; giftStage.innerHTML = "";
-    }, duration);
+    stageTimer = setTimeout(() => { if (stageRaf) cancelAnimationFrame(stageRaf); giftStage.className = "gift-stage"; giftStage.innerHTML = ""; }, duration);
   }
 
   function renderGallery(items) {
-    const entries = Object.values(items || {}).filter(x => x && x.count > 0);
+    const entries = Object.entries(items || {}).filter(([, x]) => x && x.count > 0);
     if (!entries.length) { galleryGrid.innerHTML = `<div class="empty-gallery" style="grid-column:span 3;">Пока подарков нет.</div>`; return; }
-    galleryGrid.innerHTML = entries.sort((a, b) => b.count - a.count).map(item => `
+    const isMine = activeGalleryTab === "mine";
+    galleryGrid.innerHTML = entries.sort((a, b) => b[1].count - a[1].count).map(([key, item]) => {
+      const meta = GIFT_MAP[item.id || key] || GIFTS.find(g => g.name === item.name);
+      const payout = Math.max(1, Math.floor((meta ? meta.price : 10) * 0.8));
+      return `
       <div class="gallery-card${item.exclusive ? " exclusive" : ""}">
         <div class="gc-emoji">${item.emoji || "🎁"}</div>
         <div class="gc-name">${item.name || "Подарок"}</div>
         <div class="gc-count">×${item.count}</div>
-      </div>
-    `).join("");
+        ${isMine ? `<button type="button" class="gc-sell-btn" data-sell="${key}">Продать ${payout} 🪙</button>` : ""}
+      </div>`;
+    }).join("");
   }
+
+  galleryGrid.addEventListener("click", e => {
+    const btn = e.target.closest(".gc-sell-btn");
+    if (btn && activeGalleryTab === "mine") sellGift(btn.dataset.sell);
+  });
 
   function openGallery(tab = "peer") {
     activeGalleryTab = tab;
@@ -1242,14 +1276,32 @@
   function renderGifts() {
     giftsGrid.innerHTML = "";
     const infinite = isStaff();
+    const selfAllowed = canGiftSelf();
+    giftsShopDesc.innerHTML = selfAllowed
+      ? `Нажмите на подарок, чтобы отправить собеседнику, или <b>«🎁 Себе»</b> — в свою коллекцию.`
+      : `У каждого подарка свой визуальный эффект. За чат: <b>+2 монеты</b>.`;
+
     GIFTS.forEach(gift => {
       const canAfford = infinite || coins >= gift.price;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "gift-item" + (gift.exclusive ? " exclusive" : "") + (canAfford ? "" : " locked");
-      btn.innerHTML = `<span class="gi-emoji">${gift.emoji}</span><div><div class="gi-name">${gift.name}</div><div class="gi-price">🪙 ${gift.price.toLocaleString("ru-RU")} • ${gift.tag}</div></div>`;
-      btn.addEventListener("click", () => sendGift(gift));
-      giftsGrid.appendChild(btn);
+      const card = document.createElement("div");
+      card.className = "gift-card-shop" + (gift.exclusive ? " exclusive" : "") + (canAfford ? "" : " locked");
+
+      const mainBtn = document.createElement("button");
+      mainBtn.type = "button";
+      mainBtn.className = "gift-send-main";
+      mainBtn.innerHTML = `<span class="gi-emoji">${gift.emoji}</span><div><div class="gi-name">${gift.name}</div><div class="gi-price">🪙 ${gift.price.toLocaleString("ru-RU")} • ${gift.tag}</div></div>`;
+      mainBtn.addEventListener("click", () => sendGift(gift));
+      card.appendChild(mainBtn);
+
+      if (selfAllowed) {
+        const selfBtn = document.createElement("button");
+        selfBtn.type = "button";
+        selfBtn.className = "gift-self-btn";
+        selfBtn.textContent = "🎁 Себе";
+        selfBtn.addEventListener("click", () => sendGiftToSelf(gift));
+        card.appendChild(selfBtn);
+      }
+      giftsGrid.appendChild(card);
     });
   }
 
@@ -1268,24 +1320,45 @@
     playTone(gift.exclusive ? 880 : 660, 0.16, 0.08);
   }
 
+  async function sendGiftToSelf(gift) {
+    giftsError.textContent = "";
+    if (!canGiftSelf()) { giftsError.textContent = "Доступно только админу, модератору и Адемке."; return; }
+    if (!isStaff() && coins < gift.price) { giftsError.textContent = `Недостаточно монет. Нужно: ${gift.price.toLocaleString("ru-RU")}.`; return; }
+    if (!isStaff()) addCoins(-gift.price, "self_gift:" + gift.id);
+    addReceivedGift(gift.id, gift.emoji, gift.name, gift.exclusive);
+    giftsModal.classList.remove("open");
+    playGiftAnimation(gift, `Подарок себе: ${gift.name}`);
+    playTone(gift.exclusive ? 920 : 720, 0.16, 0.08);
+    if (roomRef) {
+      await roomRef.child("messages").push({
+        type: "gift", sender: uid, selfGift: true, role: myRole, giftId: gift.id, emoji: gift.emoji,
+        name: gift.name, price: gift.price, rare: Boolean(gift.rare), exclusive: Boolean(gift.exclusive),
+        ts: firebase.database.ServerValue.TIMESTAMP
+      });
+    }
+  }
+
   document.getElementById("openGiftsBtn").addEventListener("click", () => { giftsError.textContent = ""; syncCoinsUI(); renderGifts(); giftsModal.classList.add("open"); });
   document.getElementById("giftsCloseBtn").addEventListener("click", () => giftsModal.classList.remove("open"));
   giftsModal.addEventListener("click", e => { if (e.target === giftsModal) giftsModal.classList.remove("open"); });
 
-  function roleLabel(role) { return role === "admin" ? "🛡 АДМИН" : role === "mod" ? "⚖️ МОДЕРАТОР" : ""; }
+  function roleLabel(role) {
+    return role === "admin" ? "🛡 АДМИН" : role === "mod" ? "⚖️ МОДЕРАТОР" : role === "ademka" ? "👑 АДЕМКА" : "";
+  }
 
   function syncRoleUI() {
     headerRoleBadge.className = "role-pill"; roleMenuBtn.className = "icon-btn";
     if (myRole === "admin") { headerRoleBadge.textContent = "🛡 АДМИН"; headerRoleBadge.classList.add("admin"); roleMenuBtn.classList.add("role-admin"); roleLogoutBtn.style.display = "block"; }
     else if (myRole === "mod") { headerRoleBadge.textContent = "⚖️ МОДЕРАТОР"; headerRoleBadge.classList.add("mod"); roleMenuBtn.classList.add("role-mod"); roleLogoutBtn.style.display = "block"; }
+    else if (myRole === "ademka") { headerRoleBadge.textContent = "👑 АДЕМКА"; headerRoleBadge.classList.add("ademka"); roleMenuBtn.classList.add("role-ademka"); roleLogoutBtn.style.display = "block"; }
     else { headerRoleBadge.textContent = ""; roleLogoutBtn.style.display = "none"; }
     staffBar.classList.toggle("active", isStaff()); staffChatBtn.classList.toggle("active", isStaff());
-    syncStaffDmLockUI(); syncPeerWalletUI();
+    syncStaffDmLockUI(); syncPeerWalletUI(); syncDailyBonusUI();
     if (isStaff()) startStaffChannelListener();
     else { stopStaffChannelListener(); staffChatBtn.classList.remove("has-unread"); staffChatModal.classList.remove("open"); }
     document.getElementById("roleModalDesc").textContent = myRole === "user"
-      ? "Введите код доступа (0055 — админ, 1985 — модератор)."
-      : `Активна роль: ${roleLabel(myRole)}. Команды: .бан, .мут, .антимут, .инвайт.`;
+      ? "Введите код доступа."
+      : `Активна роль: ${roleLabel(myRole)}.`;
     syncCoinsUI(); syncMuteUI();
   }
   syncRoleUI();
@@ -1297,7 +1370,12 @@
   async function announceRoleInRoom() {
     if (myRole === "user" || !roomRef) return;
     await roomRef.child("roles/" + uid).set(myRole);
-    await roomRef.child("messages").push({ type: "role_join", sender: uid, role: myRole, text: myRole === "admin" ? "К чату подключился администратор этого сайта." : "К чату подключился модератор этого сайта.", ts: firebase.database.ServerValue.TIMESTAMP });
+    const txt = myRole === "admin"
+      ? "К чату подключился администратор этого сайта."
+      : myRole === "mod"
+        ? "К чату подключился модератор этого сайта."
+        : "👑 С вами попалась Адемка!";
+    await roomRef.child("messages").push({ type: "role_join", sender: uid, role: myRole, text: txt, ts: firebase.database.ServerValue.TIMESTAMP });
   }
 
   document.getElementById("roleSubmitBtn").addEventListener("click", async () => {
@@ -1457,6 +1535,7 @@
     peerRoleBanner.className = "peer-banner";
     if (role === "admin") { peerRoleBanner.textContent = "🛡 Собеседник — администратор этого сайта"; peerRoleBanner.classList.add("admin"); }
     else if (role === "mod") { peerRoleBanner.textContent = "⚖️ Собеседник — модератор этого сайта"; peerRoleBanner.classList.add("mod"); }
+    else if (role === "ademka") { peerRoleBanner.textContent = "👑 С вами попалась Адемка"; peerRoleBanner.classList.add("ademka"); }
     else peerRoleBanner.textContent = "";
   }
 
@@ -1507,13 +1586,22 @@
       const m = snap.val(); if (!m) return; const msgId = snap.key;
       if (m.type === "sys") { addSysMessage(m.text || ""); return; }
       if (m.type === "role_join") {
-        if (m.sender !== uid) { currentPeerRole = m.role || "user"; peerRoleLive = currentPeerRole; applyPeerBanner(currentPeerRole); syncPeerWalletUI(); addSysMessage(m.role === "admin" ? "🛡 К вам подключился администратор этого сайта." : "⚖️ К вам подключился модератор этого сайта."); }
+        if (m.sender !== uid) {
+          currentPeerRole = m.role || "user"; peerRoleLive = currentPeerRole; applyPeerBanner(currentPeerRole); syncPeerWalletUI();
+          const joinTxt = m.role === "admin"
+            ? "🛡 К вам подключился администратор этого сайта."
+            : m.role === "mod"
+              ? "⚖️ К вам подключился модератор этого сайта."
+              : "👑 С вами попалась Адемка!";
+          addSysMessage(joinTxt);
+        }
         return;
       }
       if (m.type === "gift") {
-        const isMe = m.sender === uid; addGiftMessage(m, isMe ? "me" : "peer", msgId);
+        const isMe = m.sender === uid;
+        addGiftMessage(m, isMe ? "me" : "peer", msgId);
         const msgKey = `${roomId}_${msgId}`;
-        if (!isMe && !processedGiftKeys.has(msgKey)) {
+        if (!isMe && !m.selfGift && !processedGiftKeys.has(msgKey)) {
           processedGiftKeys.add(msgKey); addReceivedGift(m.giftId, m.emoji, m.name, m.exclusive);
           playGiftAnimation(m, `Вам подарили: ${m.name}`); playTone(m.exclusive ? 920 : 700, 0.16, 0.08);
         }
@@ -1589,17 +1677,25 @@
 
   function addGiftMessage(m, cls, msgId) {
     const el = document.createElement("div"); el.className = `msg ${cls} gift-card${m.rare ? " rare" : ""}${m.exclusive ? " exclusive" : ""}`;
-    el.innerHTML = `<span class="gift-emoji-big">${m.emoji || "🎁"}</span><span class="gift-title">${cls === "me" ? "Вы подарили" : "Вам подарили"}: ${m.name || "Подарок"}</span><span class="gift-sub">🪙 ${Number(m.price || 0).toLocaleString("ru-RU")}${m.exclusive ? " • ЭКСКЛЮЗИВ" : ""}</span><span class="msg-reactions empty"></span>`;
-    el.addEventListener("click", () => { playGiftAnimation(m, `${cls === "me" ? "Вы подарили" : "Вам подарили"}: ${m.name}`); playTone(m.exclusive ? 880 : 660, 0.14, 0.07); });
+    const titlePrefix = m.selfGift
+      ? (cls === "me" ? "Вы подарили себе" : "Подарил(а) себе")
+      : (cls === "me" ? "Вы подарили" : "Вам подарили");
+    el.innerHTML = `<span class="gift-emoji-big">${m.emoji || "🎁"}</span><span class="gift-title">${titlePrefix}: ${m.name || "Подарок"}</span><span class="gift-sub">🪙 ${Number(m.price || 0).toLocaleString("ru-RU")}${m.exclusive ? " • ЭКСКЛЮЗИВ" : ""}</span><span class="msg-reactions empty"></span>`;
+    el.addEventListener("click", () => { playGiftAnimation(m, `${titlePrefix}: ${m.name}`); playTone(m.exclusive ? 880 : 660, 0.14, 0.07); });
     attachDoubleTapHeart(el, msgId); if (msgId) messageElements.set(msgId, el);
     const box = document.getElementById("messages"); box.appendChild(el); box.scrollTop = box.scrollHeight; if (msgId) updateReactionsBadge(msgId);
   }
 
   function addMessage(text, cls, ts, senderRole = "user", msgId = null) {
     const el = document.createElement("div");
-    const roleClass = senderRole === "admin" ? " role-admin" : senderRole === "mod" ? " role-mod" : "";
+    const roleClass = senderRole === "admin" ? " role-admin" : senderRole === "mod" ? " role-mod" : senderRole === "ademka" ? " role-ademka" : "";
     el.className = "msg " + cls + (cls !== "sys" ? roleClass : "");
-    if (cls !== "sys" && (senderRole === "admin" || senderRole === "mod")) { const roleEl = document.createElement("span"); roleEl.className = "msg-role " + senderRole; roleEl.textContent = senderRole === "admin" ? "🛡 Администратор" : "⚖️ Модератор"; el.appendChild(roleEl); }
+    if (cls !== "sys" && (senderRole === "admin" || senderRole === "mod" || senderRole === "ademka")) {
+      const roleEl = document.createElement("span");
+      roleEl.className = "msg-role " + senderRole;
+      roleEl.textContent = senderRole === "admin" ? "🛡 Администратор" : senderRole === "mod" ? "⚖️ Модератор" : "👑 Адемка";
+      el.appendChild(roleEl);
+    }
     const body = document.createElement("span"); body.textContent = text; el.appendChild(body);
     if (cls !== "sys") { const badge = document.createElement("span"); badge.className = "msg-reactions empty"; el.appendChild(badge); attachDoubleTapHeart(el, msgId); if (msgId) messageElements.set(msgId, el); }
     if (cls !== "sys" && ts) { const time = document.createElement("span"); time.className = "msg-time"; time.textContent = formatTime(ts); el.appendChild(time); }
