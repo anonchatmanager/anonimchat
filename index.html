@@ -534,95 +534,46 @@
     .gift-item .gi-name { font-size: 12px; font-weight: 600; }
     .gift-item .gi-price { font-size: 11px; color: var(--gold); font-weight: 700; }
 
-    /* UNIQUE GIFT ANIMATIONS OVERLAY */
+    /* UNIQUE VISUAL GIFT ENGINE OVERLAY */
     .gift-stage {
       position: fixed; inset: 0; z-index: 95; pointer-events: none;
       display: none; align-items: center; justify-content: center; overflow: hidden;
-      background: radial-gradient(circle, rgba(11, 13, 19, 0.82), rgba(11, 13, 19, 0.45) 75%);
+      background: radial-gradient(circle, rgba(11, 13, 19, 0.86), rgba(11, 13, 19, 0.56) 78%);
     }
     .gift-stage.active { display: flex; }
-    .gift-stage.shake { animation: screenShake 0.55s ease-in-out 2; }
+    .gift-stage.shake { animation: screenShake 0.55s ease-in-out 3; }
     @keyframes screenShake {
       0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-8px, 5px); }
-      40% { transform: translate(8px, -6px); }
-      60% { transform: translate(-6px, -4px); }
-      80% { transform: translate(6px, 4px); }
+      20% { transform: translate(-9px, 6px); }
+      40% { transform: translate(9px, -7px); }
+      60% { transform: translate(-7px, -4px); }
+      80% { transform: translate(7px, 5px); }
     }
+    .gift-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+    }
+    .stage-badge {
+      position: relative; z-index: 4;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 16px 22px; border-radius: 24px;
+      background: rgba(19, 23, 34, 0.72);
+      border: 1px solid var(--fx-color, rgba(255, 190, 59, 0.6));
+      box-shadow: 0 0 36px var(--fx-glow, rgba(255, 190, 59, 0.35));
+      backdrop-filter: blur(8px);
+      animation: badgePop 1.65s cubic-bezier(0.2, 1.35, 0.3, 1) forwards;
+    }
+    @keyframes badgePop {
+      0% { transform: scale(0.35) translateY(20px); opacity: 0; }
+      22% { transform: scale(1.08) translateY(0); opacity: 1; }
+      78% { transform: scale(1) translateY(-4px); opacity: 1; }
+      100% { transform: scale(0.92) translateY(-18px); opacity: 0; }
+    }
+    .stage-icon { font-size: 62px; line-height: 1; filter: drop-shadow(0 0 16px var(--fx-glow, rgba(255,190,59,0.7))); }
     .stage-caption {
-      position: fixed; bottom: 14%; left: 50%; transform: translateX(-50%);
-      z-index: 5; background: rgba(19, 23, 34, 0.92); border: 1px solid rgba(255, 190, 59, 0.65);
-      color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 700;
-      white-space: nowrap;
+      color: #fff; font-size: 14px; font-weight: 800; white-space: nowrap; letter-spacing: 0.2px;
     }
-    .fx-layer { position: absolute; inset: 0; overflow: hidden; }
-    .fx-car {
-      position: absolute; top: 50%; left: -260px; transform: translateY(-50%);
-      font-size: 120px; filter: drop-shadow(0 0 28px rgba(255, 60, 120, 0.9));
-      animation: carDrive 1.65s cubic-bezier(0.15, 0.9, 0.25, 1) forwards;
-    }
-    .fx-car-trail {
-      position: absolute; top: 50%; left: 0; right: 0; height: 10px; transform: translateY(-50%);
-      background: linear-gradient(90deg, transparent, rgba(255, 77, 109, 0.85), rgba(255, 190, 59, 0.95), transparent);
-      filter: blur(5px); animation: trailFlash 1.65s ease-out forwards;
-    }
-    @keyframes carDrive {
-      0% { left: -260px; transform: translateY(-50%) skewX(-12deg) scale(0.9); }
-      45% { left: 26%; transform: translateY(-50%) skewX(-8deg) scale(1.18); }
-      100% { left: 125%; transform: translateY(-50%) skewX(-14deg) scale(1.05); }
-    }
-    @keyframes trailFlash { 0%, 100% { opacity: 0; } 35%, 70% { opacity: 1; } }
-    .fx-scooter { position: absolute; top: 54%; left: -180px; font-size: 92px; animation: scooterZip 1.45s ease-in-out forwards; }
-    @keyframes scooterZip {
-      0% { left: -180px; transform: rotate(-6deg); }
-      50% { left: 38%; transform: rotate(4deg) translateY(-18px); }
-      100% { left: 120%; transform: rotate(-4deg); }
-    }
-    .fx-yacht { position: absolute; top: 44%; left: -220px; font-size: 112px; animation: yachtSail 2s ease-in-out forwards; }
-    .fx-wave {
-      position: fixed; bottom: 26%; left: -20%; right: -20%; height: 90px;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.45), rgba(2, 132, 199, 0.78));
-      border-radius: 45% 45% 0 0; animation: waveRoll 2s ease-in-out forwards;
-    }
-    @keyframes yachtSail {
-      0% { left: -220px; transform: rotate(-3deg); }
-      50% { left: 32%; transform: rotate(2deg) translateY(-10px); }
-      100% { left: 120%; transform: rotate(-2deg); }
-    }
-    @keyframes waveRoll { 0%, 100% { opacity: 0; transform: translateY(40px); } 25%, 80% { opacity: 1; transform: translateY(0); } }
-    .fx-petal { position: fixed; top: -60px; font-size: 34px; animation: petalFall var(--dur, 1.8s) linear forwards; }
-    @keyframes petalFall { to { transform: translate(var(--dx, 40px), 112dvh) rotate(360deg); opacity: 0.2; } }
-    .fx-balloon { position: fixed; bottom: -80px; font-size: 56px; animation: balloonUp var(--dur, 1.8s) ease-out forwards; }
-    @keyframes balloonUp { to { transform: translate(var(--dx, 0px), -120dvh) rotate(var(--rot, 12deg)); opacity: 0; } }
-    .fx-ring { position: fixed; width: 120px; height: 120px; border-radius: 50%; border: 5px solid #ff4d6d; animation: ringExpand 1.3s ease-out forwards; }
-    @keyframes ringExpand { to { transform: scale(3.4); opacity: 0; } }
-    .fx-portal {
-      position: fixed; width: 340px; height: 340px; border-radius: 50%;
-      background: conic-gradient(from 0deg, #ffbe3b, #a855f7, #38bdf8, #00e5a8, #ffbe3b);
-      filter: blur(18px); animation: portalSpin 2.2s linear forwards;
-    }
-    @keyframes portalSpin {
-      0% { transform: scale(0.2) rotate(0deg); opacity: 0; }
-      35% { transform: scale(1.25) rotate(180deg); opacity: 0.9; }
-      100% { transform: scale(0.5) rotate(420deg); opacity: 0; }
-    }
-    .fx-hero { position: relative; z-index: 3; font-size: 112px; animation: heroBounce 1.55s cubic-bezier(0.2, 1.4, 0.35, 1) forwards; }
-    @keyframes heroBounce {
-      0% { transform: scale(0.1) rotate(-18deg); opacity: 0; }
-      30% { transform: scale(1.28) rotate(8deg); opacity: 1; }
-      60% { transform: scale(0.95) rotate(-5deg); opacity: 1; }
-      100% { transform: scale(0.75) translateY(-35px); opacity: 0; }
-    }
-    .fx-beam {
-      position: fixed; top: 0; bottom: 0; width: 90px;
-      background: linear-gradient(90deg, transparent, rgba(255, 224, 125, 0.55), transparent);
-      animation: beamSweep 1.4s ease-in-out forwards;
-    }
-    @keyframes beamSweep { 0% { left: -20%; opacity: 0; } 50% { opacity: 1; } 100% { left: 115%; opacity: 0; } }
-    .fx-particle { position: fixed; font-size: 28px; animation: particleBurst 1.4s ease-out forwards; }
-    @keyframes particleBurst {
-      0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
-      100% { transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(220deg); opacity: 0; }
+    .stage-sub {
+      color: var(--gold); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
     }
   </style>
 </head>
@@ -730,7 +681,7 @@
   </section>
 </div>
 
-<!-- UNIQUE GIFT ANIMATION STAGE -->
+<!-- UNIQUE VISUAL GIFT STAGE -->
 <div class="gift-stage" id="giftStage" aria-hidden="true"></div>
 
 <!-- STAFF DIRECT CHANNEL MODAL -->
@@ -772,7 +723,7 @@
       <span>🎁 Подарки</span>
       <span style="font-size:13px;color:var(--gold);" id="giftsBalanceLabel">🪙 0</span>
     </h3>
-    <p style="font-size:12px;">За каждый чат вы получаете <b>+2 монеты</b>. Двойной тап по сообщению ставит ❤️.</p>
+    <p style="font-size:12px;">У каждого подарка свой визуальный эффект на экране. За чат: <b>+2 монеты</b>.</p>
     <div class="gifts-grid" id="giftsGrid"></div>
     <div class="modal-error" id="giftsError"></div>
     <button class="btn btn-ghost" type="button" id="giftsCloseBtn" style="padding:11px;font-size:14px;">Закрыть</button>
@@ -827,7 +778,7 @@
   };
 
   const ROLE_CODES = { "0055": "admin", "1985": "mod" };
-  const ADMIN_DM_LOCKED = true; // ЛС админу закрыто
+  const ADMIN_DM_LOCKED = true;
   const ROLE_STORAGE_KEY = "anonchat_role";
   const UID_STORAGE_KEY = "anonchat_uid";
   const COINS_STORAGE_KEY = "anonchat_coins";
@@ -836,29 +787,31 @@
   const DEVICE_ID_KEY = "anonchat_device_hash";
 
   const GIFTS = [
-    { id: "bear", emoji: "🧸", name: "Мишка", price: 10 },
-    { id: "rose", emoji: "🌹", name: "Роза", price: 15 },
-    { id: "heart", emoji: "❤️", name: "Сердечко", price: 20 },
-    { id: "coffee", emoji: "☕", name: "Кофе", price: 30 },
-    { id: "donut", emoji: "🍩", name: "Пончик", price: 45 },
-    { id: "icecream", emoji: "🍦", name: "Мороженое", price: 60 },
-    { id: "candy", emoji: "🍬", name: "Конфеты", price: 80 },
-    { id: "balloon", emoji: "🎈", name: "Шарик", price: 100 },
-    { id: "perfume", emoji: "🧴", name: "Духи", price: 150 },
-    { id: "bouquet", emoji: "💐", name: "Букет", price: 220 },
-    { id: "cat", emoji: "🐱", name: "Котик", price: 300 },
-    { id: "puppy", emoji: "🐶", name: "Щенок", price: 420 },
-    { id: "cake", emoji: "🎂", name: "Тортик", price: 550, rare: true },
-    { id: "ring", emoji: "💍", name: "Кольцо", price: 750, rare: true },
-    { id: "phone", emoji: "📱", name: "Смартфон", price: 1000, rare: true },
-    { id: "guitar", emoji: "🎸", name: "Гитара", price: 1350, rare: true },
-    { id: "trophy", emoji: "🏆", name: "Кубок", price: 1800, rare: true },
-    { id: "scooter", emoji: "🛵", name: "Скутер", price: 2500, rare: true },
-    { id: "car", emoji: "🏎️", name: "Суперкар", price: 3500, rare: true },
-    { id: "yacht", emoji: "🛥️", name: "Яхта", price: 5000, rare: true },
-    { id: "castle", emoji: "🏰", name: "Замок", price: 7500, rare: true },
-    { id: "universe", emoji: "🌌", name: "Корона Вселенной (ЭКСКЛЮЗИВ)", price: 10000, exclusive: true }
+    { id: "bear", emoji: "🧸", name: "Мишка", price: 10, fx: "plush", color: "#f59e0b", glow: "rgba(245,158,11,0.45)", tag: "Плюшевый ореол" },
+    { id: "rose", emoji: "🌹", name: "Роза", price: 15, fx: "petals", color: "#fb7185", glow: "rgba(251,113,133,0.5)", tag: "Вихрь лепестков" },
+    { id: "heart", emoji: "❤️", name: "Сердечко", price: 20, fx: "pulse", color: "#ff4d6d", glow: "rgba(255,77,109,0.55)", tag: "Ударная волна" },
+    { id: "coffee", emoji: "☕", name: "Кофе", price: 30, fx: "steam", color: "#d97706", glow: "rgba(217,119,6,0.45)", tag: "Тёплый пар" },
+    { id: "donut", emoji: "🍩", name: "Пончик", price: 45, fx: "glaze", color: "#f472b6", glow: "rgba(244,114,182,0.5)", tag: "Глазурные брызги" },
+    { id: "icecream", emoji: "🍦", name: "Мороженое", price: 60, fx: "frost", color: "#67e8f9", glow: "rgba(103,232,249,0.5)", tag: "Морозный иней" },
+    { id: "candy", emoji: "🍬", name: "Конфеты", price: 80, fx: "confetti", color: "#c084fc", glow: "rgba(192,132,252,0.5)", tag: "Салют конфетти" },
+    { id: "balloon", emoji: "🎈", name: "Шарик", price: 100, fx: "balloons", color: "#f87171", glow: "rgba(248,113,113,0.5)", tag: "Полёт шаров" },
+    { id: "perfume", emoji: "🧴", name: "Духи", price: 150, fx: "mist", color: "#e879f9", glow: "rgba(232,121,249,0.5)", tag: "Ароматный туман" },
+    { id: "bouquet", emoji: "💐", name: "Букет", price: 220, fx: "spiral", color: "#f43f5e", glow: "rgba(244,63,94,0.55)", tag: "Цветочная спираль" },
+    { id: "cat", emoji: "🐱", name: "Котик", price: 300, fx: "paws", color: "#fbbf24", glow: "rgba(251,191,36,0.5)", tag: "Неоновые следы" },
+    { id: "puppy", emoji: "🐶", name: "Щенок", price: 420, fx: "bounce", color: "#34d399", glow: "rgba(52,211,153,0.5)", tag: "Энергия хвоста" },
+    { id: "cake", emoji: "🎂", name: "Тортик", price: 550, rare: true, fx: "candles", color: "#fde047", glow: "rgba(253,224,71,0.55)", tag: "Искры свечей" },
+    { id: "ring", emoji: "💍", name: "Кольцо", price: 750, rare: true, fx: "prism", color: "#e0f2fe", glow: "rgba(224,242,254,0.65)", tag: "Алмазный луч" },
+    { id: "phone", emoji: "📱", name: "Смартфон", price: 1000, rare: true, fx: "scan", color: "#38bdf8", glow: "rgba(56,189,248,0.6)", tag: "Голо-сканер" },
+    { id: "guitar", emoji: "🎸", name: "Гитара", price: 1350, rare: true, fx: "wave", color: "#a855f7", glow: "rgba(168,85,247,0.65)", tag: "Звуковой эквалайзер" },
+    { id: "trophy", emoji: "🏆", name: "Кубок", price: 1800, rare: true, fx: "stadium", color: "#facc15", glow: "rgba(250,204,21,0.7)", tag: "Лучи арены" },
+    { id: "scooter", emoji: "🛵", name: "Скутер", price: 2500, rare: true, fx: "drift", color: "#2dd4bf", glow: "rgba(45,212,191,0.65)", tag: "Турбо-след" },
+    { id: "car", emoji: "🏎️", name: "Суперкар", price: 3500, rare: true, fx: "hypercar", color: "#ff4d6d", glow: "rgba(255,77,109,0.8)", tag: "Гипер-пролёт" },
+    { id: "yacht", emoji: "🛥️", name: "Яхта", price: 5000, rare: true, fx: "ocean", color: "#0ea5e9", glow: "rgba(14,165,233,0.75)", tag: "Океанский прибой" },
+    { id: "castle", emoji: "🏰", name: "Замок", price: 7500, rare: true, fx: "fireworks", color: "#f59e0b", glow: "rgba(245,158,11,0.8)", tag: "Королевский салют" },
+    { id: "universe", emoji: "🌌", name: "Корона Вселенной (ЭКСКЛЮЗИВ)", price: 10000, exclusive: true, fx: "galaxy", color: "#ffbe3b", glow: "rgba(168,85,247,0.9)", tag: "Варп-галактика" }
   ];
+
+  const GIFT_MAP = Object.fromEntries(GIFTS.map(g => [g.id, g]));
 
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
@@ -914,6 +867,7 @@
   let banUntil = 0;
   let isMuted = false;
   let stageTimer = null;
+  let stageRaf = null;
   let activeGalleryTab = "peer";
   let selectedReportReason = "Спам / реклама";
 
@@ -987,11 +941,7 @@
 
   function persistProfileCloud() {
     db.ref("users/" + uid + "/profile").update({
-      coins,
-      coinsUpdatedAt,
-      role: myRole,
-      deviceHash,
-      updatedAt: firebase.database.ServerValue.TIMESTAMP
+      coins, coinsUpdatedAt, role: myRole, deviceHash, updatedAt: firebase.database.ServerValue.TIMESTAMP
     }).catch(() => {});
   }
 
@@ -1002,14 +952,11 @@
     msgInput.placeholder = activeMute ? "Вы замучены модератором/админом…" : "Напишите сообщение или .бан / .мут / .антимут / .инвайт…";
   }
 
-  // Staff direct channel (admin <-> mod, with admin DM locked)
   function syncStaffDmLockUI() {
     const lockedForAdmin = ADMIN_DM_LOCKED && myRole === "admin";
     staffForm.classList.toggle("locked", lockedForAdmin);
     staffLockedNote.classList.toggle("active", lockedForAdmin);
-    staffChatDesc.textContent = lockedForAdmin
-      ? "ЛС админу закрыто. Просмотр канала доступен."
-      : "Канал связи администратора и модераторов.";
+    staffChatDesc.textContent = lockedForAdmin ? "ЛС админу закрыто. Просмотр канала доступен." : "Канал связи администратора и модераторов.";
   }
 
   function startStaffChannelListener() {
@@ -1017,149 +964,87 @@
     staffFeedRef = db.ref("staffChat/messages").limitToLast(60);
     staffFeed.innerHTML = "";
     staffFeedRef.on("child_added", snap => {
-      const m = snap.val();
-      if (!m) return;
+      const m = snap.val(); if (!m) return;
       const isMine = m.sender === uid;
-      const roleCls = m.role === "mod" ? "mod-author" : "";
       const row = document.createElement("div");
-      row.className = `staff-msg ${isMine ? "mine" : ""} ${roleCls}`;
-      const author = m.role === "admin" ? "🛡 Админ" : "⚖️ Модератор";
+      row.className = `staff-msg ${isMine ? "mine" : ""} ${m.role === "mod" ? "mod-author" : ""}`;
       const time = m.ts ? new Date(m.ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
-      row.innerHTML = `<div class="staff-msg-meta">${author}${time ? " • " + time : ""}</div>`;
-      const body = document.createElement("span");
-      body.textContent = m.text || "";
-      row.appendChild(body);
-      staffFeed.appendChild(row);
-      staffFeed.scrollTop = staffFeed.scrollHeight;
-
+      row.innerHTML = `<div class="staff-msg-meta">${m.role === "admin" ? "🛡 Админ" : "⚖️ Модератор"}${time ? " • " + time : ""}</div>`;
+      const body = document.createElement("span"); body.textContent = m.text || ""; row.appendChild(body);
+      staffFeed.appendChild(row); staffFeed.scrollTop = staffFeed.scrollHeight;
       if (!isMine && !staffChatModal.classList.contains("open") && snap.key !== staffLastSeenKey) {
-        staffChatBtn.classList.add("has-unread");
-        playTone(640, 0.09, 0.06);
+        staffChatBtn.classList.add("has-unread"); playTone(640, 0.09, 0.06);
       }
-      if (staffChatModal.classList.contains("open")) {
-        staffLastSeenKey = snap.key;
-        staffChatBtn.classList.remove("has-unread");
-      }
+      if (staffChatModal.classList.contains("open")) { staffLastSeenKey = snap.key; staffChatBtn.classList.remove("has-unread"); }
     });
   }
 
-  function stopStaffChannelListener() {
-    if (!staffFeedRef) return;
-    staffFeedRef.off();
-    staffFeedRef = null;
-  }
+  function stopStaffChannelListener() { if (!staffFeedRef) return; staffFeedRef.off(); staffFeedRef = null; }
 
   staffChatBtn.addEventListener("click", () => {
     if (!isStaff()) return;
-    syncStaffDmLockUI();
-    startStaffChannelListener();
-    staffChatBtn.classList.remove("has-unread");
-    staffChatModal.classList.add("open");
-    staffFeed.scrollTop = staffFeed.scrollHeight;
+    syncStaffDmLockUI(); startStaffChannelListener(); staffChatBtn.classList.remove("has-unread");
+    staffChatModal.classList.add("open"); staffFeed.scrollTop = staffFeed.scrollHeight;
     if (!(ADMIN_DM_LOCKED && myRole === "admin")) setTimeout(() => staffInput.focus(), 50);
   });
-
   document.getElementById("staffChatCloseBtn").addEventListener("click", () => staffChatModal.classList.remove("open"));
   staffChatModal.addEventListener("click", e => { if (e.target === staffChatModal) staffChatModal.classList.remove("open"); });
 
   staffForm.addEventListener("submit", async e => {
     e.preventDefault();
-    if (!isStaff()) return;
-    if (ADMIN_DM_LOCKED && myRole === "admin") { syncStaffDmLockUI(); return; }
-    const text = staffInput.value.trim();
-    if (!text) return;
+    if (!isStaff() || (ADMIN_DM_LOCKED && myRole === "admin")) { syncStaffDmLockUI(); return; }
+    const text = staffInput.value.trim(); if (!text) return;
     staffInput.value = "";
-    await db.ref("staffChat/messages").push({
-      sender: uid,
-      role: myRole,
-      text,
-      ts: firebase.database.ServerValue.TIMESTAMP
-    });
+    await db.ref("staffChat/messages").push({ sender: uid, role: myRole, text, ts: firebase.database.ServerValue.TIMESTAMP });
   });
 
-  // Daily bonus (streak) + cloud sync
-  function getStreakState() {
-    try { return JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || "{}") || {}; } catch { return {}; }
-  }
+  function getStreakState() { try { return JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || "{}") || {}; } catch { return {}; } }
   function syncDailyBonusUI() {
-    const st = getStreakState();
-    const now = Date.now();
-    const lastClaim = Number(st.lastClaim || 0);
-    const dayMs = 24 * 60 * 60 * 1000;
-    const canClaim = now - lastClaim >= dayMs;
-    const streak = Number(st.streak || 0);
-    const nextReward = Math.min(100, 15 + Math.min(streak, 7) * 10);
+    const st = getStreakState(); const now = Date.now(); const lastClaim = Number(st.lastClaim || 0);
+    const dayMs = 24 * 60 * 60 * 1000; const canClaim = now - lastClaim >= dayMs;
+    const streak = Number(st.streak || 0); const nextReward = Math.min(100, 15 + Math.min(streak, 7) * 10);
     dailyBonusBtn.disabled = !canClaim;
-    dailyBonusBtn.textContent = canClaim
-      ? `🎁 Бонус +${nextReward} 🪙`
-      : `✅ Бонус взят (день ${Math.max(1, streak)})`;
+    dailyBonusBtn.textContent = canClaim ? `🎁 Бонус +${nextReward} 🪙` : `✅ Бонус взят (день ${Math.max(1, streak)})`;
   }
   syncDailyBonusUI();
 
   db.ref("users/" + uid + "/streak").once("value").then(snap => {
-    const cloudSt = snap.val();
-    if (!cloudSt) return;
+    const cloudSt = snap.val(); if (!cloudSt) return;
     const localSt = getStreakState();
-    if (Number(cloudSt.lastClaim || 0) > Number(localSt.lastClaim || 0)) {
-      localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(cloudSt));
-      syncDailyBonusUI();
-    }
+    if (Number(cloudSt.lastClaim || 0) > Number(localSt.lastClaim || 0)) { localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(cloudSt)); syncDailyBonusUI(); }
   }).catch(() => {});
 
   dailyBonusBtn.addEventListener("click", async () => {
-    const st = getStreakState();
-    const now = Date.now();
-    const lastClaim = Number(st.lastClaim || 0);
-    const dayMs = 24 * 60 * 60 * 1000;
+    const st = getStreakState(); const now = Date.now(); const lastClaim = Number(st.lastClaim || 0); const dayMs = 24 * 60 * 60 * 1000;
     if (now - lastClaim < dayMs) return;
-
     const streak = (now - lastClaim <= dayMs * 2) ? (Number(st.streak || 0) + 1) : 1;
     const reward = Math.min(100, 15 + Math.min(streak - 1, 7) * 10);
     const nextState = { streak, lastClaim: now, deviceHash };
     localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(nextState));
     addCoins(reward, "daily_bonus");
     await db.ref("users/" + uid + "/streak").set(nextState).catch(() => {});
-    syncDailyBonusUI();
-    playTone(820, 0.16, 0.08);
+    syncDailyBonusUI(); playTone(820, 0.16, 0.08);
   });
 
   function syncCoinsUI() {
     const label = isStaff() ? "🪙 ∞" : `🪙 ${coins.toLocaleString("ru-RU")}`;
-    coinBalance.textContent = label;
-    giftsBalanceLabel.textContent = label;
+    coinBalance.textContent = label; giftsBalanceLabel.textContent = label;
   }
 
   function addCoins(amount, source = "chat") {
-    coinsUpdatedAt = Date.now();
-    localStorage.setItem(COINS_STORAGE_KEY + "_ts", String(coinsUpdatedAt));
-    if (!isStaff()) {
-      coins = Math.max(0, coins + amount);
-      localStorage.setItem(COINS_STORAGE_KEY, String(coins));
-    }
-    syncCoinsUI();
-    persistProfileCloud();
-    db.ref("coinLedger/" + uid).push({
-      delta: amount,
-      source,
-      deviceHash,
-      ts: firebase.database.ServerValue.TIMESTAMP
-    }).catch(() => {});
+    coinsUpdatedAt = Date.now(); localStorage.setItem(COINS_STORAGE_KEY + "_ts", String(coinsUpdatedAt));
+    if (!isStaff()) { coins = Math.max(0, coins + amount); localStorage.setItem(COINS_STORAGE_KEY, String(coins)); }
+    syncCoinsUI(); persistProfileCloud();
+    db.ref("coinLedger/" + uid).push({ delta: amount, source, deviceHash, ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
   }
 
   db.ref("users/" + uid + "/profile").once("value").then(snap => {
-    const prof = snap.val();
-    if (!prof) { persistProfileCloud(); return; }
-    const cloudCoins = Number(prof.coins ?? coins);
-    const cloudTs = Number(prof.coinsUpdatedAt || 0);
+    const prof = snap.val(); if (!prof) { persistProfileCloud(); return; }
+    const cloudCoins = Number(prof.coins ?? coins); const cloudTs = Number(prof.coinsUpdatedAt || 0);
     if (cloudTs > coinsUpdatedAt || (cloudTs === 0 && cloudCoins > coins)) {
-      coins = Math.max(0, cloudCoins);
-      coinsUpdatedAt = cloudTs;
-      localStorage.setItem(COINS_STORAGE_KEY, String(coins));
-      localStorage.setItem(COINS_STORAGE_KEY + "_ts", String(coinsUpdatedAt));
-      syncCoinsUI();
-    } else {
-      persistProfileCloud();
-    }
+      coins = Math.max(0, cloudCoins); coinsUpdatedAt = cloudTs;
+      localStorage.setItem(COINS_STORAGE_KEY, String(coins)); localStorage.setItem(COINS_STORAGE_KEY + "_ts", String(coinsUpdatedAt)); syncCoinsUI();
+    } else persistProfileCloud();
   }).catch(() => {});
 
   function saveInventory() {
@@ -1170,12 +1055,8 @@
 
   db.ref("inventories/" + uid).once("value").then(snap => {
     const cloudInv = snap.val();
-    if (cloudInv && typeof cloudInv === "object" && Object.keys(cloudInv).length) {
-      myInventory = cloudInv;
-      localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory));
-    } else if (Object.keys(myInventory).length) {
-      saveInventory();
-    }
+    if (cloudInv && typeof cloudInv === "object" && Object.keys(cloudInv).length) { myInventory = cloudInv; localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(myInventory)); }
+    else if (Object.keys(myInventory).length) saveInventory();
   }).catch(() => {});
 
   function subscribePeerInventory(peerId) {
@@ -1184,98 +1065,153 @@
     peerInventoryRef = db.ref("inventories/" + peerId);
     peerInventoryRef.on("value", snap => {
       const cloudInv = snap.val();
-      if (cloudInv && typeof cloudInv === "object") {
-        peerInventory = cloudInv;
-        if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory);
-      }
+      if (cloudInv && typeof cloudInv === "object") { peerInventory = cloudInv; if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory); }
     });
   }
 
   function addReceivedGift(giftId, emoji, name, exclusive) {
-    const key = giftId || name;
-    if (!key) return;
+    const key = giftId || name; if (!key) return;
     if (!myInventory[key]) myInventory[key] = { emoji: emoji || "🎁", name: name || "Подарок", count: 0, exclusive: Boolean(exclusive) };
-    myInventory[key].count += 1;
-    saveInventory();
+    myInventory[key].count += 1; saveInventory();
   }
 
+  /* CANVAS VISUAL ENGINE FOR EVERY SINGLE GIFT */
   function playGiftAnimation(gift, labelText = "") {
     clearTimeout(stageTimer);
-    const id = gift.id || "";
-    const emoji = gift.emoji || "🎁";
-    giftStage.innerHTML = "";
-    giftStage.className = "gift-stage active";
-    const layer = document.createElement("div");
-    layer.className = "fx-layer";
-    giftStage.appendChild(layer);
-    let duration = 1550;
+    if (stageRaf) cancelAnimationFrame(stageRaf);
+    const meta = GIFT_MAP[gift.id] || gift;
+    const fx = meta.fx || "confetti";
+    const color = meta.color || "#ffbe3b";
+    const glow = meta.glow || "rgba(255,190,59,0.55)";
+    const tag = meta.tag || "Визуальный эффект";
+    const emoji = meta.emoji || "🎁";
+    const duration = gift.exclusive ? 2400 : (fx === "hypercar" || fx === "ocean" || fx === "fireworks" ? 2050 : 1650);
 
-    if (id === "car") {
-      duration = 1750; giftStage.classList.add("shake");
-      const trail = document.createElement("div"); trail.className = "fx-car-trail";
-      const car = document.createElement("div"); car.className = "fx-car"; car.textContent = "🏎️";
-      layer.append(trail, car);
-    } else if (id === "scooter") {
-      duration = 1550; const sc = document.createElement("div"); sc.className = "fx-scooter"; sc.textContent = "🛵"; layer.appendChild(sc);
-    } else if (id === "yacht") {
-      duration = 2050;
-      const wave = document.createElement("div"); wave.className = "fx-wave";
-      const yacht = document.createElement("div"); yacht.className = "fx-yacht"; yacht.textContent = "🛥️";
-      layer.append(wave, yacht);
-    } else if (id === "rose" || id === "bouquet") {
-      duration = 1900; const petal = id === "rose" ? "🌹" : "💐";
-      for (let i = 0; i < 16; i++) {
-        const p = document.createElement("div"); p.className = "fx-petal"; p.textContent = petal;
-        p.style.left = `${(i * 6.5) % 96}%`;
-        p.style.setProperty("--dx", `${(Math.random() - 0.5) * 140}px`);
-        p.style.setProperty("--dur", `${1.3 + Math.random() * 0.7}s`);
-        layer.appendChild(p);
+    giftStage.innerHTML = "";
+    giftStage.className = "gift-stage active" + (fx === "hypercar" || fx === "galaxy" ? " shake" : "");
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "gift-canvas";
+    giftStage.appendChild(canvas);
+
+    const badge = document.createElement("div");
+    badge.className = "stage-badge";
+    badge.style.setProperty("--fx-color", color);
+    badge.style.setProperty("--fx-glow", glow);
+    badge.innerHTML = `<div class="stage-icon">${emoji}</div><div class="stage-caption">${labelText || gift.name}</div><div class="stage-sub">${tag}</div>`;
+    giftStage.appendChild(badge);
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const particles = Array.from({ length: 68 }, (_, i) => ({
+      angle: (Math.PI * 2 * i) / 68 + Math.random() * 0.2,
+      speed: 1.5 + Math.random() * 5.2,
+      r: 2 + Math.random() * 5.5,
+      x: Math.random() * w,
+      y: Math.random() * h,
+      phase: Math.random() * Math.PI * 2,
+      hue: (i * 19) % 360
+    }));
+
+    const start = performance.now();
+    const cx = w / 2, cy = h / 2;
+
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const alpha = t < 0.8 ? 1 : (1 - t) / 0.2;
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+
+      if (fx === "hypercar") {
+        const carX = -220 + t * (w + 460);
+        const grad = ctx.createLinearGradient(0, cy, w, cy);
+        grad.addColorStop(0, "transparent"); grad.addColorStop(0.5, "rgba(255,77,109,0.75)"); grad.addColorStop(1, "transparent");
+        ctx.fillStyle = grad; ctx.fillRect(0, cy - 16, w, 32);
+        ctx.strokeStyle = "#ffbe3b"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, cy + 46); ctx.lineTo(carX, cy + 46); ctx.stroke();
+        ctx.fillStyle = "#ff4d6d"; ctx.beginPath();
+        ctx.moveTo(carX - 130, cy + 16); ctx.lineTo(carX + 60, cy - 14); ctx.lineTo(carX + 135, cy + 16); ctx.closePath(); ctx.fill();
+      } else if (fx === "ocean") {
+        for (let row = 0; row < 4; row++) {
+          ctx.beginPath();
+          const baseY = h * 0.56 + row * 38;
+          for (let x = 0; x <= w + 24; x += 24) {
+            const y = baseY + Math.sin(x * 0.022 + t * 12 + row) * 16;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(14, 165, 233, ${0.85 - row * 0.16})`; ctx.lineWidth = 10; ctx.stroke();
+        }
+      } else if (fx === "galaxy") {
+        for (let ring = 1; ring <= 5; ring++) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, ring * 44 * (0.4 + t * 1.1), t * 5 * ring, t * 5 * ring + Math.PI * 1.4);
+          ctx.strokeStyle = `hsla(${(ring * 65 + t * 240) % 360}, 95%, 65%, 0.78)`;
+          ctx.lineWidth = 6; ctx.stroke();
+        }
+      } else if (fx === "wave" || fx === "scan") {
+        for (let b = 0; b < 24; b++) {
+          const bw = w / 24;
+          const bh = (Math.sin(t * 14 + b * 0.6) * 0.5 + 0.5) * 150 + 20;
+          ctx.fillStyle = fx === "wave" ? `hsla(${270 + b * 4}, 90%, 68%, 0.72)` : `rgba(56, 189, 248, 0.65)`;
+          ctx.fillRect(b * bw + 2, cy + 90 - bh, bw - 4, bh);
+        }
+      } else if (fx === "stadium" || fx === "prism") {
+        for (let beam = -3; beam <= 3; beam++) {
+          ctx.save(); ctx.translate(cx + beam * 55, h); ctx.rotate(beam * 0.16 + Math.sin(t * 6) * 0.08);
+          const g = ctx.createLinearGradient(0, 0, 0, -h * 0.9);
+          g.addColorStop(0, color); g.addColorStop(1, "transparent");
+          ctx.fillStyle = g; ctx.fillRect(-18, -h * 0.9, 36, h * 0.9); ctx.restore();
+        }
+      } else if (fx === "fireworks") {
+        [0.25, 0.5, 0.75].forEach((bx, idx) => {
+          const ox = w * bx, oy = h * (0.28 + (idx % 2) * 0.12);
+          for (let k = 0; k < 18; k++) {
+            const a = (Math.PI * 2 * k) / 18;
+            const dist = t * 140;
+            ctx.beginPath(); ctx.arc(ox + Math.cos(a) * dist, oy + Math.sin(a) * dist, 4, 0, Math.PI * 2);
+            ctx.fillStyle = `hsla(${(idx * 110 + k * 20) % 360}, 95%, 65%, 0.9)`; ctx.fill();
+          }
+        });
+      } else if (fx === "pulse") {
+        [0, 0.25, 0.5].forEach(off => {
+          const p = Math.max(0, t - off);
+          ctx.beginPath(); ctx.arc(cx, cy, p * Math.max(w, h) * 0.45, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 77, 109, ${Math.max(0, 1 - p * 1.4)})`; ctx.lineWidth = 6; ctx.stroke();
+        });
+      } else {
+        particles.forEach(pt => {
+          const rad = t * 240 * (pt.speed / 4);
+          const px = fx === "steam" || fx === "balloons"
+            ? pt.x + Math.sin(t * 8 + pt.phase) * 26
+            : fx === "petals" || fx === "frost" || fx === "confetti"
+              ? (pt.x + Math.cos(t * 6 + pt.phase) * 45) % w
+              : cx + Math.cos(pt.angle + t * 3) * rad;
+          const py = fx === "steam" || fx === "balloons"
+            ? h - t * (h * 0.95) + pt.phase * 15
+            : fx === "petals" || fx === "frost" || fx === "confetti"
+              ? (pt.y + t * h * 0.9) % h
+              : cy + Math.sin(pt.angle + t * 3) * rad;
+          ctx.beginPath();
+          if (fx === "confetti") { ctx.fillStyle = `hsla(${pt.hue}, 90%, 65%, 0.9)`; ctx.fillRect(px, py, pt.r * 2.2, pt.r * 1.1); }
+          else { ctx.fillStyle = color; ctx.arc(px, py, pt.r, 0, Math.PI * 2); ctx.fill(); }
+        });
       }
-      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = emoji; giftStage.appendChild(hero);
-    } else if (id === "balloon") {
-      duration = 1850;
-      for (let i = 0; i < 12; i++) {
-        const b = document.createElement("div"); b.className = "fx-balloon"; b.textContent = i % 2 ? "🎈" : "🎊";
-        b.style.left = `${(i * 8.2) % 94}%`;
-        b.style.setProperty("--dx", `${(Math.random() - 0.5) * 90}px`);
-        b.style.setProperty("--rot", `${(Math.random() - 0.5) * 35}deg`);
-        b.style.setProperty("--dur", `${1.2 + Math.random() * 0.7}s`);
-        layer.appendChild(b);
-      }
-    } else if (id === "heart") {
-      duration = 1500;
-      for (let i = 0; i < 3; i++) { const r = document.createElement("div"); r.className = "fx-ring"; r.style.animationDelay = `${i * 0.22}s`; layer.appendChild(r); }
-      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = "❤️"; giftStage.appendChild(hero);
-    } else if (id === "universe") {
-      duration = 2250; giftStage.classList.add("shake");
-      const portal = document.createElement("div"); portal.className = "fx-portal"; layer.appendChild(portal);
-      for (let i = 0; i < 24; i++) {
-        const a = (Math.PI * 2 * i) / 24;
-        const sp = document.createElement("div"); sp.className = "fx-particle"; sp.textContent = ["👑", "✨", "🌟", "🪐", "💫"][i % 5];
-        sp.style.left = "50%"; sp.style.top = "50%";
-        sp.style.setProperty("--tx", `${Math.cos(a) * 190}px`); sp.style.setProperty("--ty", `${Math.sin(a) * 190}px`);
-        layer.appendChild(sp);
-      }
-      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = "🌌"; giftStage.appendChild(hero);
-    } else if (id === "trophy" || id === "ring" || id === "castle") {
-      duration = 1650;
-      const beam = document.createElement("div"); beam.className = "fx-beam"; layer.appendChild(beam);
-      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = emoji; giftStage.appendChild(hero);
-    } else {
-      const pool = ["✨", "💫", emoji];
-      for (let i = 0; i < 10; i++) {
-        const a = (Math.PI * 2 * i) / 10;
-        const sp = document.createElement("div"); sp.className = "fx-particle"; sp.textContent = pool[i % pool.length];
-        sp.style.left = "50%"; sp.style.top = "50%";
-        sp.style.setProperty("--tx", `${Math.cos(a) * 135}px`); sp.style.setProperty("--ty", `${Math.sin(a) * 135}px`);
-        layer.appendChild(sp);
-      }
-      const hero = document.createElement("div"); hero.className = "fx-hero"; hero.textContent = emoji; giftStage.appendChild(hero);
+      ctx.restore();
+      if (t < 1) stageRaf = requestAnimationFrame(frame);
     }
 
-    const cap = document.createElement("div"); cap.className = "stage-caption"; cap.textContent = labelText || gift.name || "Подарок";
-    giftStage.appendChild(cap);
-    stageTimer = setTimeout(() => { giftStage.className = "gift-stage"; giftStage.innerHTML = ""; }, duration);
+    stageRaf = requestAnimationFrame(frame);
+    stageTimer = setTimeout(() => {
+      if (stageRaf) cancelAnimationFrame(stageRaf);
+      giftStage.className = "gift-stage"; giftStage.innerHTML = "";
+    }, duration);
   }
 
   function renderGallery(items) {
@@ -1311,7 +1247,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "gift-item" + (gift.exclusive ? " exclusive" : "") + (canAfford ? "" : " locked");
-      btn.innerHTML = `<span class="gi-emoji">${gift.emoji}</span><div><div class="gi-name">${gift.name}</div><div class="gi-price">🪙 ${gift.price.toLocaleString("ru-RU")}</div></div>`;
+      btn.innerHTML = `<span class="gi-emoji">${gift.emoji}</span><div><div class="gi-name">${gift.name}</div><div class="gi-price">🪙 ${gift.price.toLocaleString("ru-RU")} • ${gift.tag}</div></div>`;
       btn.addEventListener("click", () => sendGift(gift));
       giftsGrid.appendChild(btn);
     });
@@ -1343,10 +1279,8 @@
     if (myRole === "admin") { headerRoleBadge.textContent = "🛡 АДМИН"; headerRoleBadge.classList.add("admin"); roleMenuBtn.classList.add("role-admin"); roleLogoutBtn.style.display = "block"; }
     else if (myRole === "mod") { headerRoleBadge.textContent = "⚖️ МОДЕРАТОР"; headerRoleBadge.classList.add("mod"); roleMenuBtn.classList.add("role-mod"); roleLogoutBtn.style.display = "block"; }
     else { headerRoleBadge.textContent = ""; roleLogoutBtn.style.display = "none"; }
-    staffBar.classList.toggle("active", isStaff());
-    staffChatBtn.classList.toggle("active", isStaff());
-    syncStaffDmLockUI();
-    syncPeerWalletUI();
+    staffBar.classList.toggle("active", isStaff()); staffChatBtn.classList.toggle("active", isStaff());
+    syncStaffDmLockUI(); syncPeerWalletUI();
     if (isStaff()) startStaffChannelListener();
     else { stopStaffChannelListener(); staffChatBtn.classList.remove("has-unread"); staffChatModal.classList.remove("open"); }
     document.getElementById("roleModalDesc").textContent = myRole === "user"
@@ -1369,21 +1303,14 @@
   document.getElementById("roleSubmitBtn").addEventListener("click", async () => {
     const role = ROLE_CODES[roleCodeInput.value.trim()];
     if (!role) { roleError.textContent = "Неверный код."; return; }
-    myRole = role;
-    localStorage.setItem(ROLE_STORAGE_KEY, myRole);
-    persistProfileCloud();
-    syncRoleUI();
-    roleModal.classList.remove("open");
-    await announceRoleInRoom();
+    myRole = role; localStorage.setItem(ROLE_STORAGE_KEY, myRole); persistProfileCloud();
+    syncRoleUI(); roleModal.classList.remove("open"); await announceRoleInRoom();
   });
 
   roleLogoutBtn.addEventListener("click", async () => {
-    myRole = "user";
-    localStorage.removeItem(ROLE_STORAGE_KEY);
-    persistProfileCloud();
+    myRole = "user"; localStorage.removeItem(ROLE_STORAGE_KEY); persistProfileCloud();
     if (roomRef) await roomRef.child("roles/" + uid).remove().catch(() => {});
-    syncRoleUI();
-    roleModal.classList.remove("open");
+    syncRoleUI(); roleModal.classList.remove("open");
   });
 
   function formatRemaining(ms) {
@@ -1395,40 +1322,25 @@
   function updateBanUI() {
     const left = banUntil - Date.now();
     if (left > 0 && !isStaff()) {
-      banBox.classList.add("active");
-      banBox.textContent = `⛔ Вы временно заблокированы (аккаунт/устройство). Осталось: ${formatRemaining(left)}.`;
-      startSearchBtn.disabled = true;
-    } else {
-      banUntil = 0; banBox.classList.remove("active"); banBox.textContent = ""; startSearchBtn.disabled = false;
-    }
+      banBox.classList.add("active"); banBox.textContent = `⛔ Вы временно заблокированы (аккаунт/устройство). Осталось: ${formatRemaining(left)}.`; startSearchBtn.disabled = true;
+    } else { banUntil = 0; banBox.classList.remove("active"); banBox.textContent = ""; startSearchBtn.disabled = false; }
   }
 
   function applyBanSnap(snap) {
-    const data = snap.val();
-    const until = data && data.until ? Number(data.until) : 0;
+    const data = snap.val(); const until = data && data.until ? Number(data.until) : 0;
     if (until > banUntil) banUntil = until;
-    updateBanUI();
-    if (banUntil > Date.now() && !isStaff() && currentRoomId) leaveRoom(true);
+    updateBanUI(); if (banUntil > Date.now() && !isStaff() && currentRoomId) leaveRoom(true);
   }
 
   db.ref("bans/" + uid).on("value", applyBanSnap);
   db.ref("deviceBans/" + deviceHash).on("value", applyBanSnap);
-
-  db.ref("mutes/" + uid).on("value", snap => {
-    const data = snap.val();
-    isMuted = Boolean(data && data.until && Number(data.until) > Date.now());
-    syncMuteUI();
-  });
+  db.ref("mutes/" + uid).on("value", snap => { const data = snap.val(); isMuted = Boolean(data && data.until && Number(data.until) > Date.now()); syncMuteUI(); });
 
   db.ref("wipeCommands/" + uid).on("value", async snap => {
-    const cmd = snap.val();
-    if (!cmd || isStaff()) return;
+    const cmd = snap.val(); if (!cmd || isStaff()) return;
     coins = 0; myInventory = {}; coinsUpdatedAt = Date.now();
-    localStorage.setItem(COINS_STORAGE_KEY, "0");
-    localStorage.setItem(COINS_STORAGE_KEY + "_ts", String(coinsUpdatedAt));
-    localStorage.setItem(INVENTORY_STORAGE_KEY, "{}");
-    syncCoinsUI();
-    persistProfileCloud();
+    localStorage.setItem(COINS_STORAGE_KEY, "0"); localStorage.setItem(COINS_STORAGE_KEY + "_ts", String(coinsUpdatedAt)); localStorage.setItem(INVENTORY_STORAGE_KEY, "{}");
+    syncCoinsUI(); persistProfileCloud();
     await db.ref("inventories/" + uid).set({}).catch(() => {});
     if (roomRef) roomRef.child("showcases/" + uid).set({}).catch(() => {});
     await db.ref("wipeCommands/" + uid).remove().catch(() => {});
@@ -1438,15 +1350,10 @@
   setInterval(() => { updateBanUI(); syncDailyBonusUI(); if (isMuted) syncMuteUI(); }, 1000);
 
   async function resolvePeerId() {
-    if (currentPeerId) return currentPeerId;
-    if (!roomRef) return null;
+    if (currentPeerId) return currentPeerId; if (!roomRef) return null;
     const snap = await roomRef.child("users").once("value");
-    const users = Object.keys(snap.val() || {});
-    currentPeerId = users.find(id => id !== uid) || null;
-    if (currentPeerId) {
-      subscribePeerInventory(currentPeerId);
-      subscribePeerProfile(currentPeerId);
-    }
+    currentPeerId = Object.keys(snap.val() || {}).find(id => id !== uid) || null;
+    if (currentPeerId) { subscribePeerInventory(currentPeerId); subscribePeerProfile(currentPeerId); }
     return currentPeerId;
   }
 
@@ -1461,26 +1368,17 @@
 
   async function runStaffCommand(rawCmd) {
     if (!isStaff() || !roomRef) return;
-    const peerId = await resolvePeerId();
-    if (!peerId) { addSysMessage("Собеседник не найден."); return; }
+    const peerId = await resolvePeerId(); if (!peerId) { addSysMessage("Собеседник не найден."); return; }
     const rolesSnap = await roomRef.child("roles/" + peerId).once("value");
     const targetRole = rolesSnap.val() || currentPeerRole;
     if (targetRole === "admin" || targetRole === "mod") { addSysMessage("Команды не действуют на админа и модератора."); return; }
-
     const cmd = rawCmd.trim().toLowerCase();
-    if (cmd === ".бан") {
-      await applyBanToTarget(peerId, 30 * 60 * 1000, "Команда .бан (30 мин)");
-      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "⛔ Собеседник получил бан на 30 минут.", ts: firebase.database.ServerValue.TIMESTAMP });
-    } else if (cmd === ".мут") {
-      await db.ref("mutes/" + peerId).set({ until: Date.now() + 30 * 60 * 1000, by: uid, ts: firebase.database.ServerValue.TIMESTAMP });
-      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔇 Собеседник замучен на 30 минут.", ts: firebase.database.ServerValue.TIMESTAMP });
-    } else if (cmd === ".антимут") {
-      await db.ref("mutes/" + peerId).remove().catch(() => {});
-      await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔊 Мут с собеседника снят.", ts: firebase.database.ServerValue.TIMESTAMP });
-    } else if (cmd === ".инвайт" || cmd === ".вайп") {
+    if (cmd === ".бан") { await applyBanToTarget(peerId, 30 * 60 * 1000, "Команда .бан (30 мин)"); await roomRef.child("messages").push({ type: "sys", sender: uid, text: "⛔ Собеседник получил бан на 30 минут.", ts: firebase.database.ServerValue.TIMESTAMP }); }
+    else if (cmd === ".мут") { await db.ref("mutes/" + peerId).set({ until: Date.now() + 30 * 60 * 1000, by: uid, ts: firebase.database.ServerValue.TIMESTAMP }); await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔇 Собеседник замучен на 30 минут.", ts: firebase.database.ServerValue.TIMESTAMP }); }
+    else if (cmd === ".антимут") { await db.ref("mutes/" + peerId).remove().catch(() => {}); await roomRef.child("messages").push({ type: "sys", sender: uid, text: "🔊 Мут с собеседника снят.", ts: firebase.database.ServerValue.TIMESTAMP }); }
+    else if (cmd === ".инвайт" || cmd === ".вайп") {
       await Promise.all([db.ref("inventories/" + peerId).set({}).catch(() => {}), db.ref("wipeCommands/" + peerId).set({ by: uid, ts: firebase.database.ServerValue.TIMESTAMP })]);
-      peerInventory = {};
-      if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory);
+      peerInventory = {}; if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory);
       await roomRef.child("showcases/" + peerId).set({}).catch(() => {});
       await roomRef.child("messages").push({ type: "sys", sender: uid, text: "💥 Монеты и подарки собеседника обнулены.", ts: firebase.database.ServerValue.TIMESTAMP });
     }
@@ -1510,25 +1408,17 @@
 
   document.querySelectorAll(".chips").forEach(group => {
     const key = group.dataset.group;
-    group.addEventListener("click", e => {
-      const btn = e.target.closest(".chip"); if (!btn) return;
-      group.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); prefs[key] = btn.dataset.val;
-    });
+    group.addEventListener("click", e => { const btn = e.target.closest(".chip"); if (!btn) return; group.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); prefs[key] = btn.dataset.val; });
   });
 
   const myOnlineRef = db.ref("online/" + uid);
   db.ref(".info/connected").on("value", snap => {
     if (!snap.val()) return;
-    myOnlineRef.set(true);
-    db.ref("users/" + uid + "/deviceHash").set(deviceHash).catch(() => {});
-    persistProfileCloud();
+    myOnlineRef.set(true); db.ref("users/" + uid + "/deviceHash").set(deviceHash).catch(() => {}); persistProfileCloud();
     myOnlineRef.onDisconnect().remove(); queueRef.onDisconnect().remove(); matchListenerRef.onDisconnect().remove();
   });
 
-  db.ref("online").on("value", snap => {
-    const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-    document.getElementById("onlineCount").textContent = "Онлайн: " + count;
-  });
+  db.ref("online").on("value", snap => { document.getElementById("onlineCount").textContent = "Онлайн: " + (snap.exists() ? Object.keys(snap.val()).length : 0); });
 
   function isMutualMatch(me, them) {
     return ((me.wantGender === "any" || me.wantGender === them.myGender) && (me.wantAge === "any" || me.wantAge === them.myAge))
@@ -1543,8 +1433,7 @@
     document.getElementById("searchStatus").textContent = "Ищем собеседника…";
     document.getElementById("searchMeta").textContent = `Фильтр: ${genderLabel(prefs.wantGender)} • Возраст: ${ageLabel(prefs.wantAge)}`;
     try {
-      const snap = await db.ref("queue").once("value");
-      const queue = snap.val() || {};
+      const snap = await db.ref("queue").once("value"); const queue = snap.val() || {};
       const candidateId = Object.keys(queue).find(id => id !== uid && isMutualMatch(prefs, queue[id]));
       if (candidateId) {
         const roomId = "room_" + [uid, candidateId].sort().join("_") + "_" + Date.now();
@@ -1562,10 +1451,7 @@
     }
   }
 
-  matchListenerRef.on("value", async snap => {
-    const data = snap.val(); if (!data || !data.roomId) return;
-    currentPeerId = data.peerId || null; await matchListenerRef.remove(); enterRoom(data.roomId);
-  });
+  matchListenerRef.on("value", async snap => { const data = snap.val(); if (!data || !data.roomId) return; currentPeerId = data.peerId || null; await matchListenerRef.remove(); enterRoom(data.roomId); });
 
   function applyPeerBanner(role) {
     peerRoleBanner.className = "peer-banner";
@@ -1575,101 +1461,65 @@
   }
 
   function updateReactionsBadge(msgId) {
-    const el = messageElements.get(msgId);
-    if (!el) return;
-    const badge = el.querySelector(".msg-reactions");
-    if (!badge) return;
-    const map = reactionsData.get(msgId) || {};
-    const count = Object.values(map).filter(v => v === "heart").length;
-    if (count > 0) { badge.textContent = `❤️ ${count}`; badge.classList.remove("empty"); }
-    else { badge.textContent = ""; badge.classList.add("empty"); }
+    const el = messageElements.get(msgId); if (!el) return;
+    const badge = el.querySelector(".msg-reactions"); if (!badge) return;
+    const count = Object.values(reactionsData.get(msgId) || {}).filter(v => v === "heart").length;
+    if (count > 0) { badge.textContent = `❤️ ${count}`; badge.classList.remove("empty"); } else { badge.textContent = ""; badge.classList.add("empty"); }
   }
 
   function triggerHeartBurst(el) {
-    const burst = document.createElement("div");
-    burst.className = "heart-burst";
-    burst.textContent = "❤️";
-    el.appendChild(burst);
-    setTimeout(() => burst.remove(), 750);
+    const burst = document.createElement("div"); burst.className = "heart-burst"; burst.textContent = "❤️"; el.appendChild(burst); setTimeout(() => burst.remove(), 750);
   }
 
   function enterRoom(roomId) {
-    currentRoomId = roomId; currentPeerRole = "user"; peerInventory = {};
-    peerLeftNotified = false; reportedInRoom = false;
-    reportBtn.disabled = false; reportBtn.textContent = "⚠️ Жалоба";
-    messageElements.clear(); reactionsData.clear();
+    currentRoomId = roomId; currentPeerRole = "user"; peerInventory = {}; peerLeftNotified = false; reportedInRoom = false;
+    reportBtn.disabled = false; reportBtn.textContent = "⚠️ Жалоба"; messageElements.clear(); reactionsData.clear();
     applyPeerBanner("user"); syncMuteUI(); syncPeerWalletUI();
-
     roomRef = db.ref("rooms/" + roomId);
-    document.getElementById("messages").innerHTML = "";
-    document.getElementById("typingIndicator").textContent = "";
-
-    if (!isStaff()) { addCoins(2, "chat_match"); addSysMessage("Собеседник найден! +2 монеты 🪙"); }
-    else addSysMessage("Собеседник найден! Баланс: ∞");
-
+    document.getElementById("messages").innerHTML = ""; document.getElementById("typingIndicator").textContent = "";
+    if (!isStaff()) { addCoins(2, "chat_match"); addSysMessage("Собеседник найден! +2 монеты 🪙"); } else addSysMessage("Собеседник найден! Баланс: ∞");
     showScreen("chat"); playTone(720, 0.12, 0.07); if (navigator.vibrate) navigator.vibrate(40);
-
-    roomRef.child("users/" + uid).onDisconnect().remove();
-    roomRef.child("roles/" + uid).onDisconnect().remove();
-    roomRef.child("showcases/" + uid).set(myInventory).catch(() => {});
-    db.ref("inventories/" + uid).set(myInventory).catch(() => {});
+    roomRef.child("users/" + uid).onDisconnect().remove(); roomRef.child("roles/" + uid).onDisconnect().remove();
+    roomRef.child("showcases/" + uid).set(myInventory).catch(() => {}); db.ref("inventories/" + uid).set(myInventory).catch(() => {});
     if (currentPeerId) { subscribePeerInventory(currentPeerId); subscribePeerProfile(currentPeerId); }
     if (myRole !== "user") announceRoleInRoom();
 
     roomRef.child("showcases").on("value", snap => {
-      const showcases = snap.val() || {};
-      const peerEntry = Object.entries(showcases).find(([id]) => id !== uid);
+      const showcases = snap.val() || {}; const peerEntry = Object.entries(showcases).find(([id]) => id !== uid);
       if (peerEntry) {
-        if (!currentPeerId) {
-          currentPeerId = peerEntry[0];
-          subscribePeerInventory(currentPeerId);
-          subscribePeerProfile(currentPeerId);
-        }
-        if (!Object.keys(peerInventory).length) {
-          peerInventory = peerEntry[1] || {};
-          if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory);
-        }
+        if (!currentPeerId) { currentPeerId = peerEntry[0]; subscribePeerInventory(currentPeerId); subscribePeerProfile(currentPeerId); }
+        if (!Object.keys(peerInventory).length) { peerInventory = peerEntry[1] || {}; if (galleryModal.classList.contains("open") && activeGalleryTab === "peer") renderGallery(peerInventory); }
       }
     });
 
     roomRef.child("roles").on("value", snap => {
-      const roles = snap.val() || {};
-      const peerEntry = Object.entries(roles).find(([id]) => id !== uid);
-      currentPeerRole = peerEntry ? peerEntry[1] : "user";
-      peerRoleLive = currentPeerRole;
-      applyPeerBanner(currentPeerRole);
-      syncPeerWalletUI();
+      const roles = snap.val() || {}; const peerEntry = Object.entries(roles).find(([id]) => id !== uid);
+      currentPeerRole = peerEntry ? peerEntry[1] : "user"; peerRoleLive = currentPeerRole; applyPeerBanner(currentPeerRole); syncPeerWalletUI();
     });
 
     roomRef.child("reactions").on("value", snap => {
-      const all = snap.val() || {};
-      reactionsData.clear();
+      const all = snap.val() || {}; reactionsData.clear();
       Object.entries(all).forEach(([msgId, map]) => reactionsData.set(msgId, map || {}));
       messageElements.forEach((_, msgId) => updateReactionsBadge(msgId));
     });
 
     roomRef.child("messages").on("child_added", snap => {
-      const m = snap.val(); if (!m) return;
-      const msgId = snap.key;
+      const m = snap.val(); if (!m) return; const msgId = snap.key;
       if (m.type === "sys") { addSysMessage(m.text || ""); return; }
       if (m.type === "role_join") {
         if (m.sender !== uid) { currentPeerRole = m.role || "user"; peerRoleLive = currentPeerRole; applyPeerBanner(currentPeerRole); syncPeerWalletUI(); addSysMessage(m.role === "admin" ? "🛡 К вам подключился администратор этого сайта." : "⚖️ К вам подключился модератор этого сайта."); }
         return;
       }
       if (m.type === "gift") {
-        const isMe = m.sender === uid;
-        addGiftMessage(m, isMe ? "me" : "peer", msgId);
+        const isMe = m.sender === uid; addGiftMessage(m, isMe ? "me" : "peer", msgId);
         const msgKey = `${roomId}_${msgId}`;
         if (!isMe && !processedGiftKeys.has(msgKey)) {
-          processedGiftKeys.add(msgKey);
-          addReceivedGift(m.giftId, m.emoji, m.name, m.exclusive);
-          playGiftAnimation(m, `Вам подарили: ${m.name}`);
-          playTone(m.exclusive ? 920 : 700, 0.16, 0.08);
+          processedGiftKeys.add(msgKey); addReceivedGift(m.giftId, m.emoji, m.name, m.exclusive);
+          playGiftAnimation(m, `Вам подарили: ${m.name}`); playTone(m.exclusive ? 920 : 700, 0.16, 0.08);
         }
         return;
       }
-      const isMe = m.sender === uid;
-      addMessage(m.text, isMe ? "me" : "peer", m.ts, m.role || "user", msgId);
+      const isMe = m.sender === uid; addMessage(m.text, isMe ? "me" : "peer", m.ts, m.role || "user", msgId);
       if (!isMe) playTone(520, 0.06, 0.05);
     });
 
@@ -1681,10 +1531,8 @@
     roomRef.child("users").on("value", snap => {
       const users = snap.val() || {};
       if (currentRoomId && !peerLeftNotified && Object.keys(users).length < 2) {
-        peerLeftNotified = true;
-        addSysMessage("Собеседник покинул чат. Нажмите «Стоп», чтобы вернуться в поиск.");
-        document.getElementById("typingIndicator").textContent = "";
-        playTone(300, 0.14, 0.05);
+        peerLeftNotified = true; addSysMessage("Собеседник покинул чат. Нажмите «Стоп», чтобы вернуться в поиск.");
+        document.getElementById("typingIndicator").textContent = ""; playTone(300, 0.14, 0.05);
       }
     });
   }
@@ -1700,8 +1548,7 @@
       roomRef = null;
     }
     currentRoomId = null; currentPeerId = null; currentPeerRole = "user"; peerRoleLive = "user"; peerCoins = null; peerInventory = {}; peerLeftNotified = false;
-    applyPeerBanner("user"); syncPeerWalletUI(); resetStopBtn();
-    if (goLobby) showScreen("lobby");
+    applyPeerBanner("user"); syncPeerWalletUI(); resetStopBtn(); if (goLobby) showScreen("lobby");
   }
 
   document.getElementById("reportReasons").addEventListener("click", e => {
@@ -1710,109 +1557,72 @@
     btn.classList.add("active"); selectedReportReason = btn.dataset.reason;
   });
 
-  reportBtn.addEventListener("click", async () => {
-    if (!roomRef || reportedInRoom) return;
-    reportError.textContent = ""; reportNote.value = ""; reportModal.classList.add("open");
-  });
+  reportBtn.addEventListener("click", async () => { if (!roomRef || reportedInRoom) return; reportError.textContent = ""; reportNote.value = ""; reportModal.classList.add("open"); });
   document.getElementById("reportCancelBtn").addEventListener("click", () => reportModal.classList.remove("open"));
   reportModal.addEventListener("click", e => { if (e.target === reportModal) reportModal.classList.remove("open"); });
 
   document.getElementById("reportConfirmBtn").addEventListener("click", async () => {
-    if (!roomRef || reportedInRoom) return;
-    const peerId = await resolvePeerId();
+    if (!roomRef || reportedInRoom) return; const peerId = await resolvePeerId();
     if (!peerId) { reportError.textContent = "Собеседник не найден."; return; }
-    const note = reportNote.value.trim();
-    reportModal.classList.remove("open"); reportedInRoom = true; reportBtn.disabled = true; reportBtn.textContent = "✓ Жалоба";
-
+    const note = reportNote.value.trim(); reportModal.classList.remove("open"); reportedInRoom = true; reportBtn.disabled = true; reportBtn.textContent = "✓ Жалоба";
     await db.ref("reports").push({ roomId: currentRoomId, from: uid, target: peerId, reason: selectedReportReason, note, ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
-    const rolesSnap = await roomRef.child("roles/" + peerId).once("value");
-    const targetRole = rolesSnap.val() || currentPeerRole;
+    const rolesSnap = await roomRef.child("roles/" + peerId).once("value"); const targetRole = rolesSnap.val() || currentPeerRole;
     if (targetRole === "admin" || targetRole === "mod") { addSysMessage(`Жалоба (${selectedReportReason}) записана. На администратора и модератора бан не применяется.`); return; }
-
-    const banRef = db.ref("bans/" + peerId);
-    const banSnap = await banRef.once("value");
-    const prev = banSnap.val() || { count: 0 };
-    const nextCount = Math.min(2, (Number(prev.count) || 0) + 1);
-    const durationMs = nextCount === 1 ? 10 * 60 * 1000 : 2 * 60 * 60 * 1000;
-    await applyBanToTarget(peerId, durationMs, selectedReportReason);
-    await banRef.update({ count: nextCount });
+    const banRef = db.ref("bans/" + peerId); const banSnap = await banRef.once("value"); const prev = banSnap.val() || { count: 0 };
+    const nextCount = Math.min(2, (Number(prev.count) || 0) + 1); const durationMs = nextCount === 1 ? 10 * 60 * 1000 : 2 * 60 * 60 * 1000;
+    await applyBanToTarget(peerId, durationMs, selectedReportReason); await banRef.update({ count: nextCount });
     addSysMessage(nextCount === 1 ? `Жалоба (${selectedReportReason}) отправлена. Бан на 10 минут.` : `Жалоба (${selectedReportReason}) отправлена. Бан на 2 часа.`);
   });
 
   function formatTime(ts) { if (!ts) return ""; const d = new Date(ts); return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); }
 
   function attachDoubleTapHeart(el, msgId) {
-    if (!msgId) return;
-    let lastTap = 0;
+    if (!msgId) return; let lastTap = 0;
     el.addEventListener("click", () => {
-      const now = Date.now();
-      if (now - lastTap > 320) { lastTap = now; return; }
-      lastTap = 0;
-      if (!roomRef) return;
-      const cur = (reactionsData.get(msgId) || {})[uid];
-      const nextVal = cur === "heart" ? null : "heart";
+      const now = Date.now(); if (now - lastTap > 320) { lastTap = now; return; }
+      lastTap = 0; if (!roomRef) return;
+      const nextVal = (reactionsData.get(msgId) || {})[uid] === "heart" ? null : "heart";
       roomRef.child(`reactions/${msgId}/${uid}`).set(nextVal).catch(() => {});
       if (nextVal === "heart") { triggerHeartBurst(el); playTone(780, 0.08, 0.05); }
     });
   }
 
   function addGiftMessage(m, cls, msgId) {
-    const el = document.createElement("div");
-    el.className = `msg ${cls} gift-card${m.rare ? " rare" : ""}${m.exclusive ? " exclusive" : ""}`;
-    el.innerHTML = `
-      <span class="gift-emoji-big">${m.emoji || "🎁"}</span>
-      <span class="gift-title">${cls === "me" ? "Вы подарили" : "Вам подарили"}: ${m.name || "Подарок"}</span>
-      <span class="gift-sub">🪙 ${Number(m.price || 0).toLocaleString("ru-RU")}${m.exclusive ? " • ЭКСКЛЮЗИВ" : ""}</span>
-      <span class="msg-reactions empty"></span>
-    `;
+    const el = document.createElement("div"); el.className = `msg ${cls} gift-card${m.rare ? " rare" : ""}${m.exclusive ? " exclusive" : ""}`;
+    el.innerHTML = `<span class="gift-emoji-big">${m.emoji || "🎁"}</span><span class="gift-title">${cls === "me" ? "Вы подарили" : "Вам подарили"}: ${m.name || "Подарок"}</span><span class="gift-sub">🪙 ${Number(m.price || 0).toLocaleString("ru-RU")}${m.exclusive ? " • ЭКСКЛЮЗИВ" : ""}</span><span class="msg-reactions empty"></span>`;
     el.addEventListener("click", () => { playGiftAnimation(m, `${cls === "me" ? "Вы подарили" : "Вам подарили"}: ${m.name}`); playTone(m.exclusive ? 880 : 660, 0.14, 0.07); });
-    attachDoubleTapHeart(el, msgId);
-    if (msgId) messageElements.set(msgId, el);
-    const box = document.getElementById("messages"); box.appendChild(el); box.scrollTop = box.scrollHeight;
-    if (msgId) updateReactionsBadge(msgId);
+    attachDoubleTapHeart(el, msgId); if (msgId) messageElements.set(msgId, el);
+    const box = document.getElementById("messages"); box.appendChild(el); box.scrollTop = box.scrollHeight; if (msgId) updateReactionsBadge(msgId);
   }
 
   function addMessage(text, cls, ts, senderRole = "user", msgId = null) {
     const el = document.createElement("div");
     const roleClass = senderRole === "admin" ? " role-admin" : senderRole === "mod" ? " role-mod" : "";
     el.className = "msg " + cls + (cls !== "sys" ? roleClass : "");
-    if (cls !== "sys" && (senderRole === "admin" || senderRole === "mod")) {
-      const roleEl = document.createElement("span"); roleEl.className = "msg-role " + senderRole;
-      roleEl.textContent = senderRole === "admin" ? "🛡 Администратор" : "⚖️ Модератор"; el.appendChild(roleEl);
-    }
+    if (cls !== "sys" && (senderRole === "admin" || senderRole === "mod")) { const roleEl = document.createElement("span"); roleEl.className = "msg-role " + senderRole; roleEl.textContent = senderRole === "admin" ? "🛡 Администратор" : "⚖️ Модератор"; el.appendChild(roleEl); }
     const body = document.createElement("span"); body.textContent = text; el.appendChild(body);
-    if (cls !== "sys") {
-      const badge = document.createElement("span"); badge.className = "msg-reactions empty"; el.appendChild(badge);
-      attachDoubleTapHeart(el, msgId);
-      if (msgId) messageElements.set(msgId, el);
-    }
+    if (cls !== "sys") { const badge = document.createElement("span"); badge.className = "msg-reactions empty"; el.appendChild(badge); attachDoubleTapHeart(el, msgId); if (msgId) messageElements.set(msgId, el); }
     if (cls !== "sys" && ts) { const time = document.createElement("span"); time.className = "msg-time"; time.textContent = formatTime(ts); el.appendChild(time); }
-    const box = document.getElementById("messages"); box.appendChild(el); box.scrollTop = box.scrollHeight;
-    if (msgId) updateReactionsBadge(msgId);
+    const box = document.getElementById("messages"); box.appendChild(el); box.scrollTop = box.scrollHeight; if (msgId) updateReactionsBadge(msgId);
   }
 
   function addSysMessage(text) { addMessage(text, "sys"); }
 
   const stopBtn = document.getElementById("stopBtn");
   function resetStopBtn() { clearTimeout(stopConfirmTimer); stopBtn.classList.remove("confirm"); stopBtn.textContent = "Стоп"; }
-  stopBtn.addEventListener("click", () => {
-    if (!stopBtn.classList.contains("confirm")) { stopBtn.classList.add("confirm"); stopBtn.textContent = "Точно?"; stopConfirmTimer = setTimeout(resetStopBtn, 2500); return; }
-    leaveRoom(true);
-  });
+  stopBtn.addEventListener("click", () => { if (!stopBtn.classList.contains("confirm")) { stopBtn.classList.add("confirm"); stopBtn.textContent = "Точно?"; stopConfirmTimer = setTimeout(resetStopBtn, 2500); return; } leaveRoom(true); });
 
   startSearchBtn.addEventListener("click", startSearch);
   document.getElementById("cancelSearchBtn").addEventListener("click", () => leaveRoom(true));
 
   msgInput.addEventListener("input", () => {
     if (!roomRef || (isMuted && !isStaff())) return;
-    roomRef.child("typing/" + uid).set(true);
-    clearTimeout(typingTimeout);
+    roomRef.child("typing/" + uid).set(true); clearTimeout(typingTimeout);
     typingTimeout = setTimeout(() => roomRef?.child("typing/" + uid).set(false), 1200);
   });
 
   document.getElementById("composer").addEventListener("submit", async e => {
-    e.preventDefault();
-    if (isMuted && !isStaff()) return;
+    e.preventDefault(); if (isMuted && !isStaff()) return;
     const text = msgInput.value.trim(); if (!text || !roomRef) return;
     msgInput.value = ""; roomRef.child("typing/" + uid).set(false);
     const lower = text.toLowerCase();
