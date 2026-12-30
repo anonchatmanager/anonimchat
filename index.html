@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AnonChat</title>
   <style>
     :root {
@@ -12,47 +13,110 @@
       --muted: #9aa3b8;
       --accent: #4f7cff;
       --gold: #f5c451;
+      --pink: #ff5ca8;
       --border: #2a3042;
+      --ok: #2ecc71;
+      --danger: #ff5c6c;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
-    .app { max-width: 800px; margin: 0 auto; padding: 20px; }
+    .app { max-width: 820px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     input, button {
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      padding: 10px;
+      padding: 9px 11px;
+      font-size: 14px;
       background: var(--panel-2);
       color: var(--text);
     }
-    input { flex: 1; min-width: 140px; }
-    button { cursor: pointer; background: var(--accent); border: none; font-weight: bold; }
+    input { flex: 1; min-width: 130px; }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+    }
     button.secondary { background: var(--panel-2); border: 1px solid var(--border); }
+    button.gift-btn { background: linear-gradient(135deg, #ff5ca8, #8b5cf6); }
+    button.danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
     .badge {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 12px;
+      border-radius: 999px;
       font-size: 11px;
+      font-weight: 700;
       background: var(--accent);
       color: #fff;
     }
-    .frame-millionaire {
-      border: 2px solid var(--gold);
+    .coins {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(245, 196, 81, 0.14);
+      border: 1px solid rgba(245, 196, 81, 0.4);
+      color: var(--gold);
     }
-    .messages { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .msg { background: var(--panel-2); padding: 10px; border-radius: 8px; }
+    .frame-millionaire {
+      border: 2px solid var(--gold) !important;
+      box-shadow: 0 0 14px rgba(245, 196, 81, 0.22);
+    }
+    .messages {
+      height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .msg {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 11px;
+    }
+    .msg.gift-msg {
+      background: linear-gradient(135deg, rgba(255, 92, 168, 0.16), rgba(139, 92, 246, 0.16));
+      border-color: rgba(255, 92, 168, 0.55);
+    }
+    .msg-head { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; font-size: 13px; }
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .gift-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .gift-item:hover { border-color: var(--pink); }
+    .gift-emoji { font-size: 26px; display: block; margin-bottom: 4px; }
+    .gift-name { font-size: 13px; font-weight: 600; }
+    .gift-price { font-size: 12px; color: var(--gold); margin-top: 2px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #6b7280; }
+    .dot.on { background: var(--ok); }
+    .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -63,26 +127,38 @@
         <div class="row">
           <strong id="meNick"></strong>
           <span id="meTitle" class="badge"></span>
+          <span class="coins">🪙 <span id="meCoins">0</span></span>
         </div>
-        <button id="toggleCodeBox" class="secondary" type="button">Код роли</button>
+        <div class="row">
+          <button id="toggleGiftBox" class="gift-btn" type="button">🎁 Подарки</button>
+          <button id="toggleCodeBox" class="secondary" type="button">Код роли</button>
+        </div>
       </div>
 
       <div id="roleCodeBox" class="row hidden" style="margin-top:12px;">
-        <input id="nickInput" type="text" placeholder="Новый ник" />
-        <input id="codeInput" type="password" placeholder="Код (2300 / 1605 / 1606 / 1678)" />
+        <input id="nickInput" type="text" placeholder="Ник" maxlength="24" />
+        <input id="codeInput" type="password" placeholder="Код роли (2300 / 1606 / 1678 / 1699)" maxlength="12" />
         <button id="applyRoleBtn" type="button">Применить</button>
+      </div>
+
+      <div id="giftBox" class="hidden" style="margin-top:12px;">
+        <div class="row">
+          <input id="giftToInput" type="text" placeholder="Кому (ник, по умолчанию всем)" maxlength="24" />
+          <button id="bonusBtn" class="secondary" type="button">+500 🪙 тест</button>
+        </div>
+        <div id="giftGrid" class="gift-grid"></div>
       </div>
     </div>
 
     <div id="adminPanel" class="card hidden">
-      <h3>Управление званиями</h3>
+      <h3 style="margin:0 0 8px;">Управление званиями (только админ)</h3>
       <div id="adminRolesList"></div>
     </div>
 
     <div class="card">
       <div id="messages" class="messages"></div>
       <div class="row" style="margin-top:10px;">
-        <input id="msgInput" type="text" placeholder="Сообщение..." />
+        <input id="msgInput" type="text" placeholder="Сообщение..." maxlength="400" />
         <button id="sendBtn" type="button">Отправить</button>
       </div>
     </div>
@@ -94,8 +170,35 @@
     firebase.initializeApp({ databaseURL: "https://anonim-51fae-default-rtdb.firebaseio.com" });
     const db = firebase.database();
 
-    const ROLE_CODES = { "2300": "admin", "1605": "supermod", "1606": "mod", "1678": "ademka" };
-    const DEFAULT_TITLES = { user: "Участник", admin: "Админ", supermod: "Супер-Мод", mod: "Модератор", ademka: "Адемка" };
+    const ROLE_CODES = {
+      "2300": "admin",
+      "1606": "mod",
+      "1678": "ademka",
+      "1699": "vip"
+    };
+
+    const ROLE_LIMITS = {
+      admin: 1,
+      mod: 3,
+      ademka: 1,
+      vip: 1
+    };
+
+    const DEFAULT_TITLES = {
+      user: "Участник",
+      admin: "Админ",
+      mod: "Модер",
+      ademka: "Адемка",
+      vip: "VIP"
+    };
+
+    const GIFTS = [
+      { id: "rose", emoji: "🌹", name: "Роза", price: 50 },
+      { id: "coffee", emoji: "☕", name: "Кофе", price: 100 },
+      { id: "crown", emoji: "👑", name: "Корона", price: 500 },
+      { id: "car", emoji: "🏎️", name: "Спорткар", price: 1500 },
+      { id: "diamond", emoji: "💎", name: "Бриллиант", price: 5000 }
+    ];
 
     const clientId = localStorage.getItem("anon_cid") || ("cid_" + Math.random().toString(36).slice(2, 11));
     localStorage.setItem("anon_cid", clientId);
@@ -105,82 +208,208 @@
     })();
 
     let me = saved && saved.nick ? saved : {
-      nick: "Аноним_" + clientId.slice(-4),
+      nick: "Гость_" + clientId.slice(-3),
       role: "user",
       slotId: null,
-      millionaire: false
+      millionaire: false,
+      coins: 1000
     };
+    if (typeof me.coins !== "number") me.coins = 1000;
+    if (!ROLE_LIMITS[me.role]) {
+      me.role = "user";
+      me.slotId = null;
+    }
     localStorage.setItem("anon_me", JSON.stringify(me));
 
     let latestSlots = {};
     let latestMessages = [];
     const $ = (id) => document.getElementById(id);
 
+    function saveMe() {
+      localStorage.setItem("anon_me", JSON.stringify(me));
+    }
+
+    function getAllConfiguredSlotIds() {
+      const ids = [];
+      Object.entries(ROLE_LIMITS).forEach(([role, limit]) => {
+        for (let i = 1; i <= limit; i++) {
+          ids.push(`${role}_${i}`);
+        }
+      });
+      return ids;
+    }
+
     function getSlotTitle(slotId, slots = latestSlots) {
       const slot = slotId && slots ? slots[slotId] : null;
-      if (slot && slot.customTitle) return slot.customTitle;
-      const roleKey = slot ? slot.role : (slotId ? slotId.split("_")[0] : "user");
+      if (slot && typeof slot.customTitle === "string" && slot.customTitle.trim()) {
+        return slot.customTitle.trim();
+      }
+      const roleKey = (slot && slot.role) || (slotId ? slotId.split("_")[0] : "user");
       return DEFAULT_TITLES[roleKey] || DEFAULT_TITLES.user;
     }
 
     function applyProfileUI() {
+      const isMil = Boolean(me.millionaire || me.role === "admin" || me.role === "vip" || me.coins >= 10000);
       $("meNick").textContent = me.nick;
       $("meTitle").textContent = me.slotId ? getSlotTitle(me.slotId) : (DEFAULT_TITLES[me.role] || DEFAULT_TITLES.user);
-      $("profileCard").classList.toggle("frame-millionaire", Boolean(me.millionaire));
+      $("meCoins").textContent = me.coins;
+      $("profileCard").classList.toggle("frame-millionaire", isMil);
       $("adminPanel").classList.toggle("hidden", me.role !== "admin");
+    }
+
+    function renderGifts() {
+      const grid = $("giftGrid");
+      grid.innerHTML = "";
+      GIFTS.forEach((g) => {
+        const card = document.createElement("div");
+        card.className = "gift-item";
+        card.innerHTML = `<span class="gift-emoji">${g.emoji}</span><div class="gift-name">${g.name}</div><div class="gift-price">🪙 ${g.price}</div>`;
+        card.onclick = () => sendGift(g);
+        grid.appendChild(card);
+      });
+    }
+
+    async function sendGift(gift) {
+      if (me.coins < gift.price) {
+        alert("Недостаточно монет! Нажми «+500 🪙 тест».");
+        return;
+      }
+      const toNick = $("giftToInput").value.trim() || "всем";
+      me.coins -= gift.price;
+      if (gift.price >= 1500) me.millionaire = true;
+      saveMe();
+      applyProfileUI();
+
+      await db.ref("messages").push({
+        type: "gift",
+        nick: me.nick,
+        role: me.role,
+        slotId: me.slotId,
+        millionaire: Boolean(me.millionaire || me.role === "admin" || me.role === "vip"),
+        giftEmoji: gift.emoji,
+        giftName: gift.name,
+        giftTo: toNick,
+        ts: Date.now()
+      });
+      $("giftBox").classList.add("hidden");
     }
 
     function renderAdminRoles(slots) {
       const box = $("adminRolesList");
       if (me.role !== "admin") { box.innerHTML = ""; return; }
-      box.innerHTML = "";
 
-      Object.keys(slots || {}).forEach((slotId) => {
-        const s = slots[slotId] || {};
+      const ids = getAllConfiguredSlotIds();
+      box.innerHTML = "";
+      ids.forEach((slotId) => {
+        const roleKey = slotId.split("_")[0];
+        const s = (slots && slots[slotId]) || { role: roleKey, online: false, nick: "" };
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; gap:8px; margin-bottom:8px; align-items:center;";
+        row.className = "row";
+        row.style.marginBottom = "8px";
 
         const label = document.createElement("span");
-        label.style.minWidth = "120px";
-        label.textContent = slotId;
+        label.style.minWidth = "190px";
+        label.innerHTML = `<span class="dot ${s.online ? "on" : ""}"></span> <strong>${slotId}</strong> <span class="muted">(${s.nick || "свободно"})</span>`;
 
         const input = document.createElement("input");
         input.value = s.customTitle || "";
-        input.placeholder = DEFAULT_TITLES[s.role] || "Имя роли";
+        input.placeholder = DEFAULT_TITLES[roleKey] || "Имя роли";
+        input.maxLength = 32;
 
         const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
         saveBtn.textContent = "Сохранить";
         saveBtn.onclick = () => {
-          if (me.role === "admin") db.ref(`roleSlots/${slotId}/customTitle`).set(input.value.trim() || null);
+          if (me.role !== "admin") return;
+          db.ref(`roleSlots/${slotId}`).update({
+            role: roleKey,
+            customTitle: input.value.trim() || null
+          });
         };
 
-        row.append(label, input, saveBtn);
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "danger";
+        clearBtn.textContent = "Сброс";
+        clearBtn.onclick = () => {
+          if (me.role !== "admin") return;
+          db.ref(`roleSlots/${slotId}/customTitle`).set(null);
+        };
+
+        row.append(label, input, saveBtn, clearBtn);
         box.appendChild(row);
       });
     }
 
+    async function claimRoleSlot(role) {
+      const limit = ROLE_LIMITS[role] || 1;
+      const snap = await db.ref("roleSlots").get();
+      const slots = snap.val() || {};
+
+      for (let i = 1; i <= limit; i++) {
+        const id = `${role}_${i}`;
+        const data = slots[id];
+        if (data && data.ownerCid === clientId) return id;
+      }
+      for (let i = 1; i <= limit; i++) {
+        const id = `${role}_${i}`;
+        const cur = slots[id];
+        if (!cur || !cur.online || cur.ownerCid === clientId) return id;
+      }
+      return null;
+    }
+
     $("toggleCodeBox").onclick = () => {
       $("roleCodeBox").classList.toggle("hidden");
+      $("giftBox").classList.add("hidden");
       $("nickInput").value = me.nick;
+    };
+
+    $("toggleGiftBox").onclick = () => {
+      $("giftBox").classList.toggle("hidden");
+      $("roleCodeBox").classList.add("hidden");
+    };
+
+    $("bonusBtn").onclick = () => {
+      me.coins += 500;
+      saveMe();
+      applyProfileUI();
     };
 
     $("applyRoleBtn").onclick = async () => {
       const nick = $("nickInput").value.trim() || me.nick;
       const code = $("codeInput").value.trim();
 
-      let role = "user";
-      let slotId = null;
+      let role = me.role;
+      let slotId = me.slotId;
 
       if (code) {
-        role = ROLE_CODES[code];
-        if (!role) return alert("Неверный код");
-        slotId = role + "_1";
-        await db.ref(`roleSlots/${slotId}`).update({ role, nick, ownerCid: clientId, online: true });
-        db.ref(`roleSlots/${slotId}/online`).onDisconnect().set(false);
+        const nextRole = ROLE_CODES[code];
+        if (!nextRole) return alert("Неверный код роли");
+        const nextSlot = await claimRoleSlot(nextRole);
+        if (!nextSlot) return alert("Все слоты для этой роли заняты");
+
+        role = nextRole;
+        slotId = nextSlot;
+        const slotRef = db.ref(`roleSlots/${slotId}`);
+        const prev = (await slotRef.get()).val() || {};
+        await slotRef.update({
+          role,
+          nick,
+          ownerCid: clientId,
+          online: true,
+          customTitle: prev.customTitle || null
+        });
+        slotRef.child("online").onDisconnect().set(false);
+      } else if (slotId) {
+        await db.ref(`roleSlots/${slotId}/nick`).set(nick);
       }
 
-      me = { nick, role, slotId, millionaire: role === "admin" || role === "supermod" };
-      localStorage.setItem("anon_me", JSON.stringify(me));
+      me.nick = nick;
+      me.role = role;
+      me.slotId = slotId;
+      me.millionaire = Boolean(me.millionaire || role === "admin" || role === "vip");
+      saveMe();
       $("codeInput").value = "";
       $("roleCodeBox").classList.add("hidden");
       applyProfileUI();
@@ -191,10 +420,11 @@
       const text = $("msgInput").value.trim();
       if (!text) return;
       await db.ref("messages").push({
+        type: "text",
         nick: me.nick,
         role: me.role,
         slotId: me.slotId,
-        millionaire: Boolean(me.millionaire),
+        millionaire: Boolean(me.millionaire || me.role === "admin" || me.role === "vip" || me.coins >= 10000),
         text,
         ts: Date.now()
       });
@@ -210,9 +440,26 @@
       box.innerHTML = "";
       list.forEach((m) => {
         const el = document.createElement("div");
-        el.className = "msg" + (m.millionaire ? " frame-millionaire" : "");
+        el.className = "msg" + (m.millionaire ? " frame-millionaire" : "") + (m.type === "gift" ? " gift-msg" : "");
         const title = m.slotId ? getSlotTitle(m.slotId, latestSlots) : (DEFAULT_TITLES[m.role] || DEFAULT_TITLES.user);
-        el.innerHTML = `<div><strong>${m.nick}</strong> <span class="badge">${title}</span></div><div>${m.text}</div>`;
+
+        const head = document.createElement("div");
+        head.className = "msg-head";
+        const nick = document.createElement("strong");
+        nick.textContent = m.nick || "Аноним";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = title;
+        head.append(nick, badge);
+
+        const body = document.createElement("div");
+        if (m.type === "gift") {
+          body.textContent = `${m.giftEmoji || "🎁"} Подарил(а) «${m.giftName || "Подарок"}» для ${m.giftTo || "всех"}!`;
+        } else {
+          body.textContent = m.text || "";
+        }
+
+        el.append(head, body);
         box.appendChild(el);
       });
       box.scrollTop = box.scrollHeight;
@@ -225,15 +472,18 @@
       renderMessages(latestMessages);
     });
 
-    db.ref("messages").limitToLast(50).on("value", (snap) => {
+    db.ref("messages").limitToLast(60).on("value", (snap) => {
       latestMessages = Object.values(snap.val() || {});
       renderMessages(latestMessages);
     });
 
     if (me.slotId) {
-      db.ref(`roleSlots/${me.slotId}`).update({ online: true });
-      db.ref(`roleSlots/${me.slotId}/online`).onDisconnect().set(false);
+      const slotRef = db.ref(`roleSlots/${me.slotId}`);
+      slotRef.child("online").set(true);
+      slotRef.child("online").onDisconnect().set(false);
     }
+
+    renderGifts();
     applyProfileUI();
   </script>
 </body>
