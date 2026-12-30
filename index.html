@@ -2,585 +2,216 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AnonChat — Анонимный текстовый чат и рулетка</title>
-  <meta name="description" content="AnonChat — анонимный текстовый чат и рулетка собеседников онлайн с подарками, ролями и рамками." />
-  <link rel="canonical" href="https://anonchatmanager.github.io/anonimchat/" />
-  <meta property="og:title" content="AnonChat — Анонимный текстовый чат" />
-  <meta property="og:description" content="Общайся анонимно, дари 3D-подарки и открывай премиальные рамки в AnonChat." />
-  <meta property="og:url" content="https://anonchatmanager.github.io/anonimchat/" />
-  <meta property="og:type" content="website" />
-
-  <!-- Firebase SDK (compat) -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
+  <title>AnonChat</title>
   <style>
     :root {
-      --bg: #0c0c10;
-      --card: #15151d;
-      --card-2: #1d1d28;
-      --text: #f3f3f7;
-      --muted: #9898a8;
-      --accent: #7c5cff;
-      --accent-2: #00d4ff;
-      --gold: #f7d57e;
-      --danger: #ff4d6d;
-      --ok: #2ecc71;
+      --bg: #0f1117;
+      --panel: #171a24;
+      --panel-2: #1f2432;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #4f7cff;
+      --gold: #f5c451;
+      --border: #2a3042;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #18182a 0%, var(--bg) 55%);
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 12px;
     }
-
-    .app {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .app { max-width: 800px; margin: 0 auto; padding: 20px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 12px 14px;
+    .row { display: flex; gap: 10px; margin-bottom: 10px; }
+    input, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      background: var(--panel-2);
+      color: var(--text);
     }
-
-    .logo { font-weight: 800; font-size: 18px; letter-spacing: 0.3px; }
-    .logo span { color: var(--accent-2); }
-
-    .balance-pill {
-      background: rgba(247, 213, 126, 0.14);
-      color: var(--gold);
-      border: 1px solid rgba(247, 213, 126, 0.35);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
+    input { flex: 1; }
+    button { cursor: pointer; background: var(--accent); border: none; font-weight: bold; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      background: var(--accent);
+      color: #fff;
     }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px;
-      padding: 14px;
-    }
-
-    /* Профиль и рамки */
-    .profile-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .avatar-wrap {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--card-2);
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
-
-    .avatar-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      background: #14141c;
-    }
-
-    /* Обычные рамки ролей */
-    .frame-admin {
-      padding: 2px;
-      background: linear-gradient(135deg, #ff4d6d, #ff9f1c);
-      box-shadow: 0 0 18px rgba(255, 77, 109, 0.45);
-    }
-    .frame-supermod {
-      padding: 2px;
-      background: linear-gradient(135deg, #00d4ff, #7c5cff);
-      box-shadow: 0 0 18px rgba(0, 212, 255, 0.4);
-    }
-    .frame-mod {
-      padding: 2px;
-      background: linear-gradient(135deg, #2ecc71, #1abc9c);
-      box-shadow: 0 0 14px rgba(46, 204, 113, 0.35);
-    }
-    .frame-ademka {
-      padding: 2px;
-      background: linear-gradient(135deg, #ff7eb3, #8e44ad);
-      box-shadow: 0 0 16px rgba(255, 126, 179, 0.4);
-    }
-
-    /* Премиум-рамка «Миллионер» (1 000 000) — без надписей и кружков */
     .frame-millionaire {
-      position: relative;
-      border-radius: 18px;
-      padding: 2.5px;
-      background: linear-gradient(135deg, #f9e29c 0%, #c89b3c 35%, #5c3d0c 60%, #f7d57e 100%);
-      box-shadow:
-        0 0 18px rgba(247, 213, 126, 0.38),
-        0 0 42px rgba(200, 155, 60, 0.2),
-        inset 0 0 12px rgba(255, 240, 190, 0.28);
-      animation: millionGlow 4s ease-in-out infinite alternate;
+      border: 2px solid var(--gold);
     }
-    .frame-millionaire > .avatar-inner {
-      border-radius: 15.5px;
-      background: linear-gradient(160deg, #171410 0%, #0b0a08 100%);
-    }
-    @keyframes millionGlow {
-      0% {
-        box-shadow:
-          0 0 14px rgba(247, 213, 126, 0.3),
-          0 0 28px rgba(200, 155, 60, 0.14);
-      }
-      100% {
-        box-shadow:
-          0 0 26px rgba(249, 226, 156, 0.6),
-          0 0 56px rgba(200, 155, 60, 0.32);
-      }
-    }
-
-    .profile-meta { flex: 1; min-width: 0; }
-    .profile-name { font-weight: 700; font-size: 15px; }
-    .profile-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    /* Кнопки и поля */
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-
-    button {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
-      background: var(--card-2);
-      transition: opacity 0.15s, transform 0.1s;
-    }
-    button:active { transform: scale(0.97); }
-    .btn-accent { background: linear-gradient(135deg, var(--accent), #5b3df5); }
-    .btn-gold { background: linear-gradient(135deg, #f7d57e, #c89b3c); color: #161106; }
-    .btn-danger { background: rgba(255, 77, 109, 0.18); color: #ff8097; border: 1px solid rgba(255, 77, 109, 0.35); }
-    .btn-ok { background: rgba(46, 204, 113, 0.18); color: #7ae5a8; border: 1px solid rgba(46, 204, 113, 0.35); }
-
-    input {
-      flex: 1;
-      min-width: 0;
-      background: #0f0f16;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus { border-color: var(--accent); }
-
-    /* Чат */
-    .messages {
-      height: 220px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-right: 4px;
-      margin-bottom: 10px;
-    }
-    .msg {
-      background: var(--card-2);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 13px;
-      line-height: 1.35;
-    }
-    .msg.system {
-      background: rgba(124, 92, 255, 0.12);
-      border: 1px solid rgba(124, 92, 255, 0.25);
-      color: #c8beff;
-      font-size: 12px;
-    }
-
-    .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 8px;
-    }
-
+    .messages { height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg { background: var(--panel-2); padding: 10px; border-radius: 8px; }
     .hidden { display: none !important; }
-    .small { font-size: 12px; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
-      <div class="logo">Anon<span>Chat</span></div>
-      <div class="balance-pill" id="balanceDisplay">🪙 0</div>
-    </header>
-
-    <!-- Профиль -->
-    <div class="panel">
-      <div class="profile-row">
-        <div class="avatar-wrap" id="avatarFrame">
-          <div class="avatar-inner">😎</div>
-        </div>
-        <div class="profile-meta">
-          <div class="profile-name" id="userNameDisplay">Аноним</div>
-          <div class="profile-role" id="userRoleDisplay">Роль: Пользователь</div>
-        </div>
-      </div>
-
+    <div id="authCard" class="card">
+      <h2>Вход</h2>
       <div class="row">
-        <button class="btn-gold" id="buyMillionFrameBtn">Купить рамку (1 000 000)</button>
-        <button class="btn-ok" id="buyGiftSelfBtn">🎁 Подарок себе (1 000)</button>
-      </div>
-      <div class="small" id="ademkaStats"></div>
-    </div>
-
-    <!-- Вход по коду роли -->
-    <div class="panel">
-      <div class="section-title">Код доступа / Статус</div>
-      <div class="row" style="margin-top:0">
-        <input type="password" id="roleCodeInput" placeholder="Введите код роли..." />
-        <button class="btn-accent" id="activateRoleBtn">Войти</button>
-      </div>
-      <div class="small">Коды с лимитом слотов проверяются через Firebase.</div>
-    </div>
-
-    <!-- Панель управления (показывается по правам роли) -->
-    <div class="panel hidden" id="staffPanel">
-      <div class="section-title">Панель управления</div>
-      <div class="row" style="margin-top:0">
-        <button id="banBtn" class="btn-danger hidden">Бан</button>
-        <button id="muteBtn" class="hidden">Мут</button>
-        <button id="coinRainBtn" class="btn-gold hidden">Дождь монет</button>
-        <button id="viewOtherChatsBtn" class="btn-accent hidden">Чужие чаты</button>
-        <button id="inviteWipeBtn" class="btn-danger hidden">.инвайт (вайп)</button>
-      </div>
-      <div class="row hidden" id="adminSlotsRow">
-        <button id="resetSlotsBtn" class="btn-danger">Сбросить слоты ролей</button>
+        <input id="nickInput" type="text" placeholder="Ник" />
+        <input id="codeInput" type="password" placeholder="Код (опционально)" />
+        <button id="loginBtn">Войти</button>
       </div>
     </div>
 
-    <!-- Чат -->
-    <div class="panel">
-      <div class="section-title">Общий чат</div>
-      <div class="messages" id="messagesBox"></div>
-      <div class="row" style="margin-top:0">
-        <input type="text" id="chatInput" placeholder="Сообщение или команда..." />
-        <button class="btn-accent" id="sendChatBtn">Отпр.</button>
+    <div id="chatShell" class="hidden">
+      <div id="profileCard" class="card">
+        <div>
+          <strong id="meNick"></strong>
+          <span id="meTitle" class="badge"></span>
+        </div>
+        <button id="logoutBtn" style="margin-top:10px;">Выйти</button>
+      </div>
+
+      <div id="adminPanel" class="card hidden">
+        <h3>Управление званиями</h3>
+        <div id="adminRolesList"></div>
+      </div>
+
+      <div class="card">
+        <div id="messages" class="messages"></div>
+        <div class="row" style="margin-top:10px;">
+          <input id="msgInput" type="text" placeholder="Сообщение..." />
+          <button id="sendBtn">Отправить</button>
+        </div>
       </div>
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
-    // Твои ключи Firebase
-    const firebaseConfig = {
-      apiKey: "AIzaSyCMA3rUd_r88LRALzFGOmI051bqU0-lFIY",
-      authDomain: "anonim-51fae.firebaseapp.com",
-      databaseURL: "https://anonim-51fae-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "anonim-51fae",
-      storageBucket: "anonim-51fae.firebasestorage.app",
-      messagingSenderId: "1058710748439",
-      appId: "1:1058710748439:web:314c4322470d63061d0b52"
-    };
-
-    firebase.initializeApp(firebaseConfig);
+    firebase.initializeApp({ databaseURL: "https://anonim-51fae-default-rtdb.firebaseio.com" });
     const db = firebase.database();
 
-    // Конфигурация ролей, паролей и лимитов
-    const ROLE_CONFIG = {
-      admin:    { code: '2300', limit: 1, title: 'Администратор', frame: 'frame-admin' },
-      supermod: { code: '1605', limit: 1, title: 'Супер-Мод',     frame: 'frame-supermod' },
-      mod:      { code: '1606', limit: 3, title: 'Модератор',     frame: 'frame-mod' },
-      ademka:   { code: '1678', limit: 1, title: 'Адемка',        frame: 'frame-ademka' }
+    const ROLE_CODES = { "2300": "admin", "1605": "supermod", "1606": "mod", "1678": "ademka" };
+    const DEFAULT_TITLES = { user: "Участник", admin: "Админ", supermod: "Супер-Мод", mod: "Модератор", ademka: "Адемка" };
+
+    const clientId = localStorage.getItem("anon_cid") || ("cid_" + Math.random().toString(36).slice(2, 11));
+    localStorage.setItem("anon_cid", clientId);
+
+    let me = { nick: "", role: "user", slotId: null, millionaire: false };
+    let latestSlots = {};
+
+    const $ = (id) => document.getElementById(id);
+
+    function getSlotTitle(slotId, slots = latestSlots) {
+      const slot = slotId && slots ? slots[slotId] : null;
+      if (slot && slot.customTitle) return slot.customTitle;
+      const roleKey = slot ? slot.role : (slotId ? slotId.split("_")[0] : "user");
+      return DEFAULT_TITLES[roleKey] || DEFAULT_TITLES.user;
+    }
+
+    function applyProfileUI() {
+      $("meNick").textContent = me.nick;
+      $("meTitle").textContent = getSlotTitle(me.slotId);
+      $("profileCard").classList.toggle("frame-millionaire", Boolean(me.millionaire));
+      $("adminPanel").classList.toggle("hidden", me.role !== "admin");
+    }
+
+    function renderAdminRoles(slots) {
+      const box = $("adminRolesList");
+      if (me.role !== "admin") { box.innerHTML = ""; return; }
+      box.innerHTML = "";
+
+      Object.keys(slots || {}).forEach((slotId) => {
+        const s = slots[slotId] || {};
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; gap:8px; margin-bottom:8px; align-items:center;";
+
+        const label = document.createElement("span");
+        label.style.minWidth = "120px";
+        label.textContent = slotId;
+
+        const input = document.createElement("input");
+        input.value = s.customTitle || "";
+        input.placeholder = DEFAULT_TITLES[s.role] || "Имя роли";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.textContent = "Сохранить";
+        saveBtn.onclick = () => {
+          if (me.role === "admin") db.ref(`roleSlots/${slotId}/customTitle`).set(input.value.trim() || null);
+        };
+
+        row.append(label, input, saveBtn);
+        box.appendChild(row);
+      });
+    }
+
+    $("loginBtn").onclick = async () => {
+      const nick = $("nickInput").value.trim();
+      const code = $("codeInput").value.trim();
+      if (!nick) return alert("Введите ник");
+
+      let role = "user", slotId = null;
+      if (code) {
+        role = ROLE_CODES[code];
+        if (!role) return alert("Неверный код");
+        slotId = role + "_1";
+        await db.ref(`roleSlots/${slotId}`).update({ role, nick, ownerCid: clientId, online: true });
+        db.ref(`roleSlots/${slotId}/online`).onDisconnect().set(false);
+      }
+
+      me = { nick, role, slotId, millionaire: role === "admin" || role === "supermod" };
+      localStorage.setItem("anon_me", JSON.stringify(me));
+      $("authCard").classList.add("hidden");
+      $("chatShell").classList.remove("hidden");
+      applyProfileUI();
     };
 
-    function getPermissions(role) {
-      switch (role) {
-        case 'admin':
-          return {
-            canBan: true,
-            canMute: true,
-            canRain: true,
-            canViewOtherChats: true, // ТОЛЬКО админ (2300)
-            canInviteWipe: true,     // ТОЛЬКО админ (2300)
-            canResetSlots: true
-          };
-        case 'supermod':
-          return {
-            canBan: true,
-            canMute: true,
-            canRain: true,
-            canViewOtherChats: false,
-            canInviteWipe: false,
-            canResetSlots: false
-          };
-        case 'mod':
-          return {
-            canBan: true,
-            canMute: true,
-            canRain: false,
-            canViewOtherChats: false,
-            canInviteWipe: false,
-            canResetSlots: false
-          };
-        case 'ademka':
-          return {
-            canBan: false,
-            canMute: false,
-            canRain: false,
-            canViewOtherChats: false,
-            canInviteWipe: false,
-            canResetSlots: false
-          };
-        default:
-          return {
-            canBan: false,
-            canMute: false,
-            canRain: false,
-            canViewOtherChats: false,
-            canInviteWipe: false,
-            canResetSlots: false
-          };
-      }
-    }
+    $("logoutBtn").onclick = async () => {
+      if (me.slotId) await db.ref(`roleSlots/${me.slotId}/online`).set(false);
+      localStorage.removeItem("anon_me");
+      location.reload();
+    };
 
-    let myUid = localStorage.getItem('anonUid');
-    if (!myUid) {
-      myUid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      localStorage.setItem('anonUid', myUid);
-    }
+    $("sendBtn").onclick = async () => {
+      const text = $("msgInput").value.trim();
+      if (!text || !me.nick) return;
+      await db.ref("messages").push({ nick: me.nick, role: me.role, slotId: me.slotId, millionaire: me.millionaire, text, ts: Date.now() });
+      $("msgInput").value = "";
+    };
 
-    let currentUserRole = localStorage.getItem('myRole') || 'user';
-    let hasMillionFrame = localStorage.getItem('hasMillionFrame') === '1';
-    let balance = Number(localStorage.getItem('myBalance') || '1500000');
+    db.ref("roleSlots").on("value", (snap) => {
+      latestSlots = snap.val() || {};
+      applyProfileUI();
+      renderAdminRoles(latestSlots);
+    });
 
-    const el = (id) => document.getElementById(id);
+    db.ref("messages").limitToLast(50).on("value", (snap) => {
+      const box = $("messages");
+      box.innerHTML = "";
+      Object.values(snap.val() || {}).forEach((m) => {
+        const el = document.createElement("div");
+        el.className = "msg" + (m.millionaire ? " frame-millionaire" : "");
+        el.innerHTML = `<div><strong>${m.nick}</strong> <span class="badge">${getSlotTitle(m.slotId, latestSlots)}</span></div><div>${m.text}</div>`;
+        box.appendChild(el);
+      });
+      box.scrollTop = box.scrollHeight;
+    });
 
-    function saveLocal() {
-      localStorage.setItem('myRole', currentUserRole);
-      localStorage.setItem('hasMillionFrame', hasMillionFrame ? '1' : '0');
-      localStorage.setItem('myBalance', String(balance));
-    }
-
-    function renderProfile() {
-      el('balanceDisplay').textContent = `🪙 ${balance.toLocaleString('ru-RU')}`;
-      el('userNameDisplay').textContent = `Аноним #${myUid.slice(-4)}`;
-
-      const cfg = ROLE_CONFIG[currentUserRole];
-      el('userRoleDisplay').textContent = `Роль: ${cfg ? cfg.title : 'Пользователь'}`;
-
-      const frameEl = el('avatarFrame');
-      frameEl.className = 'avatar-wrap';
-      if (hasMillionFrame) {
-        frameEl.classList.add('frame-millionaire');
-      } else if (cfg && cfg.frame) {
-        frameEl.classList.add(cfg.frame);
-      }
-
-      applyRoleUI(currentUserRole);
-    }
-
-    function applyRoleUI(role) {
-      const p = getPermissions(role);
-      const anyStaff = p.canBan || p.canMute || p.canRain || p.canViewOtherChats || p.canInviteWipe;
-
-      el('staffPanel').classList.toggle('hidden', !anyStaff);
-      el('banBtn').classList.toggle('hidden', !p.canBan);
-      el('muteBtn').classList.toggle('hidden', !p.canMute);
-      el('coinRainBtn').classList.toggle('hidden', !p.canRain);
-      el('viewOtherChatsBtn').classList.toggle('hidden', !p.canViewOtherChats);
-      el('inviteWipeBtn').classList.toggle('hidden', !p.canInviteWipe);
-      el('adminSlotsRow').classList.toggle('hidden', !p.canResetSlots);
-    }
-
-    function addMessage(text, isSystem = false) {
-      const div = document.createElement('div');
-      div.className = 'msg' + (isSystem ? ' system' : '');
-      div.textContent = text;
-      el('messagesBox').appendChild(div);
-      el('messagesBox').scrollTop = el('messagesBox').scrollHeight;
-    }
-
-    async function activateRoleByCode(inputCode) {
-      const cleanCode = String(inputCode || '').trim();
-      const entry = Object.entries(ROLE_CONFIG).find(([, cfg]) => cfg.code === cleanCode);
-
-      if (!entry) {
-        alert('Неверный код доступа.');
-        return;
-      }
-
-      const [roleKey, cfg] = entry;
+    const saved = localStorage.getItem("anon_me");
+    if (saved) {
       try {
-        const slotsRef = db.ref(`roleSlots/${roleKey}`);
-        const snap = await slotsRef.once('value');
-        const currentSlots = snap.val() || {};
-        const activeUids = Object.keys(currentSlots);
-
-        if (!activeUids.includes(myUid) && activeUids.length >= cfg.limit) {
-          alert(`Лимит роли «${cfg.title}» исчерпан (макс: ${cfg.limit}).`);
-          return;
-        }
-
-        await slotsRef.child(myUid).set({ role: roleKey, activatedAt: Date.now() });
-
-        if (roleKey === 'ademka') {
-          await db.ref(`ademkaUsers/${myUid}`).set(true);
-          await db.ref(`ademkaRegistry/${myUid}`).set(true);
-        }
-
-        currentUserRole = roleKey;
-        saveLocal();
-        renderProfile();
-        addMessage(`Активирована роль: ${cfg.title}`, true);
-      } catch (err) {
-        console.error(err);
-        alert('Ошибка Firebase RTDB. Проверь правила доступа.');
-      }
+        me = JSON.parse(saved);
+        $("authCard").classList.add("hidden");
+        $("chatShell").classList.remove("hidden");
+        if (me.slotId) db.ref(`roleSlots/${me.slotId}`).update({ online: true });
+        applyProfileUI();
+      } catch (_) {}
     }
-
-    async function distributeAdemkaCommission(saleAmount) {
-      const commission = Math.floor(saleAmount * 0.2);
-      if (commission <= 0) return;
-
-      try {
-        await db.ref('ademkaPool/commission').transaction((cur) => (cur || 0) + commission);
-        const regSnap = await db.ref('ademkaRegistry').once('value');
-        const reg = regSnap.val() || {};
-        const ademkaUids = Object.keys(reg);
-
-        if (ademkaUids.length > 0) {
-          const share = Math.floor(commission / ademkaUids.length);
-          const updates = {};
-          ademkaUids.forEach((uid) => {
-            updates[`ademkaPayouts/${uid}/${Date.now()}`] = share;
-          });
-          await db.ref().update(updates);
-        }
-      } catch (e) {
-        console.warn('Комиссия не записалась:', e);
-      }
-    }
-
-    el('buyMillionFrameBtn').addEventListener('click', async () => {
-      if (hasMillionFrame) {
-        alert('Рамка «Миллионер» уже куплена!');
-        return;
-      }
-      const price = 1000000;
-      if (balance < price) {
-        alert('Недостаточно монет.');
-        return;
-      }
-      balance -= price;
-      hasMillionFrame = true;
-      saveLocal();
-      renderProfile();
-      addMessage('Вы приобрели премиальную рамку «Миллионер»!', true);
-      await distributeAdemkaCommission(price);
-    });
-
-    el('buyGiftSelfBtn').addEventListener('click', async () => {
-      const price = 1000;
-      if (balance < price) {
-        alert('Недостаточно монет.');
-        return;
-      }
-      balance -= price;
-      saveLocal();
-      renderProfile();
-      addMessage('🎁 Вы отправили подарок самому себе!', true);
-      await distributeAdemkaCommission(price);
-    });
-
-    el('activateRoleBtn').addEventListener('click', () => {
-      activateRoleByCode(el('roleCodeInput').value);
-      el('roleCodeInput').value = '';
-    });
-
-    el('banBtn').addEventListener('click', () => {
-      if (!getPermissions(currentUserRole).canBan) return;
-      addMessage('Модерация: выдан бан.', true);
-    });
-
-    el('muteBtn').addEventListener('click', () => {
-      if (!getPermissions(currentUserRole).canMute) return;
-      addMessage('Модерация: выдан мут.', true);
-    });
-
-    el('coinRainBtn').addEventListener('click', () => {
-      if (!getPermissions(currentUserRole).canRain) return;
-      addMessage('🌧 Запущен дождь монет!', true);
-    });
-
-    el('viewOtherChatsBtn').addEventListener('click', () => {
-      if (!getPermissions(currentUserRole).canViewOtherChats) {
-        alert('Просмотр других чатов доступен только администратору.');
-        return;
-      }
-      addMessage('Открыта панель просмотра чужих чатов (только Админ).', true);
-    });
-
-    el('inviteWipeBtn').addEventListener('click', () => {
-      if (!getPermissions(currentUserRole).canInviteWipe) {
-        alert('Команда .инвайт доступна только администратору.');
-        return;
-      }
-      addMessage('Выполнена команда .инвайт (вайп инвентаря).', true);
-    });
-
-    el('resetSlotsBtn').addEventListener('click', async () => {
-      if (!getPermissions(currentUserRole).canResetSlots) return;
-      if (!confirm('Сбросить все занятые слоты ролей в Firebase?')) return;
-      await db.ref('roleSlots').remove();
-      addMessage('Все слоты ролей сброшены.', true);
-    });
-
-    el('sendChatBtn').addEventListener('click', () => {
-      const text = el('chatInput').value.trim();
-      if (!text) return;
-
-      if (text.toLowerCase().startsWith('.инвайт')) {
-        if (!getPermissions(currentUserRole).canInviteWipe) {
-          alert('Команда .инвайт доступна только главному администратору.');
-          el('chatInput').value = '';
-          return;
-        }
-        addMessage('Команда .инвайт принята.', true);
-      } else {
-        addMessage(`${ROLE_CONFIG[currentUserRole]?.title || 'Аноним'}: ${text}`);
-      }
-      el('chatInput').value = '';
-    });
-
-    renderProfile();
-    addMessage('Добро пожаловать в AnonChat!', true);
   </script>
 </body>
 </html>
