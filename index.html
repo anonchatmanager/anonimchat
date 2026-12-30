@@ -29,7 +29,7 @@
       padding: 16px;
       margin-bottom: 16px;
     }
-    .row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     input, button {
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -37,8 +37,9 @@
       background: var(--panel-2);
       color: var(--text);
     }
-    input { flex: 1; }
+    input { flex: 1; min-width: 140px; }
     button { cursor: pointer; background: var(--accent); border: none; font-weight: bold; }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -50,42 +51,39 @@
     .frame-millionaire {
       border: 2px solid var(--gold);
     }
-    .messages { height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .messages { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .msg { background: var(--panel-2); padding: 10px; border-radius: 8px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div id="authCard" class="card">
-      <h2>Вход</h2>
-      <div class="row">
-        <input id="nickInput" type="text" placeholder="Ник" />
-        <input id="codeInput" type="password" placeholder="Код (опционально)" />
-        <button id="loginBtn">Войти</button>
-      </div>
-    </div>
-
-    <div id="chatShell" class="hidden">
-      <div id="profileCard" class="card">
-        <div>
+    <div id="profileCard" class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
           <strong id="meNick"></strong>
           <span id="meTitle" class="badge"></span>
         </div>
-        <button id="logoutBtn" style="margin-top:10px;">Выйти</button>
+        <button id="toggleCodeBox" class="secondary" type="button">Код роли</button>
       </div>
 
-      <div id="adminPanel" class="card hidden">
-        <h3>Управление званиями</h3>
-        <div id="adminRolesList"></div>
+      <div id="roleCodeBox" class="row hidden" style="margin-top:12px;">
+        <input id="nickInput" type="text" placeholder="Новый ник" />
+        <input id="codeInput" type="password" placeholder="Код (2300 / 1605 / 1606 / 1678)" />
+        <button id="applyRoleBtn" type="button">Применить</button>
       </div>
+    </div>
 
-      <div class="card">
-        <div id="messages" class="messages"></div>
-        <div class="row" style="margin-top:10px;">
-          <input id="msgInput" type="text" placeholder="Сообщение..." />
-          <button id="sendBtn">Отправить</button>
-        </div>
+    <div id="adminPanel" class="card hidden">
+      <h3>Управление званиями</h3>
+      <div id="adminRolesList"></div>
+    </div>
+
+    <div class="card">
+      <div id="messages" class="messages"></div>
+      <div class="row" style="margin-top:10px;">
+        <input id="msgInput" type="text" placeholder="Сообщение..." />
+        <button id="sendBtn" type="button">Отправить</button>
       </div>
     </div>
   </div>
@@ -102,9 +100,20 @@
     const clientId = localStorage.getItem("anon_cid") || ("cid_" + Math.random().toString(36).slice(2, 11));
     localStorage.setItem("anon_cid", clientId);
 
-    let me = { nick: "", role: "user", slotId: null, millionaire: false };
-    let latestSlots = {};
+    const saved = (() => {
+      try { return JSON.parse(localStorage.getItem("anon_me") || "null"); } catch (_) { return null; }
+    })();
 
+    let me = saved && saved.nick ? saved : {
+      nick: "Аноним_" + clientId.slice(-4),
+      role: "user",
+      slotId: null,
+      millionaire: false
+    };
+    localStorage.setItem("anon_me", JSON.stringify(me));
+
+    let latestSlots = {};
+    let latestMessages = [];
     const $ = (id) => document.getElementById(id);
 
     function getSlotTitle(slotId, slots = latestSlots) {
@@ -116,7 +125,7 @@
 
     function applyProfileUI() {
       $("meNick").textContent = me.nick;
-      $("meTitle").textContent = getSlotTitle(me.slotId);
+      $("meTitle").textContent = me.slotId ? getSlotTitle(me.slotId) : (DEFAULT_TITLES[me.role] || DEFAULT_TITLES.user);
       $("profileCard").classList.toggle("frame-millionaire", Boolean(me.millionaire));
       $("adminPanel").classList.toggle("hidden", me.role !== "admin");
     }
@@ -150,12 +159,18 @@
       });
     }
 
-    $("loginBtn").onclick = async () => {
-      const nick = $("nickInput").value.trim();
-      const code = $("codeInput").value.trim();
-      if (!nick) return alert("Введите ник");
+    $("toggleCodeBox").onclick = () => {
+      $("roleCodeBox").classList.toggle("hidden");
+      $("nickInput").value = me.nick;
+    };
 
-      let role = "user", slotId = null;
+    $("applyRoleBtn").onclick = async () => {
+      const nick = $("nickInput").value.trim() || me.nick;
+      const code = $("codeInput").value.trim();
+
+      let role = "user";
+      let slotId = null;
+
       if (code) {
         role = ROLE_CODES[code];
         if (!role) return alert("Неверный код");
@@ -166,52 +181,60 @@
 
       me = { nick, role, slotId, millionaire: role === "admin" || role === "supermod" };
       localStorage.setItem("anon_me", JSON.stringify(me));
-      $("authCard").classList.add("hidden");
-      $("chatShell").classList.remove("hidden");
+      $("codeInput").value = "";
+      $("roleCodeBox").classList.add("hidden");
       applyProfileUI();
-    };
-
-    $("logoutBtn").onclick = async () => {
-      if (me.slotId) await db.ref(`roleSlots/${me.slotId}/online`).set(false);
-      localStorage.removeItem("anon_me");
-      location.reload();
+      renderAdminRoles(latestSlots);
     };
 
     $("sendBtn").onclick = async () => {
       const text = $("msgInput").value.trim();
-      if (!text || !me.nick) return;
-      await db.ref("messages").push({ nick: me.nick, role: me.role, slotId: me.slotId, millionaire: me.millionaire, text, ts: Date.now() });
+      if (!text) return;
+      await db.ref("messages").push({
+        nick: me.nick,
+        role: me.role,
+        slotId: me.slotId,
+        millionaire: Boolean(me.millionaire),
+        text,
+        ts: Date.now()
+      });
       $("msgInput").value = "";
     };
+
+    $("msgInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("sendBtn").click();
+    });
+
+    function renderMessages(list) {
+      const box = $("messages");
+      box.innerHTML = "";
+      list.forEach((m) => {
+        const el = document.createElement("div");
+        el.className = "msg" + (m.millionaire ? " frame-millionaire" : "");
+        const title = m.slotId ? getSlotTitle(m.slotId, latestSlots) : (DEFAULT_TITLES[m.role] || DEFAULT_TITLES.user);
+        el.innerHTML = `<div><strong>${m.nick}</strong> <span class="badge">${title}</span></div><div>${m.text}</div>`;
+        box.appendChild(el);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
 
     db.ref("roleSlots").on("value", (snap) => {
       latestSlots = snap.val() || {};
       applyProfileUI();
       renderAdminRoles(latestSlots);
+      renderMessages(latestMessages);
     });
 
     db.ref("messages").limitToLast(50).on("value", (snap) => {
-      const box = $("messages");
-      box.innerHTML = "";
-      Object.values(snap.val() || {}).forEach((m) => {
-        const el = document.createElement("div");
-        el.className = "msg" + (m.millionaire ? " frame-millionaire" : "");
-        el.innerHTML = `<div><strong>${m.nick}</strong> <span class="badge">${getSlotTitle(m.slotId, latestSlots)}</span></div><div>${m.text}</div>`;
-        box.appendChild(el);
-      });
-      box.scrollTop = box.scrollHeight;
+      latestMessages = Object.values(snap.val() || {});
+      renderMessages(latestMessages);
     });
 
-    const saved = localStorage.getItem("anon_me");
-    if (saved) {
-      try {
-        me = JSON.parse(saved);
-        $("authCard").classList.add("hidden");
-        $("chatShell").classList.remove("hidden");
-        if (me.slotId) db.ref(`roleSlots/${me.slotId}`).update({ online: true });
-        applyProfileUI();
-      } catch (_) {}
+    if (me.slotId) {
+      db.ref(`roleSlots/${me.slotId}`).update({ online: true });
+      db.ref(`roleSlots/${me.slotId}/online`).onDisconnect().set(false);
     }
+    applyProfileUI();
   </script>
 </body>
 </html>
