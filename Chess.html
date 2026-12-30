@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnonChat Chess — Рулетка</title>
+  <title>AnonChat Chess — Лобби</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -37,10 +37,10 @@
       margin-bottom: 12px;
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, button, select {
+    input, button {
       border-radius: 10px;
       border: 1px solid var(--border);
-      padding: 9px 11px;
+      padding: 10px 12px;
       font-size: 14px;
       background: var(--panel-2);
       color: var(--text);
@@ -66,6 +66,35 @@
       font-weight: 700;
       background: var(--accent);
       color: #fff;
+    }
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(46, 204, 113, 0.14);
+      border: 1px solid rgba(46, 204, 113, 0.45);
+      color: #b7f5d0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .lobby-center {
+      text-align: center;
+      padding: 26px 12px;
+    }
+    .search-big {
+      width: 100%;
+      max-width: 340px;
+      padding: 14px 18px;
+      font-size: 16px;
+      border-radius: 14px;
     }
     .board-wrap {
       display: grid;
@@ -101,7 +130,6 @@
       right: 5px;
       z-index: 3;
     }
-    /* Подсветка доступных ходов выбранной фигуры */
     .sq.move-dot::before {
       content: "";
       width: 28%;
@@ -112,9 +140,7 @@
       z-index: 2;
       pointer-events: none;
     }
-    .sq.move-cap {
-      box-shadow: inset 0 0 0 4px rgba(255, 92, 108, 0.85);
-    }
+    .sq.move-cap { box-shadow: inset 0 0 0 4px rgba(255, 92, 108, 0.85); }
     .hint-box {
       border: 1px solid rgba(46, 204, 113, 0.5);
       background: rgba(46, 204, 113, 0.1);
@@ -137,13 +163,6 @@
     .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none !important; }
     .moves { max-height: 120px; overflow-y: auto; font-size: 13px; color: var(--muted); }
-    .status-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-size: 12px;
-    }
   </style>
 </head>
 <body>
@@ -153,11 +172,10 @@
         <div class="row">
           <strong id="meNick"></strong>
           <span id="meRoleBadge" class="badge"></span>
-          <span id="roomLabel" class="muted">Комната: —</span>
         </div>
         <div class="row">
-          <span id="searchStatus" class="status-pill">Не в поиске</span>
-          <button id="flipBtn" class="sec" type="button">Перевернуть</button>
+          <span class="online-pill"><span class="dot"></span>Онлайн: <span id="onlineCount">0</span></span>
+          <button id="leaveMatchBtn" class="sec hidden" type="button">В меню</button>
         </div>
       </div>
 
@@ -166,54 +184,65 @@
         <input id="codeInput" type="password" placeholder="Код" maxlength="12" />
         <button id="applyRoleBtn" type="button">Активировать</button>
       </div>
+    </div>
 
-      <div class="row" style="margin-top:10px;">
-        <button id="searchBtn" type="button" style="flex:1; min-width:170px;">Найти соперника</button>
+    <!-- Меню без доски -->
+    <div id="lobbyView" class="card lobby-center">
+      <h2 style="margin:0 0 6px;">Шахматная рулетка</h2>
+      <div id="lobbyStatus" class="muted" style="margin-bottom:18px;">Нажмите «Поиск», чтобы найти соперника</div>
+      <div class="row" style="justify-content:center;">
+        <button id="searchBtn" class="search-big" type="button">Поиск</button>
         <button id="cancelSearchBtn" class="danger hidden" type="button">Отмена</button>
-        <button id="nextBtn" class="sec hidden" type="button">Следующий соперник</button>
       </div>
     </div>
 
-    <div id="adminPanel" class="card hidden">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Панель управления</strong>
-        <div class="row">
-          <button id="toggleHintBtn" class="ok" type="button">Авто-подсказка: ВКЛ</button>
-          <button id="resetGameBtn" class="danger" type="button">Сброс партии</button>
+    <!-- Появляется только после нахождения соперника -->
+    <div id="gameView" class="hidden">
+      <div id="adminPanel" class="card hidden">
+        <div class="row" style="justify-content:space-between;">
+          <strong>Панель управления</strong>
+          <div class="row">
+            <button id="toggleHintBtn" class="ok" type="button">Авто-подсказка: ВКЛ</button>
+            <button id="resetGameBtn" class="danger" type="button">Сброс партии</button>
+          </div>
+        </div>
+        <div id="adminHintBox" class="hint-box">
+          <div id="hintText"><strong>Подсказка:</strong> жду позицию...</div>
+          <div id="hintMeta" class="muted" style="margin-top:4px;"></div>
         </div>
       </div>
-      <div id="adminHintBox" class="hint-box">
-        <div id="hintText"><strong>Подсказка:</strong> жду позицию...</div>
-        <div id="hintMeta" class="muted" style="margin-top:4px;"></div>
-      </div>
-    </div>
 
-    <div class="card">
-      <div class="row" style="justify-content:space-between;">
-        <div class="row">
-          <div id="turnStatus"><strong>Ход:</strong> —</div>
-          <span id="mySideStatus" class="muted">Сторона: —</span>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <div id="turnStatus"><strong>Ход:</strong> —</div>
+            <span id="mySideStatus" class="muted">Сторона: —</span>
+            <button id="flipBtn" class="sec" type="button" style="padding:5px 9px;font-size:12px;">Перевернуть</button>
+          </div>
+          <div id="playersStatus" class="muted">Белые: — | Чёрные: —</div>
         </div>
-        <div id="playersStatus" class="muted">Белые: — | Чёрные: —</div>
+
+        <div id="board" class="board-wrap"></div>
+
+        <div class="row" style="justify-content:space-between;margin-top:8px;">
+          <div class="row">
+            <button id="nextBtn" class="sec" type="button">Следующий соперник</button>
+            <button id="resignBtn" class="danger" type="button">Сдаться</button>
+          </div>
+          <div id="movesList" class="moves"></div>
+        </div>
       </div>
 
-      <div id="board" class="board-wrap"></div>
-
-      <div class="row" style="justify-content:space-between;margin-top:8px;">
-        <button id="resignBtn" class="danger" type="button">Сдаться</button>
-        <div id="movesList" class="moves"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-        <strong>Чат партии</strong>
-        <span id="chatStatus" class="muted">Найдите соперника</span>
-      </div>
-      <div id="chatBox" class="chat-box"></div>
-      <div class="row" style="margin-top:8px;">
-        <input id="chatInput" type="text" placeholder="Написать сопернику..." maxlength="300" />
-        <button id="chatSendBtn" type="button">Отправить</button>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <strong>Чат партии</strong>
+          <span id="chatStatus" class="muted">В игре</span>
+        </div>
+        <div id="chatBox" class="chat-box"></div>
+        <div class="row" style="margin-top:8px;">
+          <input id="chatInput" type="text" placeholder="Написать сопернику..." maxlength="300" />
+          <button id="chatSendBtn" type="button">Отправить</button>
+        </div>
       </div>
     </div>
   </div>
@@ -468,6 +497,18 @@
       return null;
     }
 
+    function showLobby() {
+      $("lobbyView").classList.remove("hidden");
+      $("gameView").classList.add("hidden");
+      $("leaveMatchBtn").classList.add("hidden");
+    }
+
+    function showGame() {
+      $("lobbyView").classList.add("hidden");
+      $("gameView").classList.remove("hidden");
+      $("leaveMatchBtn").classList.remove("hidden");
+    }
+
     function updateMeUI() {
       localStorage.setItem("anon_me", JSON.stringify(me));
       $("meNick").textContent = me.nick;
@@ -486,14 +527,11 @@
       if (me.role !== "admin") return;
       const box = $("adminHintBox");
       box.classList.toggle("hidden", !adminHintEnabled);
-      if (!adminHintEnabled) {
-        currentHint = null;
-        return;
-      }
+      if (!adminHintEnabled) { currentHint = null; return; }
       if (!roomData || roomData.status !== "playing") {
         currentHint = null;
         lastHintKey = "";
-        $("hintText").innerHTML = "<strong>Авто-подсказка:</strong> найдите соперника, чтобы видеть лучший ход.";
+        $("hintText").innerHTML = "<strong>Авто-подсказка:</strong> партия завершена.";
         $("hintMeta").textContent = "";
         return;
       }
@@ -528,11 +566,9 @@
       const last = roomData && roomData.lastMove;
       const showHint = me.role === "admin" && adminHintEnabled && currentHint;
 
-      // Собираем все возможные ходы для выбранной фигуры
       const legalTargets = new Map();
       if (selected) {
-        const moves = getPseudoMoves(board, selected[0], selected[1]);
-        for (const [nr, nc] of moves) {
+        for (const [nr, nc] of getPseudoMoves(board, selected[0], selected[1])) {
           legalTargets.set(`${nr}_${nc}`, Boolean(board[nr][nc]));
         }
       }
@@ -551,9 +587,7 @@
           if (showHint && currentHint.to[0] === r && currentHint.to[1] === c) sq.classList.add("hint-to");
 
           const k = `${r}_${c}`;
-          if (legalTargets.has(k)) {
-            sq.classList.add(legalTargets.get(k) ? "move-cap" : "move-dot");
-          }
+          if (legalTargets.has(k)) sq.classList.add(legalTargets.get(k) ? "move-cap" : "move-dot");
 
           const p = board[r][c];
           if (p) sq.textContent = GLYPHS[p] || "";
@@ -564,27 +598,12 @@
     }
 
     async function onSquareClick(r, c) {
-      if (!roomRef || !roomData || roomData.status !== "playing") {
-        // Даже вне партии можно кликать по фигурам, чтобы посмотреть как они ходят
-        const board = normalizeBoard(roomData && roomData.board);
-        const piece = board[r][c];
-        if (selected && selected[0] === r && selected[1] === c) {
-          selected = null;
-        } else if (piece) {
-          selected = [r, c];
-        } else {
-          selected = null;
-        }
-        renderBoard();
-        return;
-      }
-
+      if (!roomRef || !roomData || roomData.status !== "playing") return;
       const mySide = getMySide();
       if (!mySide) return;
       const board = normalizeBoard(roomData.board);
       const piece = board[r][c];
 
-      // Если не твой ход — просто показываем куда может пойти своя фигура, но не даём ходить
       if (roomData.turn !== mySide) {
         if (selected && selected[0] === r && selected[1] === c) selected = null;
         else if (piece && piece[0] === mySide) selected = [r, c];
@@ -632,7 +651,7 @@
           winner
         });
       } catch (e) {
-        alert("Ошибка записи хода в Firebase: " + (e.message || e));
+        alert("Ошибка записи хода: " + (e.message || e));
       }
     }
 
@@ -642,9 +661,8 @@
       roomId = code;
       roomRef = db.ref(`chessRooms/${roomId}`);
       chatRef = db.ref(`chessRooms/${roomId}/chat`);
-      $("roomLabel").textContent = `Комната: ${roomId}`;
-      $("chatStatus").textContent = "Соперник найден";
-      $("nextBtn").classList.remove("hidden");
+      $("chatBox").innerHTML = "";
+      showGame();
 
       roomRef.on("value", (snap) => {
         roomData = snap.val();
@@ -684,10 +702,25 @@
       });
     }
 
+    // Онлайн игроков в реальном времени
+    const presenceRef = db.ref(`chessPresence/${cid}`);
+    presenceRef.set({ nick: me.nick, ts: Date.now() });
+    presenceRef.onDisconnect().remove();
+    db.ref("chessPresence").on("value", (snap) => {
+      const val = snap.val() || {};
+      const now = Date.now();
+      const active = Object.values(val).filter((p) => p && now - (p.ts || 0) < 90000);
+      $("onlineCount").textContent = String(active.length);
+    });
+    setInterval(() => {
+      presenceRef.set({ nick: me.nick, ts: Date.now() }).catch(() => {});
+    }, 25000);
+
     async function stopSearch() {
       searching = false;
       $("cancelSearchBtn").classList.add("hidden");
       $("searchBtn").classList.remove("hidden");
+      $("lobbyStatus").textContent = "Нажмите «Поиск», чтобы найти соперника";
       if (matchRef) { matchRef.off(); matchRef = null; }
       try { await db.ref(`chessQueue/${cid}`).remove(); } catch (_) {}
     }
@@ -699,10 +732,9 @@
       selected = null;
       lastHintKey = "";
       currentHint = null;
-      $("searchStatus").textContent = "Поиск соперника...";
+      $("lobbyStatus").textContent = "Ищу соперника в сети...";
       $("searchBtn").classList.add("hidden");
       $("cancelSearchBtn").classList.remove("hidden");
-      $("nextBtn").classList.add("hidden");
 
       try {
         const qSnap = await db.ref("chessQueue").get();
@@ -733,12 +765,10 @@
           searching = false;
           $("cancelSearchBtn").classList.add("hidden");
           $("searchBtn").classList.remove("hidden");
-          $("searchStatus").textContent = "В игре";
           attachRoomListeners(newRoomId);
           return;
         }
 
-        // Если очередь пуста — встаём в ожидание
         const myQRef = db.ref(`chessQueue/${cid}`);
         await myQRef.set({ nick: me.nick, ts: Date.now() });
         myQRef.onDisconnect().remove();
@@ -755,19 +785,17 @@
           searching = false;
           $("cancelSearchBtn").classList.add("hidden");
           $("searchBtn").classList.remove("hidden");
-          $("searchStatus").textContent = "В игре";
           attachRoomListeners(m.roomId);
         });
       } catch (e) {
         searching = false;
         $("cancelSearchBtn").classList.add("hidden");
         $("searchBtn").classList.remove("hidden");
-        $("searchStatus").textContent = "Ошибка поиска";
-        alert("Ошибка Firebase (проверь Rules): " + (e.message || e));
+        $("lobbyStatus").textContent = "Ошибка поиска (проверь Firebase Rules)";
       }
     }
 
-    // Скрытый вход админа: удержание кнопки "Найти соперника" 3 секунды
+    // Скрытый вход админа: удержание кнопки "Поиск" 3 секунды
     const searchBtn = $("searchBtn");
     let holdTimer = null;
     let holdTriggered = false;
@@ -798,20 +826,20 @@
       startRandomSearch();
     };
 
-    $("cancelSearchBtn").onclick = async () => {
-      await stopSearch();
-      $("searchStatus").textContent = "Не в поиске";
-    };
+    $("cancelSearchBtn").onclick = stopSearch;
 
-    $("nextBtn").onclick = async () => {
+    $("leaveMatchBtn").onclick = () => {
       if (roomRef) roomRef.off();
       if (chatRef) chatRef.off();
-      roomId = null;
-      roomRef = null;
-      chatRef = null;
-      roomData = null;
-      $("chatBox").innerHTML = "";
-      $("roomLabel").textContent = "Комната: —";
+      roomId = null; roomRef = null; chatRef = null; roomData = null; selected = null;
+      showLobby();
+    };
+
+    $("nextBtn").onclick = () => {
+      if (roomRef) roomRef.off();
+      if (chatRef) chatRef.off();
+      roomId = null; roomRef = null; chatRef = null; roomData = null; selected = null;
+      showLobby();
       startRandomSearch();
     };
 
@@ -826,16 +854,12 @@
     $("applyRoleBtn").onclick = () => {
       const nick = $("nickInput").value.trim() || me.nick;
       const code = $("codeInput").value.trim();
-
-      if (code && code !== ADMIN_CODE) {
-        alert("Неверный код");
-        return;
-      }
-
+      if (code && code !== ADMIN_CODE) return alert("Неверный код");
       me = { nick, role: code === ADMIN_CODE ? "admin" : me.role };
       $("codeInput").value = "";
       $("roleBox").classList.add("hidden");
       updateMeUI();
+      presenceRef.set({ nick: me.nick, ts: Date.now() }).catch(() => {});
       scheduleAutoAdminHint(true);
       renderBoard();
     };
@@ -860,22 +884,18 @@
     };
 
     async function sendChat() {
-      if (!chatRef) return alert("Сначала найдите соперника.");
+      if (!chatRef) return;
       const text = $("chatInput").value.trim();
       if (!text) return;
-      try {
-        await chatRef.push({ nick: me.nick, role: me.role, text, ts: Date.now() });
-        $("chatInput").value = "";
-      } catch (e) {
-        alert("Ошибка отправки в чат: " + (e.message || e));
-      }
+      await chatRef.push({ nick: me.nick, role: me.role, text, ts: Date.now() });
+      $("chatInput").value = "";
     }
 
     $("chatSendBtn").onclick = sendChat;
     $("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
     updateMeUI();
-    renderBoard();
+    showLobby();
   </script>
 </body>
 </html>
