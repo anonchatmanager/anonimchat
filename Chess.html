@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnonChat Chess — Рулетка & Engine v3</title>
+  <title>AnonChat Chess — Рулетка</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -18,19 +18,13 @@
       --border: #263148;
       --light-sq: #e7d7bd;
       --dark-sq: #7c5c43;
-      --hint: rgba(34, 197, 94, 0.45);
-      --last: rgba(250, 204, 21, 0.36);
-      --sel: rgba(59, 130, 246, 0.52);
-      --check: rgba(239, 68, 68, 0.68);
+      --hint: rgba(34, 197, 94, 0.36);
+      --last: rgba(250, 204, 21, 0.32);
+      --sel: rgba(59, 130, 246, 0.45);
+      --check: rgba(239, 68, 68, 0.58);
     }
-    body[data-theme="emerald"] {
-      --light-sq: #dce7dc;
-      --dark-sq: #3f6d58;
-    }
-    body[data-theme="onyx"] {
-      --light-sq: #475569;
-      --dark-sq: #1e293b;
-    }
+    body[data-theme="emerald"] { --light-sq: #dce7dc; --dark-sq: #3f6d58; }
+    body[data-theme="onyx"] { --light-sq: #475569; --dark-sq: #1e293b; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -41,7 +35,7 @@
     }
     .app { max-width: 980px; margin: 0 auto; padding: 12px; }
     .card {
-      background: rgba(19, 24, 36, 0.94);
+      background: rgba(19, 24, 36, 0.95);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
@@ -100,12 +94,7 @@
       font-size: 16px;
       border-radius: 14px;
     }
-    .clock-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
+    .clock-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
     .clock-box {
       display: flex;
       justify-content: space-between;
@@ -115,73 +104,69 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
     }
-    .clock-box.active {
-      border-color: var(--ok);
-      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45), inset 0 0 18px rgba(34, 197, 94, 0.12);
-    }
-    .clock-box.low {
-      border-color: var(--danger);
-      animation: pulseWarn 0.9s infinite alternate;
-    }
-    @keyframes pulseWarn {
-      from { background: rgba(239, 68, 68, 0.14); }
-      to { background: rgba(239, 68, 68, 0.32); }
-    }
+    .clock-box.active { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45); }
+    .clock-box.low { border-color: var(--danger); }
     .clock-num {
       font-variant-numeric: tabular-nums;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 20px;
       font-weight: 800;
     }
+
+    /* Фиксированный размер доски без прыжков */
+    .board-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin: 10px auto;
+    }
     .board-wrap {
+      --board-size: min(560px, calc(100vw - 56px));
       display: grid;
       grid-template-columns: repeat(8, 1fr);
-      width: 100%;
-      max-width: min(620px, 95vw);
-      aspect-ratio: 1 / 1;
-      margin: 10px auto;
+      grid-template-rows: repeat(8, 1fr);
+      width: var(--board-size);
+      height: var(--board-size);
+      min-width: var(--board-size);
+      max-width: var(--board-size);
+      min-height: var(--board-size);
+      max-height: var(--board-size);
+      flex: 0 0 var(--board-size);
       border: 3px solid #334155;
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
     }
     .sq {
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       user-select: none;
       position: relative;
-      padding: 5%;
+      padding: 6%;
+      overflow: hidden;
     }
     .sq.light { background: var(--light-sq); }
     .sq.dark { background: var(--dark-sq); }
-    .sq.sel { box-shadow: inset 0 0 0 4px #3b82f6; background: var(--sel); }
+    .sq.sel { background: var(--sel); box-shadow: inset 0 0 0 3px #3b82f6; }
     .sq.last { background: var(--last); }
-    .sq.check-king { background: var(--check); box-shadow: inset 0 0 0 4px #ff2e44; }
-    .sq.hint-from { box-shadow: inset 0 0 0 4px var(--ok); background: var(--hint); }
-    .sq.hint-to::after {
-      content: "";
-      position: absolute;
-      width: 38%;
-      height: 38%;
-      border-radius: 50%;
-      border: 3px solid #4ade80;
-      background: rgba(34, 197, 94, 0.35);
-      z-index: 4;
-      pointer-events: none;
-    }
+    .sq.check-king { background: var(--check); box-shadow: inset 0 0 0 3px #ff2e44; }
+    .sq.hint-from { background: var(--hint); box-shadow: inset 0 0 0 3px #22c55e; }
+    .sq.hint-to { box-shadow: inset 0 0 0 3px #4ade80; }
     .sq.move-dot::before {
       content: "";
-      width: 28%;
-      height: 28%;
+      width: 26%;
+      height: 26%;
       border-radius: 50%;
-      background: rgba(37, 99, 235, 0.78);
+      background: rgba(37, 99, 235, 0.82);
       position: absolute;
       z-index: 2;
       pointer-events: none;
     }
-    .sq.move-cap { box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.9); }
+    .sq.move-cap { box-shadow: inset 0 0 0 3px rgba(239, 68, 68, 0.92); }
     .coord {
       position: absolute;
       font-size: 10px;
@@ -192,14 +177,23 @@
     }
     .coord.rank { top: 3px; left: 4px; }
     .coord.file { bottom: 2px; right: 4px; }
-    .piece-svg {
-      width: 94%;
-      height: 94%;
+
+    /* 3D-фигуры: строго белые vs строго чёрные */
+    .piece-3d {
+      width: 92%;
+      height: 92%;
       display: block;
       z-index: 3;
       pointer-events: none;
-      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45));
+      transform: translateY(-2px);
     }
+    .piece-3d.white {
+      filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.48)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+    }
+    .piece-3d.black {
+      filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.65)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.22));
+    }
+
     .banner {
       border-radius: 12px;
       padding: 12px 14px;
@@ -268,7 +262,9 @@
 
       <div class="row" style="justify-content:center;margin-bottom:12px;">
         <select id="timeControlSelect">
+          <option value="180|0">3+0 (Без докидки)</option>
           <option value="180|2">3+2 (Блиц)</option>
+          <option value="300|0">5+0 (Без докидки)</option>
           <option value="300|3" selected>5+3 (Быстрые)</option>
           <option value="600|0">10+0 (Рапид)</option>
           <option value="0|0">Без лимита</option>
@@ -283,8 +279,8 @@
       <div class="row" style="justify-content:center;margin-top:12px;">
         <select id="botLevelSelect">
           <option value="2">Бот: Лёгкий</option>
-          <option value="4" selected>Бот: Сильный (TT + LMR)</option>
-          <option value="5">Бот: Мастер (глубина 5)</option>
+          <option value="4" selected>Бот: Сильный</option>
+          <option value="5">Бот: Мастер</option>
         </select>
         <button id="botBtn" class="sec" type="button">Играть с ботом</button>
       </div>
@@ -294,7 +290,7 @@
     <div id="gameView" class="hidden">
       <div id="adminPanel" class="card hidden">
         <div class="row" style="justify-content:space-between;">
-          <strong>Панель управления · Engine v3 (Worker + TT + PV)</strong>
+          <strong>Панель управления · Engine v4 (Анти-мат + Multi-PV)</strong>
           <div class="row">
             <button id="toggleHintBtn" class="ok" type="button">Авто-подсказка: ВКЛ</button>
             <button id="resetGameBtn" class="danger" type="button">Сброс партии</button>
@@ -302,7 +298,8 @@
         </div>
         <div id="adminHintBox" class="hint-box">
           <div id="hintText"><strong>Подсказка:</strong> жду позицию...</div>
-          <div id="hintPv" class="muted" style="margin-top:4px;"></div>
+          <div id="hintTop3" class="muted" style="margin-top:4px;"></div>
+          <div id="hintPv" class="muted" style="margin-top:2px;"></div>
           <div id="hintMeta" class="muted" style="margin-top:2px;"></div>
         </div>
       </div>
@@ -335,7 +332,9 @@
           <div id="playersStatus" class="muted">Белые: — | Чёрные: —</div>
         </div>
 
-        <div id="board" class="board-wrap"></div>
+        <div class="board-stage">
+          <div id="board" class="board-wrap"></div>
+        </div>
 
         <div class="row" style="justify-content:space-between;margin-top:8px;">
           <div class="row">
@@ -364,6 +363,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
+    const SAVE_KEY = "anon_chess_save_v1";
 
     function showError(msg) {
       const box = $("diagError");
@@ -390,38 +390,40 @@
     const ADMIN_CODE = "1600";
     const NAMES_RU = { K: "Король", Q: "Ферзь", R: "Ладья", B: "Слон", N: "Конь", P: "Пешка" };
 
-    function pieceSVG(code) {
+    // 3D SVG: полностью белые или полностью чёрные фигуры
+    function piece3DSVG(code) {
       const isW = code[0] === "w";
       const t = code[1];
-      const gradId = `g_${code}_${t}`;
-      const stopA = isW ? "#ffffff" : "#475569";
-      const stopB = isW ? "#cbd5e1" : "#0b0f19";
-      const stroke = isW ? "#0f172a" : "#f8fafc";
-      const rim = isW ? "rgba(255,255,255,0.85)" : "rgba(148,163,184,0.35)";
+      const cls = isW ? "piece-3d white" : "piece-3d black";
+      const gradId = `p3d_${code}`;
+      const c1 = isW ? "#ffffff" : "#242933";
+      const c2 = isW ? "#e2e8f0" : "#090b10";
+      const stroke = isW ? "#94a3b8" : "#05070c";
+      const hi = isW ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.22)";
 
       let body = "";
       if (t === "P") {
-        body = `<circle cx="32" cy="18.5" r="8.8"/><path d="M22.5 33h19l-2-5.5h-15zm-5.5 19h30l-3.2-10.5H20.2zm-3 5.5h36v4h-36z"/>`;
+        body = `<ellipse cx="32" cy="56" rx="18" ry="4.5"/><path d="M18 54c2-8 6-12 10-14l-3-7h14l-3 7c4 2 8 6 10 14z"/><circle cx="32" cy="20" r="9.5"/>`;
       } else if (t === "R") {
-        body = `<path d="M16 11.5h7v6h6v-6h6v6h6v-6h7v11.5l-5 4V48l5 5v6H16v-6l5-5V27l-5-4z"/>`;
+        body = `<ellipse cx="32" cy="56" rx="19" ry="4.5"/><path d="M15 54l4-7V27l-4-5h34l-4 5v20l4 7z"/><path d="M16 12h6v6h6v-6h8v6h6v-6h6v10H16z"/>`;
       } else if (t === "N") {
-        body = `<path d="M19.5 53.5h27v5.5h-27zm3.5-5.5c0-11.5 4.2-17.8 11.2-22.5l-8.2-3.2 2.2-8.2 10.5-5.2 8.2 4.2c6.2 4.2 9.3 11.4 9.3 20.5 0 6.2-2.1 11.5-4.3 14.2H23z"/><circle cx="33.5" cy="20.5" r="2.3" fill="${stroke}"/>`;
+        body = `<ellipse cx="32" cy="56" rx="19" ry="4.5"/><path d="M17 54c1-13 6-22 15-28l-9-4 3-9 12-6 10 6c6 5 8 13 7 24-1 4-2 7-3 8z"/><circle cx="36" cy="20" r="2.2" fill="${isW ? "#475569" : "#94a3b8"}"/>`;
       } else if (t === "B") {
-        body = `<path d="M32 9.5c6.5 7.2 12.5 14.5 12.5 23.5 0 7.2-4.2 12.5-8.5 15.5h8.5v5.5H19.5V48.5H28c-4.3-3-8.5-8.3-8.5-15.5 0-9 6-16.3 12.5-23.5z"/><path d="M32 20v13m-6.5-6.5h13" stroke="${rim}" stroke-width="2.3"/>`;
+        body = `<ellipse cx="32" cy="56" rx="19" ry="4.5"/><path d="M18 54c2-7 5-11 9-14-5-6-7-14-5-23l10-8 10 8c2 9 0 17-5 23 4 3 7 7 9 14z"/><circle cx="32" cy="9.5" r="3.2"/>`;
       } else if (t === "Q") {
-        body = `<path d="M11.5 22l9.5 13.5L32 13.5l11 22 9.5-13.5-4.2 27.5H15.7zm4 30.5h33v6h-33z"/><circle cx="11.5" cy="18.5" r="3.6"/><circle cx="32" cy="11.5" r="3.8"/><circle cx="52.5" cy="18.5" r="3.6"/>`;
+        body = `<ellipse cx="32" cy="56" rx="20" ry="4.5"/><path d="M15 54l3-10-8-22 11 12 11-22 11 22 11-12-8 22 3 10z"/><circle cx="10" cy="19" r="3.2"/><circle cx="32" cy="10" r="3.6"/><circle cx="54" cy="19" r="3.2"/>`;
       } else {
-        body = `<path d="M32 9.5v9.5m-5.5-5h11M14.5 26l11.5 11.5L32 20.5l6 17L49.5 26l-4.2 23.5H18.7zm5 26.5h25v6h-25z"/>`;
+        body = `<ellipse cx="32" cy="56" rx="20" ry="4.5"/><path d="M16 54l3-10-6-18 12 9 7-17 7 17 12-9-6 18 3 10z"/><path d="M32 8v10M27 13h10" stroke="${hi}" stroke-width="3"/>`;
       }
 
-      return `<svg class="piece-svg" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round">
+      return `<svg class="${cls}" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round">
         <defs>
-          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${stopA}"/>
-            <stop offset="100%" stop-color="${stopB}"/>
+          <linearGradient id="${gradId}" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
           </linearGradient>
         </defs>
-        <g fill="url(#${gradId})" stroke="${stroke}" stroke-width="2.5">${body}</g>
+        <g fill="url(#${gradId})" stroke="${stroke}" stroke-width="1.6">${body}</g>
       </svg>`;
     }
 
@@ -448,12 +450,28 @@
     const files = ["a","b","c","d","e","f","g","h"];
     const toAlg = (r, c) => `${files[c]}${8 - r}`;
 
+    function saveSession() {
+      if (!roomData || roomData.status !== "playing") {
+        localStorage.removeItem(SAVE_KEY);
+        return;
+      }
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          mode,
+          roomId,
+          botDepth,
+          botSide,
+          flipped,
+          roomData,
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
     function formatClock(sec) {
       if (!Number.isFinite(sec) || sec <= 0) return "00:00";
       const s = Math.ceil(sec);
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     }
 
     function initialBoard() {
@@ -487,60 +505,25 @@
     const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
 
     function findKing(board, side) {
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          if (board[r][c] === `${side}K`) return [r, c];
-        }
-      }
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (board[r][c] === `${side}K`) return [r, c];
       return null;
     }
 
     function isSquareAttacked(board, tr, tc, bySide) {
       const pDir = bySide === "w" ? 1 : -1;
-      for (const dc of [-1, 1]) {
-        const pr = tr + pDir, pc = tc + dc;
-        if (inBounds(pr, pc) && board[pr][pc] === `${bySide}P`) return true;
-      }
-      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
-        const nr = tr + dr, nc = tc + dc;
-        if (inBounds(nr, nc) && board[nr][nc] === `${bySide}N`) return true;
-      }
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (!dr && !dc) continue;
-          const nr = tr + dr, nc = tc + dc;
-          if (inBounds(nr, nc) && board[nr][nc] === `${bySide}K`) return true;
-        }
-      }
-      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-        let nr = tr + dr, nc = tc + dc;
-        while (inBounds(nr, nc)) {
-          const p = board[nr][nc];
-          if (p) { if (p[0] === bySide && (p[1] === "R" || p[1] === "Q")) return true; break; }
-          nr += dr; nc += dc;
-        }
-      }
-      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
-        let nr = tr + dr, nc = tc + dc;
-        while (inBounds(nr, nc)) {
-          const p = board[nr][nc];
-          if (p) { if (p[0] === bySide && (p[1] === "B" || p[1] === "Q")) return true; break; }
-          nr += dr; nc += dc;
-        }
-      }
+      for (const dc of [-1, 1]) { const pr = tr + pDir, pc = tc + dc; if (inBounds(pr, pc) && board[pr][pc] === `${bySide}P`) return true; }
+      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) { const nr = tr + dr, nc = tc + dc; if (inBounds(nr, nc) && board[nr][nc] === `${bySide}N`) return true; }
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const nr = tr + dr, nc = tc + dc; if (inBounds(nr, nc) && board[nr][nc] === `${bySide}K`) return true; }
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) { let nr = tr + dr, nc = tc + dc; while (inBounds(nr, nc)) { const p = board[nr][nc]; if (p) { if (p[0] === bySide && (p[1] === "R" || p[1] === "Q")) return true; break; } nr += dr; nc += dc; } }
+      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) { let nr = tr + dr, nc = tc + dc; while (inBounds(nr, nc)) { const p = board[nr][nc]; if (p) { if (p[0] === bySide && (p[1] === "B" || p[1] === "Q")) return true; break; } nr += dr; nc += dc; } }
       return false;
     }
 
-    const isInCheck = (board, side) => {
-      const k = findKing(board, side);
-      return k ? isSquareAttacked(board, k[0], k[1], side === "w" ? "b" : "w") : false;
-    };
+    const isInCheck = (board, side) => { const k = findKing(board, side); return k ? isSquareAttacked(board, k[0], k[1], side === "w" ? "b" : "w") : false; };
 
     function getPseudoMoves(board, r, c, castling = null) {
-      const piece = board[r][c];
-      if (!piece) return [];
-      const side = piece[0], type = piece[1], enemy = side === "w" ? "b" : "w";
-      const moves = [];
+      const piece = board[r][c]; if (!piece) return [];
+      const side = piece[0], type = piece[1], enemy = side === "w" ? "b" : "w", moves = [];
       const push = (nr, nc, extra = null) => {
         if (!inBounds(nr, nc)) return false;
         const target = board[nr][nc];
@@ -550,41 +533,28 @@
       };
       if (type === "P") {
         const dir = side === "w" ? -1 : 1, startRow = side === "w" ? 6 : 1;
-        if (inBounds(r + dir, c) && !board[r + dir][c]) {
-          moves.push({ to: [r + dir, c] });
-          if (r === startRow && !board[r + 2 * dir][c]) moves.push({ to: [r + 2 * dir, c] });
-        }
-        for (const dc of [-1, 1]) {
-          const nc = c + dc;
-          if (inBounds(r + dir, nc) && board[r + dir][nc] && board[r + dir][nc][0] === enemy) moves.push({ to: [r + dir, nc] });
-        }
+        if (inBounds(r + dir, c) && !board[r + dir][c]) { moves.push({ to: [r + dir, c] }); if (r === startRow && !board[r + 2 * dir][c]) moves.push({ to: [r + 2 * dir, c] }); }
+        for (const dc of [-1, 1]) { const nc = c + dc; if (inBounds(r + dir, nc) && board[r + dir][nc] && board[r + dir][nc][0] === enemy) moves.push({ to: [r + dir, nc] }); }
       } else if (type === "N") {
         for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) push(r + dr, c + dc);
       } else if (type === "K") {
         for (const [dr, dc] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]) push(r + dr, c + dc);
         const cr = side === "w" ? 7 : 0;
         if (r === cr && c === 4 && castling && !isInCheck(board, side)) {
-          if (castling[`${side}K`] && board[cr][7] === `${side}R` && !board[cr][5] && !board[cr][6] &&
-              !isSquareAttacked(board, cr, 5, enemy) && !isSquareAttacked(board, cr, 6, enemy)) moves.push({ to: [cr, 6], castle: "K" });
-          if (castling[`${side}Q`] && board[cr][0] === `${side}R` && !board[cr][1] && !board[cr][2] && !board[cr][3] &&
-              !isSquareAttacked(board, cr, 3, enemy) && !isSquareAttacked(board, cr, 2, enemy)) moves.push({ to: [cr, 2], castle: "Q" });
+          if (castling[`${side}K`] && board[cr][7] === `${side}R` && !board[cr][5] && !board[cr][6] && !isSquareAttacked(board, cr, 5, enemy) && !isSquareAttacked(board, cr, 6, enemy)) moves.push({ to: [cr, 6], castle: "K" });
+          if (castling[`${side}Q`] && board[cr][0] === `${side}R` && !board[cr][1] && !board[cr][2] && !board[cr][3] && !isSquareAttacked(board, cr, 3, enemy) && !isSquareAttacked(board, cr, 2, enemy)) moves.push({ to: [cr, 2], castle: "Q" });
         }
       } else {
         const dirs = [];
         if (type === "R" || type === "Q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
         if (type === "B" || type === "Q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-        for (const [dr, dc] of dirs) {
-          let nr = r + dr, nc = c + dc;
-          while (inBounds(nr, nc) && push(nr, nc)) { nr += dr; nc += dc; }
-        }
+        for (const [dr, dc] of dirs) { let nr = r + dr, nc = c + dc; while (inBounds(nr, nc) && push(nr, nc)) { nr += dr; nc += dc; } }
       }
       return moves;
     }
 
     function applyMoveToState(board, castling, fr, fc, nr, nc, castle = null) {
-      const next = cloneBoard(board);
-      const nextC = { ...(castling || defaultCastling()) };
-      const moving = next[fr][fc];
+      const next = cloneBoard(board), nextC = { ...(castling || defaultCastling()) }, moving = next[fr][fc];
       if (!moving) return { board: next, castling: nextC, captured: null };
       const side = moving[0], captured = next[nr][nc];
       next[nr][nc] = moving[1] === "P" && (nr === 0 || nr === 7) ? `${side}Q` : moving;
@@ -596,43 +566,33 @@
         else if (castle === "Q") { next[cr][3] = next[cr][0]; next[cr][0] = null; }
       }
       if (moving[1] === "R") {
-        if (fr === 7 && fc === 7) nextC.wK = false;
-        if (fr === 7 && fc === 0) nextC.wQ = false;
-        if (fr === 0 && fc === 7) nextC.bK = false;
-        if (fr === 0 && fc === 0) nextC.bQ = false;
+        if (fr === 7 && fc === 7) nextC.wK = false; if (fr === 7 && fc === 0) nextC.wQ = false;
+        if (fr === 0 && fc === 7) nextC.bK = false; if (fr === 0 && fc === 0) nextC.bQ = false;
       }
-      if (nr === 7 && nc === 7) nextC.wK = false;
-      if (nr === 7 && nc === 0) nextC.wQ = false;
-      if (nr === 0 && nc === 7) nextC.bK = false;
-      if (nr === 0 && nc === 0) nextC.bQ = false;
+      if (nr === 7 && nc === 7) nextC.wK = false; if (nr === 7 && nc === 0) nextC.wQ = false;
+      if (nr === 0 && nc === 7) nextC.bK = false; if (nr === 0 && nc === 0) nextC.bQ = false;
       return { board: next, castling: nextC, captured };
     }
 
     function getLegalMoves(board, side, castling = null) {
       const out = [];
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = board[r][c];
-          if (!p || p[0] !== side) continue;
-          for (const m of getPseudoMoves(board, r, c, castling)) {
-            const [nr, nc] = m.to;
-            const res = applyMoveToState(board, castling, r, c, nr, nc, m.castle || null);
-            if (!isInCheck(res.board, side)) {
-              out.push({ from: [r, c], to: [nr, nc], piece: p, captured: res.captured, castle: m.castle || null, nextBoard: res.board, nextCastling: res.castling });
-            }
-          }
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = board[r][c]; if (!p || p[0] !== side) continue;
+        for (const m of getPseudoMoves(board, r, c, castling)) {
+          const [nr, nc] = m.to, res = applyMoveToState(board, castling, r, c, nr, nc, m.castle || null);
+          if (!isInCheck(res.board, side)) out.push({ from: [r, c], to: [nr, nc], piece: p, captured: res.captured, castle: m.castle || null, nextBoard: res.board, nextCastling: res.castling });
         }
       }
       return out;
     }
 
-    // Web Worker Engine v3 (Iterative Deepening + TT + Aspiration + LMR + Quiescence)
+    // Engine v4 Worker: анти-мат детектор + шахи в quiescence + TT + LMR + top-3
     const workerCode = `
-      const VAL = { K: 20000, Q: 960, R: 525, B: 340, N: 325, P: 100 };
+      const VAL = { K: 20000, Q: 980, R: 530, B: 345, N: 330, P: 100 };
       const PST_P = [
-        [0,0,0,0,0,0,0,0],[65,65,65,65,65,65,65,65],[20,24,34,46,46,34,24,20],
-        [10,16,24,36,36,24,16,10],[4,8,14,26,26,14,8,4],[4,-4,-10,0,0,-10,-4,4],
-        [6,12,12,-22,-22,12,12,6],[0,0,0,0,0,0,0,0]
+        [0,0,0,0,0,0,0,0],[70,70,70,70,70,70,70,70],[22,26,36,48,48,36,26,22],
+        [12,18,26,38,38,26,18,12],[6,10,16,28,28,16,10,6],[4,-6,-12,0,0,-12,-6,4],
+        [6,12,12,-24,-24,12,12,6],[0,0,0,0,0,0,0,0]
       ];
       const PST_N = [
         [-50,-40,-30,-30,-30,-30,-40,-50],[-40,-20,0,6,6,0,-20,-40],
@@ -641,65 +601,39 @@
         [-40,-20,0,2,2,0,-20,-40],[-50,-40,-30,-30,-30,-30,-40,-50]
       ];
       const tt = new Map();
-      const killers = Array.from({ length: 16 }, () => [null, null]);
+      const killers = Array.from({ length: 18 }, () => [null, null]);
       const history = new Map();
-
       const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
       const cloneBoard = (b) => b.map((row) => row.slice());
 
       function hashPos(board, side, castling) {
         let h = side === "w" ? "W|" : "B|";
-        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-          const p = board[r][c];
-          if (p) h += r + "" + c + p + ";";
-        }
+        for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const p = board[r][c]; if (p) h += r + "" + c + p + ";"; }
         if (castling) h += (castling.wK?1:0)+(castling.wQ?2:0)+(castling.bK?4:0)+(castling.bQ?8:0);
         return h;
       }
-
       function findKing(board, side) {
-        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (board[r][c] === side + "K") return [r, c];
+        for (let r=0;r<8;r++) for (let c=0;c<8;c++) if (board[r][c] === side + "K") return [r, c];
         return null;
       }
-
       function isSquareAttacked(board, tr, tc, bySide) {
         const pDir = bySide === "w" ? 1 : -1;
-        for (const dc of [-1, 1]) {
-          const pr = tr + pDir, pc = tc + dc;
-          if (inBounds(pr, pc) && board[pr][pc] === bySide + "P") return true;
-        }
-        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
-          const nr = tr + dr, nc = tc + dc;
-          if (inBounds(nr, nc) && board[nr][nc] === bySide + "N") return true;
-        }
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-          if (!dr && !dc) continue;
-          const nr = tr + dr, nc = tc + dc;
-          if (inBounds(nr, nc) && board[nr][nc] === bySide + "K") return true;
-        }
-        for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-          let nr = tr + dr, nc = tc + dc;
-          while (inBounds(nr, nc)) { const p = board[nr][nc]; if (p) { if (p[0] === bySide && (p[1]==="R"||p[1]==="Q")) return true; break; } nr += dr; nc += dc; }
-        }
-        for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
-          let nr = tr + dr, nc = tc + dc;
-          while (inBounds(nr, nc)) { const p = board[nr][nc]; if (p) { if (p[0] === bySide && (p[1]==="B"||p[1]==="Q")) return true; break; } nr += dr; nc += dc; }
-        }
+        for (const dc of [-1,1]) { const pr = tr+pDir, pc = tc+dc; if (inBounds(pr,pc) && board[pr][pc] === bySide+"P") return true; }
+        for (const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) { const nr=tr+dr, nc=tc+dc; if (inBounds(nr,nc) && board[nr][nc] === bySide+"N") return true; }
+        for (let dr=-1;dr<=1;dr++) for (let dc=-1;dc<=1;dc++) { if (!dr&&!dc) continue; const nr=tr+dr, nc=tc+dc; if (inBounds(nr,nc) && board[nr][nc] === bySide+"K") return true; }
+        for (const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]) { let nr=tr+dr, nc=tc+dc; while (inBounds(nr,nc)) { const p=board[nr][nc]; if (p) { if (p[0]===bySide&&(p[1]==="R"||p[1]==="Q")) return true; break; } nr+=dr; nc+=dc; } }
+        for (const [dr,dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) { let nr=tr+dr, nc=tc+dc; while (inBounds(nr,nc)) { const p=board[nr][nc]; if (p) { if (p[0]===bySide&&(p[1]==="B"||p[1]==="Q")) return true; break; } nr+=dr; nc+=dc; } }
         return false;
       }
-
       const isInCheck = (b, s) => { const k = findKing(b, s); return k ? isSquareAttacked(b, k[0], k[1], s === "w" ? "b" : "w") : false; };
 
       function applyMove(board, castling, fr, fc, nr, nc, castle) {
-        const next = cloneBoard(board);
-        const nextC = { ...(castling || { wK: true, wQ: true, bK: true, bQ: true }) };
-        const moving = next[fr][fc];
-        const side = moving[0];
-        const captured = next[nr][nc];
+        const next = cloneBoard(board), nextC = { ...(castling || { wK:true, wQ:true, bK:true, bQ:true }) };
+        const moving = next[fr][fc], side = moving[0], captured = next[nr][nc];
         next[nr][nc] = moving[1] === "P" && (nr === 0 || nr === 7) ? side + "Q" : moving;
         next[fr][fc] = null;
         if (moving[1] === "K") {
-          nextC[side + "K"] = false; nextC[side + "Q"] = false;
+          nextC[side+"K"] = false; nextC[side+"Q"] = false;
           const cr = side === "w" ? 7 : 0;
           if (castle === "K") { next[cr][5] = next[cr][7]; next[cr][7] = null; }
           else if (castle === "Q") { next[cr][3] = next[cr][0]; next[cr][0] = null; }
@@ -745,9 +679,7 @@
           const p = board[r][c]; if (!p || p[0]!==side) continue;
           for (const m of getPseudo(board, r, c, castling)) {
             const app = applyMove(board, castling, r, c, m.to[0], m.to[1], m.castle);
-            if (!isInCheck(app.board, side)) {
-              res.push({ from:[r,c], to:m.to, piece:p, captured:app.captured, castle:m.castle, nextBoard:app.board, nextCastling:app.castling });
-            }
+            if (!isInCheck(app.board, side)) res.push({ from:[r,c], to:m.to, piece:p, captured:app.captured, castle:m.castle, nextBoard:app.board, nextCastling:app.castling });
           }
         }
         return res;
@@ -767,26 +699,25 @@
         return score;
       }
 
-      function scoreMove(m, ply, ttMove) {
-        if (ttMove && m.from[0]===ttMove.from[0] && m.from[1]===ttMove.from[1] && m.to[0]===ttMove.to[0] && m.to[1]===ttMove.to[1]) return 1000000;
-        let s = 0;
-        if (m.captured) s += (VAL[m.captured[1]]||0) * 14 - (VAL[m.piece[1]]||0);
-        if (m.castle) s += 120;
-        const k = killers[ply] || [];
-        if (k.some(x => x && x[0]===m.from[0] && x[1]===m.from[1] && x[2]===m.to[0] && x[3]===m.to[1])) s += 240;
-        const hk = m.piece + m.from[0] + m.from[1] + m.to[0] + m.to[1];
-        s += history.get(hk) || 0;
-        return s;
+      function hasEnemyMateIn1(board, enemySide, castling) {
+        for (const m of legalMoves(board, enemySide, castling)) {
+          if (isInCheck(m.nextBoard, enemySide === "w" ? "b" : "w")) {
+            const opp = legalMoves(m.nextBoard, enemySide === "w" ? "b" : "w", m.nextCastling);
+            if (!opp.length) return true;
+          }
+        }
+        return false;
       }
 
       function quiescence(board, castling, side, alpha, beta, qDepth) {
-        const isMax = side === "w";
-        const stand = evalBoard(board);
+        const isMax = side === "w", stand = evalBoard(board);
         if (qDepth <= 0) return stand;
         if (isMax) { if (stand >= beta) return beta; if (stand > alpha) alpha = stand; }
         else { if (stand <= alpha) return alpha; if (stand < beta) beta = stand; }
-        const caps = legalMoves(board, side, castling).filter(m => m.captured).sort((a,b) => (VAL[b.captured[1]]||0) - (VAL[a.captured[1]]||0));
-        for (const m of caps) {
+        const tactical = legalMoves(board, side, castling)
+          .filter(m => m.captured || isInCheck(m.nextBoard, side === "w" ? "b" : "w"))
+          .sort((a,b) => (VAL[b.captured&&b.captured[1]]||0) - (VAL[a.captured&&a.captured[1]]||0));
+        for (const m of tactical) {
           const val = quiescence(m.nextBoard, m.nextCastling, side==="w"?"b":"w", alpha, beta, qDepth - 1);
           if (isMax) { if (val > alpha) alpha = val; if (alpha >= beta) break; }
           else { if (val < beta) beta = val; if (beta <= alpha) break; }
@@ -799,10 +730,10 @@
         nodes++;
         const legal = legalMoves(board, side, castling);
         if (!legal.length) {
-          if (isInCheck(board, side)) return { score: side==="w" ? -120000 - (20-ply)*400 : 120000 + (20-ply)*400, pv: [] };
+          if (isInCheck(board, side)) return { score: side==="w" ? -150000 - (25-ply)*500 : 150000 + (25-ply)*500, pv: [] };
           return { score: 0, pv: [] };
         }
-        if (depth <= 0) return { score: quiescence(board, castling, side, alpha, beta, 4), pv: [] };
+        if (depth <= 0) return { score: quiescence(board, castling, side, alpha, beta, 5), pv: [] };
 
         const key = hashPos(board, side, castling);
         const entry = tt.get(key);
@@ -822,7 +753,19 @@
           if (side === "b" && rScore <= alpha) return { score: alpha, pv: [] };
         }
 
-        const ordered = legal.slice().sort((a,b) => scoreMove(b, ply, ttMove) - scoreMove(a, ply, ttMove));
+        const k = killers[ply] || [];
+        const ordered = legal.slice().sort((a,b) => {
+          const sa = (ttMove && a.from[0]===ttMove.from[0] && a.from[1]===ttMove.from[1] && a.to[0]===ttMove.to[0] && a.to[1]===ttMove.to[1] ? 1000000 : 0) +
+            (a.captured ? (VAL[a.captured[1]]||0)*15 - (VAL[a.piece[1]]||0) : 0) + (a.castle ? 140 : 0) +
+            (k.some(x => x && x[0]===a.from[0] && x[1]===a.from[1] && x[2]===a.to[0] && x[3]===a.to[1]) ? 260 : 0) +
+            (history.get(a.piece+a.from[0]+a.from[1]+a.to[0]+a.to[1]) || 0);
+          const sb = (ttMove && b.from[0]===ttMove.from[0] && b.from[1]===ttMove.from[1] && b.to[0]===ttMove.to[0] && b.to[1]===ttMove.to[1] ? 1000000 : 0) +
+            (b.captured ? (VAL[b.captured[1]]||0)*15 - (VAL[b.piece[1]]||0) : 0) + (b.castle ? 140 : 0) +
+            (k.some(x => x && x[0]===b.from[0] && x[1]===b.from[1] && x[2]===b.to[0] && x[3]===b.to[1]) ? 260 : 0) +
+            (history.get(b.piece+b.from[0]+b.from[1]+b.to[0]+b.to[1]) || 0);
+          return sb - sa;
+        });
+
         const isMax = side === "w";
         let bestMove = ordered[0], bestPv = [];
         let bestScore = isMax ? -Infinity : Infinity;
@@ -831,7 +774,7 @@
         for (let i = 0; i < ordered.length; i++) {
           const m = ordered[i];
           let nextDepth = depth - 1;
-          if (i >= 4 && depth >= 3 && !m.captured && !inChk && !m.castle) nextDepth = depth - 2;
+          if (i >= 5 && depth >= 3 && !m.captured && !inChk && !m.castle) nextDepth = depth - 2;
           const child = search(m.nextBoard, m.nextCastling, side==="w"?"b":"w", nextDepth, ply + 1, alpha, beta, true);
           if (isMax) {
             if (child.score > bestScore) { bestScore = child.score; bestMove = m; bestPv = [m, ...child.pv]; }
@@ -844,7 +787,7 @@
             if (!m.captured) {
               killers[ply] = [{ from: m.from, to: m.to }, killers[ply][0]];
               const hk = m.piece + m.from[0] + m.from[1] + m.to[0] + m.to[1];
-              history.set(hk, (history.get(hk) || 0) + depth * depth * 18);
+              history.set(hk, (history.get(hk) || 0) + depth * depth * 22);
             }
             break;
           }
@@ -853,35 +796,48 @@
         let flag = "EXACT";
         if (bestScore <= origAlpha) flag = "UPPER";
         else if (bestScore >= origBeta) flag = "LOWER";
-        if (tt.size > 40000) tt.clear();
+        if (tt.size > 50000) tt.clear();
         tt.set(key, { depth, score: bestScore, flag, move: bestMove, pv: bestPv.map(x => ({ from: x.from, to: x.to, castle: x.castle })) });
-
         return { score: bestScore, move: bestMove, pv: bestPv };
       }
 
       self.onmessage = (e) => {
         const { reqId, board, castling, turn, maxDepth } = e.data;
         nodes = 0;
-        let best = null;
-        let score = 0;
-        let pv = [];
-        const start = Date.now();
-        for (let d = 1; d <= maxDepth; d++) {
-          const res = search(board, castling, turn, d, 0, -Infinity, Infinity, true);
-          if (res.move) {
-            best = res.move;
-            score = res.score;
-            pv = res.pv || [];
-          }
-          if (Date.now() - start > 1800 && d >= 2) break;
+        const enemy = turn === "w" ? "b" : "w";
+        const isMax = turn === "w";
+        const rootMoves = legalMoves(board, turn, castling);
+        if (!rootMoves.length) {
+          self.postMessage({ reqId, best: null, score: 0, depth: 0, nodes: 0, pv: [], top3: [] });
+          return;
         }
+
+        const scored = [];
+        const start = Date.now();
+        const depthLimit = Math.min(maxDepth, 5);
+        for (const m of rootMoves) {
+          const givesMate = isInCheck(m.nextBoard, enemy) && legalMoves(m.nextBoard, enemy, m.nextCastling).length === 0;
+          let sc = givesMate ? (isMax ? 200000 : -200000) : search(m.nextBoard, m.nextCastling, enemy, Math.max(1, depthLimit - 1), 1, -Infinity, Infinity, true).score;
+          if (!givesMate && hasEnemyMateIn1(m.nextBoard, enemy, m.nextCastling)) {
+            sc += isMax ? -90000 : 90000;
+          }
+          scored.push({ move: m, score: sc, pv: [m] });
+          if (Date.now() - start > 2400 && scored.length >= 6) break;
+        }
+
+        scored.sort((a, b) => isMax ? b.score - a.score : a.score - b.score);
+        const best = scored[0].move;
         self.postMessage({
           reqId,
-          best: best ? { from: best.from, to: best.to, piece: best.piece, captured: best.captured, castle: best.castle } : null,
-          score,
-          depth: maxDepth,
+          best: { from: best.from, to: best.to, piece: best.piece, captured: best.captured, castle: best.castle },
+          score: scored[0].score,
+          depth: depthLimit,
           nodes,
-          pv: pv.slice(0, 5).map(x => ({ from: x.from, to: x.to, castle: x.castle }))
+          pv: scored[0].pv.slice(0, 4).map(x => ({ from: x.from, to: x.to, castle: x.castle })),
+          top3: scored.slice(0, 3).map(x => ({
+            move: x.move.castle === "K" ? "0-0" : x.move.castle === "Q" ? "0-0-0" : `${["a","b","c","d","e","f","g","h"][x.move.from[1]]}${8-x.move.from[0]}-${["a","b","c","d","e","f","g","h"][x.move.to[1]]}${8-x.move.to[0]}`,
+            score: x.score
+          }))
         });
       };
     `;
@@ -889,9 +845,9 @@
     const engineWorker = new Worker(URL.createObjectURL(new Blob([workerCode], { type: "application/javascript" })));
     const pendingEngineCallbacks = new Map();
     engineWorker.onmessage = (e) => {
-      const { reqId, best, score, depth, nodes, pv } = e.data;
+      const { reqId, best, score, depth, nodes, pv, top3 } = e.data;
       const cb = pendingEngineCallbacks.get(reqId);
-      if (cb) { pendingEngineCallbacks.delete(reqId); cb({ best, score, depth, nodes, pv }); }
+      if (cb) { pendingEngineCallbacks.delete(reqId); cb({ best, score, depth, nodes, pv, top3 }); }
     };
 
     function runEngine(board, castling, turn, maxDepth) {
@@ -931,52 +887,40 @@
       if (!isAdmin) { currentHint = null; lastHintKey = ""; }
     }
 
-    function stopClockLoop() {
-      if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
-    }
+    function stopClockLoop() { if (clockInterval) { clearInterval(clockInterval); clockInterval = null; } }
 
     function renderClocks() {
       if (!roomData) return;
-      const mySide = getMySide() || "w";
-      const oppSide = mySide === "w" ? "b" : "w";
-      let wTime = roomData.whiteTime ?? botClocks.w;
-      let bTime = roomData.blackTime ?? botClocks.b;
+      const mySide = getMySide() || "w", oppSide = mySide === "w" ? "b" : "w";
+      let wTime = roomData.whiteTime ?? botClocks.w, bTime = roomData.blackTime ?? botClocks.b;
       const hasClock = (roomData.timeLimit || 0) > 0;
 
       if (hasClock && roomData.status === "playing") {
         const elapsed = Math.max(0, (Date.now() - (roomData.lastTickTs || Date.now())) / 1000);
         if (roomData.turn === "w") wTime = Math.max(0, wTime - elapsed);
         else bTime = Math.max(0, bTime - elapsed);
-
         if ((roomData.turn === "w" ? wTime : bTime) <= 0 && mode === "bot") {
           const loser = roomData.turn;
           roomData = { ...roomData, whiteTime: 0, blackTime: 0, status: "finished", winner: loser === "w" ? "b" : "w", loser, endReason: "timeout" };
+          saveSession();
           updateStatusUI();
         }
       }
 
-      const myTime = mySide === "w" ? wTime : bTime;
-      const oppTime = oppSide === "w" ? wTime : bTime;
-
+      const myTime = mySide === "w" ? wTime : bTime, oppTime = oppSide === "w" ? wTime : bTime;
       $("topLabel").textContent = oppSide === "w" ? (roomData.whiteNick || "Белые") : (roomData.blackNick || "Чёрные");
       $("bottomLabel").textContent = mySide === "w" ? (roomData.whiteNick || "Белые") : (roomData.blackNick || "Чёрные");
       $("topSideText").textContent = oppSide === "w" ? "Белые" : "Чёрные";
       $("bottomSideText").textContent = mySide === "w" ? "Белые" : "Чёрные";
-
       $("topClock").textContent = hasClock ? formatClock(oppTime) : "∞";
       $("bottomClock").textContent = hasClock ? formatClock(myTime) : "∞";
-
       $("clockTop").classList.toggle("active", roomData.status === "playing" && roomData.turn === oppSide);
       $("clockBottom").classList.toggle("active", roomData.status === "playing" && roomData.turn === mySide);
       $("clockTop").classList.toggle("low", hasClock && oppTime <= 20 && roomData.status === "playing");
       $("clockBottom").classList.toggle("low", hasClock && myTime <= 20 && roomData.status === "playing");
     }
 
-    function startClockLoop() {
-      stopClockLoop();
-      renderClocks();
-      clockInterval = setInterval(renderClocks, 200);
-    }
+    function startClockLoop() { stopClockLoop(); renderClocks(); clockInterval = setInterval(renderClocks, 200); }
 
     async function scheduleAutoAdminHint(force = false) {
       if (me.role !== "admin") return;
@@ -989,30 +933,28 @@
       if (!force && key === lastHintKey && currentHint) return;
       lastHintKey = key;
 
-      $("hintText").innerHTML = "<strong>Подсказка:</strong> считаю глубокую линию (Worker v3)...";
-      const board = normalizeBoard(roomData.board);
-      const castling = roomData.castling || defaultCastling();
-      const res = await runEngine(board, castling, roomData.turn, 4);
+      $("hintText").innerHTML = "<strong>Подсказка:</strong> считаю защиту и тактику...";
+      const res = await runEngine(normalizeBoard(roomData.board), roomData.castling || defaultCastling(), roomData.turn, 5);
       if (!res.best || !roomData || roomData.status !== "playing") return;
 
       currentHint = res.best;
       const fromAlg = toAlg(res.best.from[0], res.best.from[1]);
       const toAlgStr = toAlg(res.best.to[0], res.best.to[1]);
       const castleLabel = res.best.castle === "K" ? " (0-0)" : res.best.castle === "Q" ? " (0-0-0)" : "";
-      const capText = res.best.captured ? ` · взятие ${NAMES_RU[res.best.captured[1]] || ""}` : "";
       const evalStr = Math.abs(res.score) > 100000 ? "МАТ" : `${(res.score / 100).toFixed(2)}`;
+      const top3Str = (res.top3 || []).map((t) => `${t.move} (${Math.abs(t.score) > 100000 ? "MAT" : (t.score / 100).toFixed(1)})`).join(" · ");
       const pvText = (res.pv || []).map((m) => m.castle === "K" ? "0-0" : m.castle === "Q" ? "0-0-0" : `${toAlg(m.from[0], m.from[1])}-${toAlg(m.to[0], m.to[1])}`).join(" → ");
 
-      $("hintText").innerHTML = `<strong>Лучший ход:</strong> ${NAMES_RU[res.best.piece[1]]} <b>${fromAlg} → ${toAlgStr}</b>${castleLabel}${capText}`;
-      $("hintPv").textContent = pvText ? `Линия (PV): ${pvText}` : "";
+      $("hintText").innerHTML = `<strong>Лучший ход:</strong> ${NAMES_RU[res.best.piece[1]]} <b>${fromAlg} → ${toAlgStr}</b>${castleLabel}`;
+      $("hintTop3").textContent = top3Str ? `Топ-3: ${top3Str}` : "";
+      $("hintPv").textContent = pvText ? `Линия: ${pvText}` : "";
       $("hintMeta").textContent = `Глубина ${res.depth} · Узлов ${res.nodes} · Оценка ${evalStr}`;
       renderBoard();
     }
 
     function updateStatusUI() {
       if (!roomData) return;
-      const board = normalizeBoard(roomData.board);
-      const mySide = getMySide();
+      const board = normalizeBoard(roomData.board), mySide = getMySide();
       const inCheck = roomData.status === "playing" && isInCheck(board, roomData.turn);
       const banner = $("gameBanner");
       banner.className = "banner hidden";
@@ -1023,13 +965,11 @@
         banner.textContent = iLost ? "МАТ! Вам поставили мат." : "МАТ! Вы поставили мат сопернику.";
         $("turnStatus").innerHTML = `<strong>Мат:</strong> победили ${roomData.winner === "w" ? "белые" : "чёрные"}`;
       } else if (roomData.status === "stalemate") {
-        banner.className = "banner draw";
-        banner.textContent = "ПАТ — ничья.";
+        banner.className = "banner draw"; banner.textContent = "ПАТ — ничья.";
         $("turnStatus").innerHTML = "<strong>Ничья (пат)</strong>";
       } else if (roomData.status === "finished") {
         const reason = roomData.endReason === "timeout" ? " (время вышло)" : "";
-        banner.className = "banner draw";
-        banner.textContent = `Партия завершена${reason} — победили ${roomData.winner === "w" ? "белые" : "чёрные"}.`;
+        banner.className = "banner draw"; banner.textContent = `Партия завершена${reason} — победили ${roomData.winner === "w" ? "белые" : "чёрные"}.`;
         $("turnStatus").innerHTML = `<strong>Конец:</strong> победили ${roomData.winner === "w" ? "белые" : "чёрные"}`;
       } else {
         $("turnStatus").innerHTML = `<strong>Ход:</strong> ${roomData.turn === "w" ? "Белые" : "Чёрные"}${inCheck ? ' · <span style="color:#fca5a5">ШАХ!</span>' : ""}`;
@@ -1057,8 +997,7 @@
 
       for (let vr = 0; vr < 8; vr++) {
         for (let vc = 0; vc < 8; vc++) {
-          const r = flipped ? 7 - vr : vr;
-          const c = flipped ? 7 - vc : vc;
+          const r = flipped ? 7 - vr : vr, c = flipped ? 7 - vc : vc;
           const sq = document.createElement("div");
           sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}`;
           if (selected && selected[0] === r && selected[1] === c) sq.classList.add("sel");
@@ -1069,12 +1008,11 @@
 
           const k = `${r}_${c}`;
           if (legalTargets.has(k)) sq.classList.add(legalTargets.get(k) ? "move-cap" : "move-dot");
-
           if (vc === 0) { const rk = document.createElement("span"); rk.className = "coord rank"; rk.textContent = String(8 - r); sq.appendChild(rk); }
           if (vr === 7) { const fl = document.createElement("span"); fl.className = "coord file"; fl.textContent = files[c]; sq.appendChild(fl); }
 
           const p = board[r][c];
-          if (p) sq.insertAdjacentHTML("beforeend", pieceSVG(p));
+          if (p) sq.insertAdjacentHTML("beforeend", piece3DSVG(p));
           sq.onclick = () => onSquareClick(r, c);
           boardEl.appendChild(sq);
         }
@@ -1083,9 +1021,7 @@
 
     async function commitMove(fr, fc, nr, nc, castle = null) {
       if (!roomData || roomData.status !== "playing") return;
-      const board = normalizeBoard(roomData.board);
-      const castling = roomData.castling || defaultCastling();
-      const moving = board[fr][fc];
+      const board = normalizeBoard(roomData.board), castling = roomData.castling || defaultCastling(), moving = board[fr][fc];
       if (!moving) return;
       const side = moving[0], nextSide = side === "w" ? "b" : "w";
 
@@ -1100,33 +1036,20 @@
         else status = "stalemate";
       }
 
-      const now = Date.now();
-      const inc = roomData.incSec || 0;
-      let wTime = roomData.whiteTime ?? botClocks.w;
-      let bTime = roomData.blackTime ?? botClocks.b;
+      const now = Date.now(), inc = roomData.incSec || 0;
+      let wTime = roomData.whiteTime ?? botClocks.w, bTime = roomData.blackTime ?? botClocks.b;
       if ((roomData.timeLimit || 0) > 0) {
         const elapsed = Math.max(0, (now - (roomData.lastTickTs || now)) / 1000);
-        if (side === "w") { wTime = Math.max(0, wTime - elapsed) + inc; }
-        else { bTime = Math.max(0, bTime - elapsed) + inc; }
+        if (side === "w") wTime = Math.max(0, wTime - elapsed) + inc;
+        else bTime = Math.max(0, bTime - elapsed) + inc;
       }
 
-      const patch = {
-        board: res.board,
-        castling: res.castling,
-        turn: nextSide,
-        lastMove: { from: [fr, fc], to: [nr, nc] },
-        moves,
-        status,
-        winner,
-        loser,
-        whiteTime: wTime,
-        blackTime: bTime,
-        lastTickTs: now
-      };
+      const patch = { board: res.board, castling: res.castling, turn: nextSide, lastMove: { from: [fr, fc], to: [nr, nc] }, moves, status, winner, loser, whiteTime: wTime, blackTime: bTime, lastTickTs: now };
 
       if (mode === "bot") {
         botClocks.w = wTime; botClocks.b = bTime;
         roomData = { ...roomData, ...patch };
+        saveSession();
         updateStatusUI();
         scheduleAutoAdminHint(false);
         renderBoard();
@@ -1143,17 +1066,13 @@
 
     async function onSquareClick(r, c) {
       if (!roomData || roomData.status !== "playing") return;
-      const mySide = getMySide();
-      if (!mySide) return;
-      const board = normalizeBoard(roomData.board);
-      const piece = board[r][c];
+      const mySide = getMySide(); if (!mySide) return;
+      const board = normalizeBoard(roomData.board), piece = board[r][c];
       if (roomData.turn !== mySide) { selected = (piece && piece[0] === mySide) ? [r, c] : null; renderBoard(); return; }
       if (!selected) { if (piece && piece[0] === mySide) { selected = [r, c]; renderBoard(); } return; }
       const [fr, fc] = selected;
       if (fr === r && fc === c) { selected = null; renderBoard(); return; }
-      const legal = getLegalMoves(board, mySide, roomData.castling || defaultCastling()).find(
-        (m) => m.from[0] === fr && m.from[1] === fc && m.to[0] === r && m.to[1] === c
-      );
+      const legal = getLegalMoves(board, mySide, roomData.castling || defaultCastling()).find((m) => m.from[0] === fr && m.from[1] === fc && m.to[0] === r && m.to[1] === c);
       if (!legal) { selected = (piece && piece[0] === mySide) ? [r, c] : null; renderBoard(); return; }
       selected = null;
       await commitMove(fr, fc, r, c, legal.castle || null);
@@ -1166,71 +1085,42 @@
 
     function startBotGame() {
       clearError();
-      mode = "bot";
-      botDepth = Number($("botLevelSelect").value) || 4;
-      botSide = "b";
+      mode = "bot"; botDepth = Number($("botLevelSelect").value) || 4; botSide = "b";
       flipped = false; selected = null; currentHint = null; lastHintKey = "";
-      const tc = getSelectedTimeControl();
-      const now = Date.now();
+      const tc = getSelectedTimeControl(), now = Date.now();
       botClocks = { w: tc.base, b: tc.base, inc: tc.inc, lastTick: now };
       roomData = {
-        board: initialBoard(),
-        castling: defaultCastling(),
-        turn: "w",
-        status: "playing",
-        mySide: "w",
-        whiteNick: me.nick,
-        blackNick: `Engine v3 (ур. ${botDepth})`,
-        timeLimit: tc.base,
-        incSec: tc.inc,
-        whiteTime: tc.base,
-        blackTime: tc.base,
-        lastTickTs: now,
-        moves: [],
-        lastMove: null,
-        winner: null,
-        loser: null
+        board: initialBoard(), castling: defaultCastling(), turn: "w", status: "playing", mySide: "w",
+        whiteNick: me.nick, blackNick: `Engine v4 (ур. ${botDepth})`, timeLimit: tc.base, incSec: tc.inc,
+        whiteTime: tc.base, blackTime: tc.base, lastTickTs: now, moves: [], lastMove: null, winner: null, loser: null
       };
-      $("playersStatus").textContent = `Белые: ${me.nick} | Чёрные: Engine v3`;
+      $("playersStatus").textContent = `Белые: ${me.nick} | Чёрные: Engine v4`;
       $("chatCard").classList.add("hidden");
-      showGame();
-      startClockLoop();
-      updateStatusUI();
-      scheduleAutoAdminHint(true);
-      renderBoard();
+      saveSession();
+      showGame(); startClockLoop(); updateStatusUI(); scheduleAutoAdminHint(true); renderBoard();
     }
 
     function attachRoomListeners(code) {
-      mode = "online";
-      $("chatCard").classList.remove("hidden");
-      if (roomRef) roomRef.off();
-      if (chatRef) chatRef.off();
-      roomId = code;
-      roomRef = db.ref(`chessRooms/${roomId}`);
-      chatRef = db.ref(`chessRooms/${roomId}/chat`);
+      mode = "online"; $("chatCard").classList.remove("hidden");
+      if (roomRef) roomRef.off(); if (chatRef) chatRef.off();
+      roomId = code; roomRef = db.ref(`chessRooms/${roomId}`); chatRef = db.ref(`chessRooms/${roomId}/chat`);
       $("chatBox").innerHTML = "";
-      showGame();
-      startClockLoop();
+      showGame(); startClockLoop();
 
       roomRef.on("value", (snap) => {
-        roomData = snap.val();
-        if (!roomData) return;
+        roomData = snap.val(); if (!roomData) return;
         $("playersStatus").textContent = `Белые: ${roomData.whiteNick || "—"} | Чёрные: ${roomData.blackNick || "—"}`;
         const mySide = getMySide();
-        if (mySide === "w") flipped = false;
-        else if (mySide === "b") flipped = true;
-        updateStatusUI();
-        scheduleAutoAdminHint(false);
-        renderBoard();
+        if (mySide === "w") flipped = false; else if (mySide === "b") flipped = true;
+        saveSession();
+        updateStatusUI(); scheduleAutoAdminHint(false); renderBoard();
       }, (err) => showError("Ошибка чтения комнаты: " + err.message));
 
       chatRef.limitToLast(50).on("value", (snap) => {
-        const list = Object.values(snap.val() || {});
-        const box = $("chatBox");
+        const list = Object.values(snap.val() || {}), box = $("chatBox");
         box.innerHTML = "";
         list.forEach((m) => {
-          const el = document.createElement("div");
-          el.className = "chat-msg";
+          const el = document.createElement("div"); el.className = "chat-msg";
           const tag = m.role === "admin" ? ' <span class="badge">Админ</span>' : "";
           el.innerHTML = `<strong>${(m.nick || "Игрок").replace(/</g, "&lt;")}</strong>${tag}: ${(m.text || "").replace(/</g, "&lt;")}`;
           box.appendChild(el);
@@ -1244,225 +1134,135 @@
     presenceRef.onDisconnect().remove();
 
     db.ref(".info/connected").on("value", (snap) => {
-      if (!roomId && !searching && mode === "online") {
-        $("lobbyStatus").textContent = snap.val() ? "Нажмите «Поиск» или сыграйте с ботом" : "Нет связи с Firebase";
-      }
+      if (!roomId && !searching && mode === "online") $("lobbyStatus").textContent = snap.val() ? "Нажмите «Поиск» или сыграйте с ботом" : "Нет связи с Firebase";
     });
-
     db.ref("chessPresence").on("value", (snap) => {
-      const val = snap.val() || {};
-      const now = Date.now();
-      const active = Object.values(val).filter((p) => p && now - (p.ts || 0) < 90000);
-      $("onlineCount").textContent = String(active.length);
+      const val = snap.val() || {}, now = Date.now();
+      $("onlineCount").textContent = String(Object.values(val).filter((p) => p && now - (p.ts || 0) < 90000).length);
     }, (err) => showError("Онлайн: " + err.message));
-
     setInterval(() => { presenceRef.set({ nick: me.nick, ts: Date.now() }).catch(() => {}); }, 25000);
 
     async function stopSearch() {
-      searching = false;
-      $("cancelSearchBtn").classList.add("hidden");
-      $("searchBtn").classList.remove("hidden");
+      searching = false; $("cancelSearchBtn").classList.add("hidden"); $("searchBtn").classList.remove("hidden");
       $("lobbyStatus").textContent = "Нажмите «Поиск» или сыграйте с ботом";
       if (matchRef) { matchRef.off(); matchRef = null; }
       try { await db.ref(`chessQueue/${cid}`).remove(); } catch (_) {}
     }
 
     async function startRandomSearch() {
-      if (searching) return;
-      clearError();
-      await stopSearch();
-      searching = true;
+      if (searching) return; clearError(); await stopSearch(); searching = true;
       selected = null; lastHintKey = ""; currentHint = null;
-      $("lobbyStatus").textContent = "Ищу соперника в сети...";
-      $("searchBtn").classList.add("hidden");
-      $("cancelSearchBtn").classList.remove("hidden");
+      $("lobbyStatus").textContent = "Ищу соперника в сети..."; $("searchBtn").classList.add("hidden"); $("cancelSearchBtn").classList.remove("hidden");
       const tc = getSelectedTimeControl();
 
       try {
-        const qSnap = await db.ref("chessQueue").get();
-        const queue = qSnap.val() || {};
+        const queue = (await db.ref("chessQueue").get()).val() || {};
         const candidates = Object.entries(queue).filter(([id, val]) => id !== cid && val && (Date.now() - (val.ts || 0) < 120000));
-
         if (candidates.length > 0) {
           const [otherCid, otherData] = candidates[Math.floor(Math.random() * candidates.length)];
           const newRoomId = "r_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-          const iAmWhite = Math.random() < 0.5;
-          const now = Date.now();
+          const iAmWhite = Math.random() < 0.5, now = Date.now();
           await db.ref(`chessRooms/${newRoomId}`).set({
-            board: initialBoard(),
-            castling: defaultCastling(),
-            turn: "w",
-            status: "playing",
-            whiteCid: iAmWhite ? cid : otherCid,
-            whiteNick: iAmWhite ? me.nick : (otherData.nick || "Соперник"),
-            blackCid: iAmWhite ? otherCid : cid,
-            blackNick: iAmWhite ? (otherData.nick || "Соперник") : me.nick,
-            timeLimit: tc.base,
-            incSec: tc.inc,
-            whiteTime: tc.base,
-            blackTime: tc.base,
-            lastTickTs: now,
-            moves: [],
-            winner: null,
-            loser: null
+            board: initialBoard(), castling: defaultCastling(), turn: "w", status: "playing",
+            whiteCid: iAmWhite ? cid : otherCid, whiteNick: iAmWhite ? me.nick : (otherData.nick || "Соперник"),
+            blackCid: iAmWhite ? otherCid : cid, blackNick: iAmWhite ? (otherData.nick || "Соперник") : me.nick,
+            timeLimit: tc.base, incSec: tc.inc, whiteTime: tc.base, blackTime: tc.base, lastTickTs: now,
+            moves: [], winner: null, loser: null
           });
           await db.ref(`chessQueue/${otherCid}`).remove();
           await db.ref(`chessMatches/${otherCid}`).set({ roomId: newRoomId, ts: now });
           await db.ref(`chessMatches/${cid}`).remove();
-          searching = false;
-          $("cancelSearchBtn").classList.add("hidden");
-          $("searchBtn").classList.remove("hidden");
-          attachRoomListeners(newRoomId);
-          return;
+          searching = false; $("cancelSearchBtn").classList.add("hidden"); $("searchBtn").classList.remove("hidden");
+          attachRoomListeners(newRoomId); return;
         }
-
-        const myQRef = db.ref(`chessQueue/${cid}`);
-        await myQRef.set({ nick: me.nick, ts: Date.now() });
-        myQRef.onDisconnect().remove();
-
-        matchRef = db.ref(`chessMatches/${cid}`);
-        matchRef.off();
+        const myQRef = db.ref(`chessQueue/${cid}`); await myQRef.set({ nick: me.nick, ts: Date.now() }); myQRef.onDisconnect().remove();
+        matchRef = db.ref(`chessMatches/${cid}`); matchRef.off();
         matchRef.on("value", async (snap) => {
-          const m = snap.val();
-          if (!m || !m.roomId) return;
+          const m = snap.val(); if (!m || !m.roomId) return;
           matchRef.off(); matchRef = null;
-          await db.ref(`chessMatches/${cid}`).remove();
-          await db.ref(`chessQueue/${cid}`).remove();
-          searching = false;
-          $("cancelSearchBtn").classList.add("hidden");
-          $("searchBtn").classList.remove("hidden");
+          await db.ref(`chessMatches/${cid}`).remove(); await db.ref(`chessQueue/${cid}`).remove();
+          searching = false; $("cancelSearchBtn").classList.add("hidden"); $("searchBtn").classList.remove("hidden");
           attachRoomListeners(m.roomId);
         }, (err) => showError("Матч: " + err.message));
       } catch (e) {
-        searching = false;
-        $("cancelSearchBtn").classList.add("hidden");
-        $("searchBtn").classList.remove("hidden");
-        $("lobbyStatus").textContent = "Ошибка поиска";
-        showError("Firebase Rules/сеть: " + (e.message || e));
+        searching = false; $("cancelSearchBtn").classList.add("hidden"); $("searchBtn").classList.remove("hidden");
+        $("lobbyStatus").textContent = "Ошибка поиска"; showError("Firebase Rules/сеть: " + (e.message || e));
       }
     }
 
-    $("themeSelect").onchange = () => {
-      const t = $("themeSelect").value;
-      document.body.dataset.theme = t;
-      localStorage.setItem("anon_chess_theme", t);
-      renderBoard();
-    };
+    $("themeSelect").onchange = () => { const t = $("themeSelect").value; document.body.dataset.theme = t; localStorage.setItem("anon_chess_theme", t); renderBoard(); };
 
     const searchBtn = $("searchBtn");
     let holdTimer = null, holdTriggered = false;
-    function startHold() {
-      holdTriggered = false;
-      clearTimeout(holdTimer);
-      holdTimer = setTimeout(() => {
-        holdTriggered = true;
-        $("nickInput").value = me.nick;
-        $("roleBox").classList.toggle("hidden");
-        if (!$("roleBox").classList.contains("hidden")) $("codeInput").focus();
-      }, 3000);
-    }
+    function startHold() { holdTriggered = false; clearTimeout(holdTimer); holdTimer = setTimeout(() => { holdTriggered = true; $("nickInput").value = me.nick; $("roleBox").classList.toggle("hidden"); if (!$("roleBox").classList.contains("hidden")) $("codeInput").focus(); }, 3000); }
     function cancelHold() { clearTimeout(holdTimer); }
-
-    searchBtn.addEventListener("touchstart", startHold, { passive: true });
-    searchBtn.addEventListener("touchend", cancelHold);
-    searchBtn.addEventListener("touchcancel", cancelHold);
-    searchBtn.addEventListener("mousedown", startHold);
-    searchBtn.addEventListener("mouseup", cancelHold);
-    searchBtn.addEventListener("mouseleave", cancelHold);
+    searchBtn.addEventListener("touchstart", startHold, { passive: true }); searchBtn.addEventListener("touchend", cancelHold); searchBtn.addEventListener("touchcancel", cancelHold);
+    searchBtn.addEventListener("mousedown", startHold); searchBtn.addEventListener("mouseup", cancelHold); searchBtn.addEventListener("mouseleave", cancelHold);
     searchBtn.addEventListener("contextmenu", (e) => e.preventDefault());
-
     searchBtn.onclick = () => { if (holdTriggered) { holdTriggered = false; return; } startRandomSearch(); };
-    $("cancelSearchBtn").onclick = stopSearch;
-    $("botBtn").onclick = startBotGame;
+    $("cancelSearchBtn").onclick = stopSearch; $("botBtn").onclick = startBotGame;
 
     $("leaveMatchBtn").onclick = () => {
-      botReqId++;
-      if (roomRef) roomRef.off();
-      if (chatRef) chatRef.off();
-      roomId = null; roomRef = null; chatRef = null; roomData = null; selected = null;
-      showLobby();
+      botReqId++; localStorage.removeItem(SAVE_KEY);
+      if (roomRef) roomRef.off(); if (chatRef) chatRef.off();
+      roomId = null; roomRef = null; chatRef = null; roomData = null; selected = null; showLobby();
     };
-
     $("nextBtn").onclick = () => {
-      botReqId++;
-      if (roomRef) roomRef.off();
-      if (chatRef) chatRef.off();
-      roomId = null; roomRef = null; chatRef = null; roomData = null; selected = null;
-      showLobby();
-      startRandomSearch();
+      botReqId++; localStorage.removeItem(SAVE_KEY);
+      if (roomRef) roomRef.off(); if (chatRef) chatRef.off();
+      roomId = null; roomRef = null; chatRef = null; roomData = null; selected = null; showLobby(); startRandomSearch();
     };
-
-    $("flipBtn").onclick = () => { flipped = !flipped; renderBoard(); renderClocks(); };
-    $("toggleHintBtn").onclick = () => {
-      adminHintEnabled = !adminHintEnabled;
-      $("toggleHintBtn").textContent = `Авто-подсказка: ${adminHintEnabled ? "ВКЛ" : "ВЫКЛ"}`;
-      scheduleAutoAdminHint(true);
-      renderBoard();
-    };
-
+    $("flipBtn").onclick = () => { flipped = !flipped; saveSession(); renderBoard(); renderClocks(); };
+    $("toggleHintBtn").onclick = () => { adminHintEnabled = !adminHintEnabled; $("toggleHintBtn").textContent = `Авто-подсказка: ${adminHintEnabled ? "ВКЛ" : "ВЫКЛ"}`; scheduleAutoAdminHint(true); renderBoard(); };
     $("applyRoleBtn").onclick = () => {
-      const nick = $("nickInput").value.trim() || me.nick;
-      const code = $("codeInput").value.trim();
+      const nick = $("nickInput").value.trim() || me.nick, code = $("codeInput").value.trim();
       if (code && code !== ADMIN_CODE) return alert("Неверный код");
       me = { nick, role: code === ADMIN_CODE ? "admin" : me.role };
-      $("codeInput").value = "";
-      $("roleBox").classList.add("hidden");
-      updateMeUI();
-      presenceRef.set({ nick: me.nick, ts: Date.now() }).catch(() => {});
-      scheduleAutoAdminHint(true);
-      renderBoard();
+      $("codeInput").value = ""; $("roleBox").classList.add("hidden");
+      updateMeUI(); presenceRef.set({ nick: me.nick, ts: Date.now() }).catch(() => {}); scheduleAutoAdminHint(true); renderBoard();
     };
-
     $("resetGameBtn").onclick = async () => {
-      if (me.role !== "admin") return;
-      botReqId++;
-      selected = null; currentHint = null; lastHintKey = "";
-      const tc = getSelectedTimeControl();
-      const now = Date.now();
-      const resetPatch = {
-        board: initialBoard(),
-        castling: defaultCastling(),
-        turn: "w",
-        status: "playing",
-        lastMove: null,
-        moves: [],
-        winner: null,
-        loser: null,
-        whiteTime: tc.base,
-        blackTime: tc.base,
-        lastTickTs: now
-      };
-      if (mode === "bot") {
-        botClocks = { w: tc.base, b: tc.base, inc: tc.inc, lastTick: now };
-        roomData = { ...roomData, ...resetPatch };
-        updateStatusUI();
-        scheduleAutoAdminHint(true);
-        renderBoard();
-      } else if (roomRef) {
-        await roomRef.update(resetPatch);
-      }
+      if (me.role !== "admin") return; botReqId++; selected = null; currentHint = null; lastHintKey = "";
+      const tc = getSelectedTimeControl(), now = Date.now();
+      const resetPatch = { board: initialBoard(), castling: defaultCastling(), turn: "w", status: "playing", lastMove: null, moves: [], winner: null, loser: null, whiteTime: tc.base, blackTime: tc.base, lastTickTs: now };
+      if (mode === "bot") { botClocks = { w: tc.base, b: tc.base, inc: tc.inc, lastTick: now }; roomData = { ...roomData, ...resetPatch }; saveSession(); updateStatusUI(); scheduleAutoAdminHint(true); renderBoard(); }
+      else if (roomRef) await roomRef.update(resetPatch);
     };
-
     $("resignBtn").onclick = async () => {
-      const mySide = getMySide();
-      if (!roomData || roomData.status !== "playing" || !mySide) return;
+      const mySide = getMySide(); if (!roomData || roomData.status !== "playing" || !mySide) return;
       const patch = { status: "finished", winner: mySide === "w" ? "b" : "w", loser: mySide };
-      if (mode === "bot") { roomData = { ...roomData, ...patch }; updateStatusUI(); }
-      else if (roomRef) await roomRef.update(patch);
+      localStorage.removeItem(SAVE_KEY);
+      if (mode === "bot") { roomData = { ...roomData, ...patch }; updateStatusUI(); } else if (roomRef) await roomRef.update(patch);
     };
+    async function sendChat() { if (!chatRef || mode !== "online") return; const text = $("chatInput").value.trim(); if (!text) return; await chatRef.push({ nick: me.nick, role: me.role, text, ts: Date.now() }); $("chatInput").value = ""; }
+    $("chatSendBtn").onclick = sendChat; $("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
-    async function sendChat() {
-      if (!chatRef || mode !== "online") return;
-      const text = $("chatInput").value.trim();
-      if (!text) return;
-      await chatRef.push({ nick: me.nick, role: me.role, text, ts: Date.now() });
-      $("chatInput").value = "";
+    function restoreSession() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        if (!s || !s.roomData || s.roomData.status !== "playing") return false;
+        if (s.mode === "bot") {
+          mode = "bot"; botDepth = s.botDepth || 4; botSide = s.botSide || "b"; flipped = Boolean(s.flipped);
+          roomData = s.roomData;
+          botClocks = { w: roomData.whiteTime ?? 300, b: roomData.blackTime ?? 300, inc: roomData.incSec || 0, lastTick: Date.now() };
+          $("playersStatus").textContent = `Белые: ${roomData.whiteNick || me.nick} | Чёрные: ${roomData.blackNick || "Engine v4"}`;
+          $("chatCard").classList.add("hidden");
+          showGame(); startClockLoop(); updateStatusUI(); scheduleAutoAdminHint(true); renderBoard();
+          return true;
+        }
+        if (s.mode === "online" && s.roomId) {
+          flipped = Boolean(s.flipped);
+          attachRoomListeners(s.roomId);
+          return true;
+        }
+      } catch (_) {}
+      return false;
     }
-    $("chatSendBtn").onclick = sendChat;
-    $("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
     updateMeUI();
-    showLobby();
+    if (!restoreSession()) showLobby();
   </script>
 </body>
 </html>
