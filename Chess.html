@@ -141,7 +141,7 @@
       <div id="roleBox" class="row hidden" style="margin-top:10px;">
         <input id="nickInput" type="text" placeholder="Ник" maxlength="24" />
         <input id="codeInput" type="password" placeholder="Код" maxlength="12" />
-        <button id="applyRoleBtn" type="button">Войти</button>
+        <button id="applyRoleBtn" type="button">Активировать</button>
       </div>
 
       <div class="row" style="margin-top:10px;">
@@ -253,8 +253,8 @@
       try { return JSON.parse(localStorage.getItem("anon_me") || "null"); } catch (_) { return null; }
     })();
 
-    let me = savedMe && savedMe.nick ? savedMe : { nick: "Гость_" + cid.slice(-3), role: "user", slotId: null };
-    if (me.role !== "admin") { me.role = "user"; me.slotId = null; }
+    let me = savedMe && savedMe.nick ? savedMe : { nick: "Гость_" + cid.slice(-3), role: "user" };
+    if (me.role !== "admin") me.role = "user";
 
     let roomId = null;
     let roomRef = null;
@@ -286,10 +286,11 @@
 
     function normalizeBoard(raw) {
       const base = initialBoard();
-      if (!Array.isArray(raw)) return base;
+      if (!raw || typeof raw !== "object") return base;
       for (let r = 0; r < 8; r++) {
+        const row = raw[r];
         for (let c = 0; c < 8; c++) {
-          const val = raw[r] && raw[r][c];
+          const val = row && row[c];
           base[r][c] = typeof val === "string" ? val : null;
         }
       }
@@ -474,7 +475,7 @@
       if (!roomData || roomData.status !== "playing") {
         currentHint = null;
         lastHintKey = "";
-        $("hintText").innerHTML = "<strong>Авто-подсказка:</strong> партия не идёт.";
+        $("hintText").innerHTML = "<strong>Авто-подсказка:</strong> войдите в комнату, чтобы видеть лучший ход.";
         $("hintMeta").textContent = "";
         return;
       }
@@ -531,9 +532,15 @@
     }
 
     async function onSquareClick(r, c) {
-      if (!roomRef || !roomData || roomData.status !== "playing") return;
+      if (!roomRef || !roomData || roomData.status !== "playing") {
+        alert("Сначала введите код комнаты и нажмите «Создать / Войти».");
+        return;
+      }
       const mySide = getMySide();
-      if (!mySide) return alert("Сначала сядьте за белых или чёрных.");
+      if (!mySide) {
+        alert("Сначала нажмите «Сесть за белых» или «Сесть за чёрных».");
+        return;
+      }
       if (roomData.turn !== mySide) return;
 
       const board = normalizeBoard(roomData.board);
@@ -555,77 +562,77 @@
       }
 
       selected = null;
-      await roomRef.transaction((cur) => {
-        if (!cur || cur.status !== "playing" || cur.turn !== mySide) return;
-        const b = normalizeBoard(cur.board);
+      try {
+        const b = normalizeBoard(roomData.board);
         const moving = b[fr][fc];
         if (!moving || moving[0] !== mySide) return;
         const captured = b[r][c];
         b[r][c] = moving[1] === "P" && (r === 0 || r === 7) ? `${mySide}Q` : moving;
         b[fr][fc] = null;
 
-        const moves = Array.isArray(cur.moves) ? cur.moves.slice() : [];
+        const moves = Array.isArray(roomData.moves) ? roomData.moves.slice() : [];
         moves.push(`${toAlg(fr, fc)}-${toAlg(r, c)}`);
 
         let status = "playing", winner = null;
         if (captured && captured[1] === "K") { status = "finished"; winner = mySide; }
 
-        return {
-          ...cur,
+        await roomRef.update({
           board: b,
           turn: mySide === "w" ? "b" : "w",
           lastMove: { from: [fr, fc], to: [r, c] },
           moves,
           status,
           winner
-        };
-      });
+        });
+      } catch (e) {
+        alert("Ошибка записи хода в Firebase: " + (e.message || e));
+      }
     }
 
     async function claimSide(side) {
-      if (!roomRef) return alert("Сначала войдите в комнату.");
-      const res = await roomRef.transaction((cur) => {
-        const base = cur || {
-          board: initialBoard(),
-          turn: "w",
-          status: "playing",
-          whiteCid: null,
-          whiteNick: null,
-          blackCid: null,
-          blackNick: null,
-          moves: [],
-          winner: null
-        };
-        if (side === "w") {
-          if (base.whiteCid && base.whiteCid !== cid) return;
-          base.whiteCid = cid;
-          base.whiteNick = me.nick;
-          if (base.blackCid === cid) { base.blackCid = null; base.blackNick = null; }
-        } else {
-          if (base.blackCid && base.blackCid !== cid) return;
-          base.blackCid = cid;
-          base.blackNick = me.nick;
-          if (base.whiteCid === cid) { base.whiteCid = null; base.whiteNick = null; }
-        }
-        return base;
-      });
-      if (!res.committed) return alert("Эта сторона уже занята.");
-      flipped = side === "b";
-      selected = null;
-      renderBoard();
-    }
-
-    async function claimAdminSlot(nick) {
-      const slotRef = db.ref("roleSlots/admin_1");
-      const res = await slotRef.transaction((cur) => {
-        if (!cur || cur.ownerCid === cid || !cur.online) {
-          return { role: "admin", nick, ownerCid: cid, online: true, customTitle: (cur && cur.customTitle) || null };
-        }
+      if (!roomRef) {
+        alert("Сначала введите код комнаты и нажмите «Создать / Войти».");
         return;
-      });
-      if (!res.committed) return null;
-      slotRef.child("online").onDisconnect().set(false);
-      return "admin_1";
+      }
+      try {
+        const snap = await roomRef.get();
+        let cur = snap.val();
+        if (!cur) {
+          cur = {
+            board: initialBoard(),
+            turn: "w",
+            status: "playing",
+            whiteCid: null,
+            whiteNick: null,
+            blackCid: null,
+            blackNick: null,
+            moves: [],
+            winner: null
+          };
+          if (side === "w") { cur.whiteCid = cid; cur.whiteNick = me.nick; }
+          else { cur.blackCid = cid; cur.blackNick = me.nick; }
+          await roomRef.set(cur);
+        } else {
+          const patch = {};
+          if (side === "w") {
+            if (cur.whiteCid && cur.whiteCid !== cid) return alert("Белые уже заняты другим игроком.");
+            patch.whiteCid = cid;
+            patch.whiteNick = me.nick;
+            if (cur.blackCid === cid) { patch.blackCid = null; patch.blackNick = null; }
+          } else {
+            if (cur.blackCid && cur.blackCid !== cid) return alert("Чёрные уже заняты другим игроком.");
+            patch.blackCid = cid;
+            patch.blackNick = me.nick;
+            if (cur.whiteCid === cid) { patch.whiteCid = null; patch.whiteNick = null; }
+          }
+          await roomRef.update(patch);
+        }
+        flipped = side === "b";
+        selected = null;
+        renderBoard();
+      } catch (e) {
+        alert("Ошибка подключения к Firebase (проверь Rules): " + (e.message || e));
+      }
     }
 
     function attachRoomListeners(code) {
@@ -656,6 +663,8 @@
         $("movesList").textContent = mv.slice(-12).join(" · ");
         scheduleAutoAdminHint(false);
         renderBoard();
+      }, (err) => {
+        alert("Ошибка чтения Firebase (проверь Rules): " + (err.message || err));
       });
 
       chatRef.limitToLast(50).on("value", (snap) => {
@@ -707,20 +716,16 @@
       renderBoard();
     };
 
-    $("applyRoleBtn").onclick = async () => {
+    $("applyRoleBtn").onclick = () => {
       const nick = $("nickInput").value.trim() || me.nick;
       const code = $("codeInput").value.trim();
-      let role = me.role, slotId = me.slotId;
 
-      if (code) {
-        if (code !== ADMIN_CODE) return alert("Неверный код");
-        const nextSlot = await claimAdminSlot(nick);
-        if (!nextSlot) return alert("Слот занят");
-        role = "admin";
-        slotId = nextSlot;
+      if (code && code !== ADMIN_CODE) {
+        alert("Неверный код");
+        return;
       }
 
-      me = { nick, role, slotId };
+      me = { nick, role: code === ADMIN_CODE ? "admin" : me.role };
       $("codeInput").value = "";
       $("roleBox").classList.add("hidden");
       updateMeUI();
@@ -762,8 +767,12 @@
       if (!chatRef) return alert("Сначала войдите в комнату.");
       const text = $("chatInput").value.trim();
       if (!text) return;
-      await chatRef.push({ nick: me.nick, role: me.role, text, ts: Date.now() });
-      $("chatInput").value = "";
+      try {
+        await chatRef.push({ nick: me.nick, role: me.role, text, ts: Date.now() });
+        $("chatInput").value = "";
+      } catch (e) {
+        alert("Ошибка отправки в чат: " + (e.message || e));
+      }
     }
 
     $("chatSendBtn").onclick = sendChat;
