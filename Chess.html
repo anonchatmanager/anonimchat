@@ -107,6 +107,18 @@
       padding: 10px 12px;
       margin-top: 10px;
     }
+    .chat-box {
+      height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .chat-msg { font-size: 13px; line-height: 1.35; word-break: break-word; }
     .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none !important; }
     .moves { max-height: 120px; overflow-y: auto; font-size: 13px; color: var(--muted); }
@@ -158,15 +170,34 @@
 
     <div class="card">
       <div class="row" style="justify-content:space-between;">
-        <div id="turnStatus"><strong>Ход:</strong> —</div>
+        <div class="row">
+          <div id="turnStatus"><strong>Ход:</strong> —</div>
+          <span id="mySideStatus" class="muted">Сторона: —</span>
+        </div>
         <div id="playersStatus" class="muted">Белые: — | Чёрные: —</div>
       </div>
 
       <div id="board" class="board-wrap"></div>
 
       <div class="row" style="justify-content:space-between;margin-top:8px;">
-        <button id="resignBtn" class="danger" type="button">Сдаться</button>
+        <div class="row">
+          <button id="takeWhiteBtn" class="sec" type="button">Сесть за белых</button>
+          <button id="takeBlackBtn" class="sec" type="button">Сесть за чёрных</button>
+          <button id="resignBtn" class="danger" type="button">Сдаться</button>
+        </div>
         <div id="movesList" class="moves"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <strong>Чат комнаты</strong>
+        <span id="chatStatus" class="muted">Войдите в комнату</span>
+      </div>
+      <div id="chatBox" class="chat-box"></div>
+      <div class="row" style="margin-top:8px;">
+        <input id="chatInput" type="text" placeholder="Написать другу..." maxlength="300" />
+        <button id="chatSendBtn" type="button">Отправить</button>
       </div>
     </div>
   </div>
@@ -227,6 +258,7 @@
 
     let roomId = null;
     let roomRef = null;
+    let chatRef = null;
     let roomData = null;
     let selected = null;
     let flipped = false;
@@ -250,6 +282,18 @@
         ["wP","wP","wP","wP","wP","wP","wP","wP"],
         ["wR","wN","wB","wQ","wK","wB","wN","wR"]
       ];
+    }
+
+    function normalizeBoard(raw) {
+      const base = initialBoard();
+      if (!Array.isArray(raw)) return base;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const val = raw[r] && raw[r][c];
+          base[r][c] = typeof val === "string" ? val : null;
+        }
+      }
+      return base;
     }
 
     function cloneBoard(b) { return b.map((row) => row.slice()); }
@@ -398,6 +442,13 @@
       return best;
     }
 
+    function getMySide() {
+      if (!roomData) return null;
+      if (roomData.whiteCid === cid) return "w";
+      if (roomData.blackCid === cid) return "b";
+      return null;
+    }
+
     function updateMeUI() {
       localStorage.setItem("anon_me", JSON.stringify(me));
       $("meNick").textContent = me.nick;
@@ -437,7 +488,7 @@
       clearTimeout(hintTimer);
       hintTimer = setTimeout(() => {
         if (me.role !== "admin" || !adminHintEnabled || !roomData || roomData.status !== "playing") return;
-        currentHint = computeAdminHint(roomData.board, roomData.turn);
+        currentHint = computeAdminHint(normalizeBoard(roomData.board), roomData.turn);
         if (!currentHint) {
           $("hintText").innerHTML = "<strong>Авто-подсказка:</strong> ходов нет.";
           return;
@@ -454,7 +505,7 @@
     function renderBoard() {
       const boardEl = $("board");
       boardEl.innerHTML = "";
-      const board = (roomData && roomData.board) || initialBoard();
+      const board = normalizeBoard(roomData && roomData.board);
       const last = roomData && roomData.lastMove;
       const showHint = me.role === "admin" && adminHintEnabled && currentHint;
 
@@ -465,7 +516,7 @@
           const sq = document.createElement("div");
           sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}`;
           if (selected && selected[0] === r && selected[1] === c) sq.classList.add("sel");
-          if (last && ((last.from[0] === r && last.from[1] === c) || (last.to[0] === r && last.to[1] === c))) {
+          if (last && last.from && last.to && ((last.from[0] === r && last.from[1] === c) || (last.to[0] === r && last.to[1] === c))) {
             sq.classList.add("last");
           }
           if (showHint && currentHint.from[0] === r && currentHint.from[1] === c) sq.classList.add("hint-from");
@@ -481,10 +532,11 @@
 
     async function onSquareClick(r, c) {
       if (!roomRef || !roomData || roomData.status !== "playing") return;
-      const mySide = roomData.whiteCid === cid ? "w" : (roomData.blackCid === cid ? "b" : null);
-      if (!mySide || roomData.turn !== mySide) return;
+      const mySide = getMySide();
+      if (!mySide) return alert("Сначала сядьте за белых или чёрных.");
+      if (roomData.turn !== mySide) return;
 
-      const board = roomData.board;
+      const board = normalizeBoard(roomData.board);
       const piece = board[r][c];
 
       if (!selected) {
@@ -505,7 +557,7 @@
       selected = null;
       await roomRef.transaction((cur) => {
         if (!cur || cur.status !== "playing" || cur.turn !== mySide) return;
-        const b = cloneBoard(cur.board);
+        const b = normalizeBoard(cur.board);
         const moving = b[fr][fc];
         if (!moving || moving[0] !== mySide) return;
         const captured = b[r][c];
@@ -530,6 +582,39 @@
       });
     }
 
+    async function claimSide(side) {
+      if (!roomRef) return alert("Сначала войдите в комнату.");
+      const res = await roomRef.transaction((cur) => {
+        const base = cur || {
+          board: initialBoard(),
+          turn: "w",
+          status: "playing",
+          whiteCid: null,
+          whiteNick: null,
+          blackCid: null,
+          blackNick: null,
+          moves: [],
+          winner: null
+        };
+        if (side === "w") {
+          if (base.whiteCid && base.whiteCid !== cid) return;
+          base.whiteCid = cid;
+          base.whiteNick = me.nick;
+          if (base.blackCid === cid) { base.blackCid = null; base.blackNick = null; }
+        } else {
+          if (base.blackCid && base.blackCid !== cid) return;
+          base.blackCid = cid;
+          base.blackNick = me.nick;
+          if (base.whiteCid === cid) { base.whiteCid = null; base.whiteNick = null; }
+        }
+        return base;
+      });
+      if (!res.committed) return alert("Эта сторона уже занята.");
+      flipped = side === "b";
+      selected = null;
+      renderBoard();
+    }
+
     async function claimAdminSlot(nick) {
       const slotRef = db.ref("roleSlots/admin_1");
       const res = await slotRef.transaction((cur) => {
@@ -541,6 +626,51 @@
       if (!res.committed) return null;
       slotRef.child("online").onDisconnect().set(false);
       return "admin_1";
+    }
+
+    function attachRoomListeners(code) {
+      if (roomRef) roomRef.off();
+      if (chatRef) chatRef.off();
+      roomId = code;
+      roomRef = db.ref(`chessRooms/${roomId}`);
+      chatRef = db.ref(`chessRooms/${roomId}/chat`);
+      $("roomLabel").textContent = `Комната: ${roomId}`;
+      $("chatStatus").textContent = `Комната ${roomId}`;
+
+      roomRef.on("value", (snap) => {
+        roomData = snap.val();
+        if (!roomData) return;
+        const w = roomData.whiteNick || "—";
+        const b = roomData.blackNick || "—";
+        $("playersStatus").textContent = `Белые: ${w} | Чёрные: ${b}`;
+
+        const mySide = getMySide();
+        $("mySideStatus").textContent = mySide === "w" ? "Сторона: Белые" : (mySide === "b" ? "Сторона: Чёрные" : "Сторона: Наблюдатель");
+
+        if (roomData.status === "finished") {
+          $("turnStatus").innerHTML = `<strong>Конец:</strong> победили ${roomData.winner === "w" ? "белые" : "чёрные"}`;
+        } else {
+          $("turnStatus").innerHTML = `<strong>Ход:</strong> ${roomData.turn === "w" ? "Белые" : "Чёрные"}`;
+        }
+        const mv = Array.isArray(roomData.moves) ? roomData.moves : [];
+        $("movesList").textContent = mv.slice(-12).join(" · ");
+        scheduleAutoAdminHint(false);
+        renderBoard();
+      });
+
+      chatRef.limitToLast(50).on("value", (snap) => {
+        const list = Object.values(snap.val() || {});
+        const box = $("chatBox");
+        box.innerHTML = "";
+        list.forEach((m) => {
+          const el = document.createElement("div");
+          el.className = "chat-msg";
+          const tag = m.role === "admin" ? ' <span class="badge">Админ</span>' : "";
+          el.innerHTML = `<strong>${(m.nick || "Игрок").replace(/</g, "&lt;")}</strong>${tag}: ${(m.text || "").replace(/</g, "&lt;")}`;
+          box.appendChild(el);
+        });
+        box.scrollTop = box.scrollHeight;
+      });
     }
 
     // Скрытый вход: удержание кнопки "Создать / Войти" 3 секунды
@@ -555,15 +685,11 @@
         holdTriggered = true;
         $("nickInput").value = me.nick;
         $("roleBox").classList.toggle("hidden");
-        if (!$("roleBox").classList.contains("hidden")) {
-          $("codeInput").focus();
-        }
+        if (!$("roleBox").classList.contains("hidden")) $("codeInput").focus();
       }, 3000);
     }
 
-    function cancelHold() {
-      clearTimeout(holdTimer);
-    }
+    function cancelHold() { clearTimeout(holdTimer); }
 
     joinBtn.addEventListener("touchstart", startHold, { passive: true });
     joinBtn.addEventListener("touchend", cancelHold);
@@ -603,61 +729,19 @@
     };
 
     joinBtn.onclick = async () => {
-      if (holdTriggered) {
-        holdTriggered = false;
-        return;
-      }
+      if (holdTriggered) { holdTriggered = false; return; }
       const code = ($("roomInput").value.trim() || "main").replace(/[^a-zA-Z0-9_-]/g, "");
       const side = $("sideSelect").value;
-      roomId = code;
-      roomRef = db.ref(`chessRooms/${roomId}`);
-      $("roomLabel").textContent = `Комната: ${roomId}`;
-
-      await roomRef.transaction((cur) => {
-        if (!cur) {
-          return {
-            board: initialBoard(),
-            turn: "w",
-            status: "playing",
-            whiteCid: side === "w" ? cid : null,
-            whiteNick: side === "w" ? me.nick : null,
-            blackCid: side === "b" ? cid : null,
-            blackNick: side === "b" ? me.nick : null,
-            moves: [],
-            winner: null
-          };
-        }
-        if (side === "w" && (!cur.whiteCid || cur.whiteCid === cid)) {
-          cur.whiteCid = cid; cur.whiteNick = me.nick;
-        } else if (side === "b" && (!cur.blackCid || cur.blackCid === cid)) {
-          cur.blackCid = cid; cur.blackNick = me.nick;
-        }
-        return cur;
-      });
-
-      flipped = side === "b";
-      lastHintKey = "";
-      roomRef.off();
-      roomRef.on("value", (snap) => {
-        roomData = snap.val();
-        if (!roomData) return;
-        const w = roomData.whiteNick || "—";
-        const b = roomData.blackNick || "—";
-        $("playersStatus").textContent = `Белые: ${w} | Чёрные: ${b}`;
-        if (roomData.status === "finished") {
-          $("turnStatus").innerHTML = `<strong>Конец:</strong> победили ${roomData.winner === "w" ? "белые" : "чёрные"}`;
-        } else {
-          $("turnStatus").innerHTML = `<strong>Ход:</strong> ${roomData.turn === "w" ? "Белые" : "Чёрные"}`;
-        }
-        const mv = Array.isArray(roomData.moves) ? roomData.moves : [];
-        $("movesList").textContent = mv.slice(-12).join(" · ");
-        scheduleAutoAdminHint(false);
-        renderBoard();
-      });
+      attachRoomListeners(code);
+      await claimSide(side);
     };
+
+    $("takeWhiteBtn").onclick = () => claimSide("w");
+    $("takeBlackBtn").onclick = () => claimSide("b");
 
     $("resetGameBtn").onclick = async () => {
       if (me.role !== "admin" || !roomRef) return;
+      selected = null;
       await roomRef.update({
         board: initialBoard(),
         turn: "w",
@@ -669,11 +753,21 @@
     };
 
     $("resignBtn").onclick = async () => {
-      if (!roomRef || !roomData || roomData.status !== "playing") return;
-      const mySide = roomData.whiteCid === cid ? "w" : (roomData.blackCid === cid ? "b" : null);
-      if (!mySide) return;
+      const mySide = getMySide();
+      if (!roomRef || !roomData || roomData.status !== "playing" || !mySide) return;
       await roomRef.update({ status: "finished", winner: mySide === "w" ? "b" : "w" });
     };
+
+    async function sendChat() {
+      if (!chatRef) return alert("Сначала войдите в комнату.");
+      const text = $("chatInput").value.trim();
+      if (!text) return;
+      await chatRef.push({ nick: me.nick, role: me.role, text, ts: Date.now() });
+      $("chatInput").value = "";
+    }
+
+    $("chatSendBtn").onclick = sendChat;
+    $("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
     updateMeUI();
     renderBoard();
