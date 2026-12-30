@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnonChat Chess</title>
+  <title>AnonChat Chess — Рулетка</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -99,6 +99,21 @@
       position: absolute;
       bottom: 3px;
       right: 5px;
+      z-index: 3;
+    }
+    /* Подсветка доступных ходов выбранной фигуры */
+    .sq.move-dot::before {
+      content: "";
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(79, 124, 255, 0.72);
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .sq.move-cap {
+      box-shadow: inset 0 0 0 4px rgba(255, 92, 108, 0.85);
     }
     .hint-box {
       border: 1px solid rgba(46, 204, 113, 0.5);
@@ -108,7 +123,7 @@
       margin-top: 10px;
     }
     .chat-box {
-      height: 210px;
+      height: 200px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -122,6 +137,13 @@
     .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none !important; }
     .moves { max-height: 120px; overflow-y: auto; font-size: 13px; color: var(--muted); }
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -134,6 +156,7 @@
           <span id="roomLabel" class="muted">Комната: —</span>
         </div>
         <div class="row">
+          <span id="searchStatus" class="status-pill">Не в поиске</span>
           <button id="flipBtn" class="sec" type="button">Перевернуть</button>
         </div>
       </div>
@@ -145,12 +168,9 @@
       </div>
 
       <div class="row" style="margin-top:10px;">
-        <input id="roomInput" type="text" placeholder="Код комнаты (например: room1)" maxlength="24" />
-        <select id="sideSelect">
-          <option value="w">Белые</option>
-          <option value="b">Чёрные</option>
-        </select>
-        <button id="joinRoomBtn" type="button">Создать / Войти</button>
+        <button id="searchBtn" type="button" style="flex:1; min-width:170px;">Найти соперника</button>
+        <button id="cancelSearchBtn" class="danger hidden" type="button">Отмена</button>
+        <button id="nextBtn" class="sec hidden" type="button">Следующий соперник</button>
       </div>
     </div>
 
@@ -180,23 +200,19 @@
       <div id="board" class="board-wrap"></div>
 
       <div class="row" style="justify-content:space-between;margin-top:8px;">
-        <div class="row">
-          <button id="takeWhiteBtn" class="sec" type="button">Сесть за белых</button>
-          <button id="takeBlackBtn" class="sec" type="button">Сесть за чёрных</button>
-          <button id="resignBtn" class="danger" type="button">Сдаться</button>
-        </div>
+        <button id="resignBtn" class="danger" type="button">Сдаться</button>
         <div id="movesList" class="moves"></div>
       </div>
     </div>
 
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-        <strong>Чат комнаты</strong>
-        <span id="chatStatus" class="muted">Войдите в комнату</span>
+        <strong>Чат партии</strong>
+        <span id="chatStatus" class="muted">Найдите соперника</span>
       </div>
       <div id="chatBox" class="chat-box"></div>
       <div class="row" style="margin-top:8px;">
-        <input id="chatInput" type="text" placeholder="Написать другу..." maxlength="300" />
+        <input id="chatInput" type="text" placeholder="Написать сопернику..." maxlength="300" />
         <button id="chatSendBtn" type="button">Отправить</button>
       </div>
     </div>
@@ -266,6 +282,8 @@
     let currentHint = null;
     let lastHintKey = "";
     let hintTimer = null;
+    let searching = false;
+    let matchRef = null;
 
     const $ = (id) => document.getElementById(id);
     const files = ["a","b","c","d","e","f","g","h"];
@@ -453,7 +471,7 @@
     function updateMeUI() {
       localStorage.setItem("anon_me", JSON.stringify(me));
       $("meNick").textContent = me.nick;
-      $("meRoleBadge").textContent = me.role === "admin" ? "Админ" : "Участник";
+      $("meRoleBadge").textContent = me.role === "admin" ? "Админ" : "Игрок";
       const isAdmin = me.role === "admin";
       $("adminPanel").classList.toggle("hidden", !isAdmin);
       if (!isAdmin) {
@@ -475,7 +493,7 @@
       if (!roomData || roomData.status !== "playing") {
         currentHint = null;
         lastHintKey = "";
-        $("hintText").innerHTML = "<strong>Авто-подсказка:</strong> войдите в комнату, чтобы видеть лучший ход.";
+        $("hintText").innerHTML = "<strong>Авто-подсказка:</strong> найдите соперника, чтобы видеть лучший ход.";
         $("hintMeta").textContent = "";
         return;
       }
@@ -510,6 +528,15 @@
       const last = roomData && roomData.lastMove;
       const showHint = me.role === "admin" && adminHintEnabled && currentHint;
 
+      // Собираем все возможные ходы для выбранной фигуры
+      const legalTargets = new Map();
+      if (selected) {
+        const moves = getPseudoMoves(board, selected[0], selected[1]);
+        for (const [nr, nc] of moves) {
+          legalTargets.set(`${nr}_${nc}`, Boolean(board[nr][nc]));
+        }
+      }
+
       for (let vr = 0; vr < 8; vr++) {
         for (let vc = 0; vc < 8; vc++) {
           const r = flipped ? 7 - vr : vr;
@@ -523,6 +550,11 @@
           if (showHint && currentHint.from[0] === r && currentHint.from[1] === c) sq.classList.add("hint-from");
           if (showHint && currentHint.to[0] === r && currentHint.to[1] === c) sq.classList.add("hint-to");
 
+          const k = `${r}_${c}`;
+          if (legalTargets.has(k)) {
+            sq.classList.add(legalTargets.get(k) ? "move-cap" : "move-dot");
+          }
+
           const p = board[r][c];
           if (p) sq.textContent = GLYPHS[p] || "";
           sq.onclick = () => onSquareClick(r, c);
@@ -533,18 +565,33 @@
 
     async function onSquareClick(r, c) {
       if (!roomRef || !roomData || roomData.status !== "playing") {
-        alert("Сначала введите код комнаты и нажмите «Создать / Войти».");
+        // Даже вне партии можно кликать по фигурам, чтобы посмотреть как они ходят
+        const board = normalizeBoard(roomData && roomData.board);
+        const piece = board[r][c];
+        if (selected && selected[0] === r && selected[1] === c) {
+          selected = null;
+        } else if (piece) {
+          selected = [r, c];
+        } else {
+          selected = null;
+        }
+        renderBoard();
         return;
       }
-      const mySide = getMySide();
-      if (!mySide) {
-        alert("Сначала нажмите «Сесть за белых» или «Сесть за чёрных».");
-        return;
-      }
-      if (roomData.turn !== mySide) return;
 
+      const mySide = getMySide();
+      if (!mySide) return;
       const board = normalizeBoard(roomData.board);
       const piece = board[r][c];
+
+      // Если не твой ход — просто показываем куда может пойти своя фигура, но не даём ходить
+      if (roomData.turn !== mySide) {
+        if (selected && selected[0] === r && selected[1] === c) selected = null;
+        else if (piece && piece[0] === mySide) selected = [r, c];
+        else selected = null;
+        renderBoard();
+        return;
+      }
 
       if (!selected) {
         if (piece && piece[0] === mySide) { selected = [r, c]; renderBoard(); }
@@ -589,52 +636,6 @@
       }
     }
 
-    async function claimSide(side) {
-      if (!roomRef) {
-        alert("Сначала введите код комнаты и нажмите «Создать / Войти».");
-        return;
-      }
-      try {
-        const snap = await roomRef.get();
-        let cur = snap.val();
-        if (!cur) {
-          cur = {
-            board: initialBoard(),
-            turn: "w",
-            status: "playing",
-            whiteCid: null,
-            whiteNick: null,
-            blackCid: null,
-            blackNick: null,
-            moves: [],
-            winner: null
-          };
-          if (side === "w") { cur.whiteCid = cid; cur.whiteNick = me.nick; }
-          else { cur.blackCid = cid; cur.blackNick = me.nick; }
-          await roomRef.set(cur);
-        } else {
-          const patch = {};
-          if (side === "w") {
-            if (cur.whiteCid && cur.whiteCid !== cid) return alert("Белые уже заняты другим игроком.");
-            patch.whiteCid = cid;
-            patch.whiteNick = me.nick;
-            if (cur.blackCid === cid) { patch.blackCid = null; patch.blackNick = null; }
-          } else {
-            if (cur.blackCid && cur.blackCid !== cid) return alert("Чёрные уже заняты другим игроком.");
-            patch.blackCid = cid;
-            patch.blackNick = me.nick;
-            if (cur.whiteCid === cid) { patch.whiteCid = null; patch.whiteNick = null; }
-          }
-          await roomRef.update(patch);
-        }
-        flipped = side === "b";
-        selected = null;
-        renderBoard();
-      } catch (e) {
-        alert("Ошибка подключения к Firebase (проверь Rules): " + (e.message || e));
-      }
-    }
-
     function attachRoomListeners(code) {
       if (roomRef) roomRef.off();
       if (chatRef) chatRef.off();
@@ -642,7 +643,8 @@
       roomRef = db.ref(`chessRooms/${roomId}`);
       chatRef = db.ref(`chessRooms/${roomId}/chat`);
       $("roomLabel").textContent = `Комната: ${roomId}`;
-      $("chatStatus").textContent = `Комната ${roomId}`;
+      $("chatStatus").textContent = "Соперник найден";
+      $("nextBtn").classList.remove("hidden");
 
       roomRef.on("value", (snap) => {
         roomData = snap.val();
@@ -652,7 +654,9 @@
         $("playersStatus").textContent = `Белые: ${w} | Чёрные: ${b}`;
 
         const mySide = getMySide();
-        $("mySideStatus").textContent = mySide === "w" ? "Сторона: Белые" : (mySide === "b" ? "Сторона: Чёрные" : "Сторона: Наблюдатель");
+        if (mySide === "w") { flipped = false; $("mySideStatus").textContent = "Сторона: Белые"; }
+        else if (mySide === "b") { flipped = true; $("mySideStatus").textContent = "Сторона: Чёрные"; }
+        else { $("mySideStatus").textContent = "Сторона: —"; }
 
         if (roomData.status === "finished") {
           $("turnStatus").innerHTML = `<strong>Конец:</strong> победили ${roomData.winner === "w" ? "белые" : "чёрные"}`;
@@ -663,8 +667,6 @@
         $("movesList").textContent = mv.slice(-12).join(" · ");
         scheduleAutoAdminHint(false);
         renderBoard();
-      }, (err) => {
-        alert("Ошибка чтения Firebase (проверь Rules): " + (err.message || err));
       });
 
       chatRef.limitToLast(50).on("value", (snap) => {
@@ -682,8 +684,91 @@
       });
     }
 
-    // Скрытый вход: удержание кнопки "Создать / Войти" 3 секунды
-    const joinBtn = $("joinRoomBtn");
+    async function stopSearch() {
+      searching = false;
+      $("cancelSearchBtn").classList.add("hidden");
+      $("searchBtn").classList.remove("hidden");
+      if (matchRef) { matchRef.off(); matchRef = null; }
+      try { await db.ref(`chessQueue/${cid}`).remove(); } catch (_) {}
+    }
+
+    async function startRandomSearch() {
+      if (searching) return;
+      await stopSearch();
+      searching = true;
+      selected = null;
+      lastHintKey = "";
+      currentHint = null;
+      $("searchStatus").textContent = "Поиск соперника...";
+      $("searchBtn").classList.add("hidden");
+      $("cancelSearchBtn").classList.remove("hidden");
+      $("nextBtn").classList.add("hidden");
+
+      try {
+        const qSnap = await db.ref("chessQueue").get();
+        const queue = qSnap.val() || {};
+        const candidates = Object.entries(queue).filter(([id, val]) => id !== cid && val && (Date.now() - (val.ts || 0) < 120000));
+
+        if (candidates.length > 0) {
+          const [otherCid, otherData] = candidates[Math.floor(Math.random() * candidates.length)];
+          const newRoomId = "r_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          const iAmWhite = Math.random() < 0.5;
+
+          await db.ref(`chessRooms/${newRoomId}`).set({
+            board: initialBoard(),
+            turn: "w",
+            status: "playing",
+            whiteCid: iAmWhite ? cid : otherCid,
+            whiteNick: iAmWhite ? me.nick : (otherData.nick || "Соперник"),
+            blackCid: iAmWhite ? otherCid : cid,
+            blackNick: iAmWhite ? (otherData.nick || "Соперник") : me.nick,
+            moves: [],
+            winner: null
+          });
+
+          await db.ref(`chessQueue/${otherCid}`).remove();
+          await db.ref(`chessMatches/${otherCid}`).set({ roomId: newRoomId, ts: Date.now() });
+          await db.ref(`chessMatches/${cid}`).remove();
+
+          searching = false;
+          $("cancelSearchBtn").classList.add("hidden");
+          $("searchBtn").classList.remove("hidden");
+          $("searchStatus").textContent = "В игре";
+          attachRoomListeners(newRoomId);
+          return;
+        }
+
+        // Если очередь пуста — встаём в ожидание
+        const myQRef = db.ref(`chessQueue/${cid}`);
+        await myQRef.set({ nick: me.nick, ts: Date.now() });
+        myQRef.onDisconnect().remove();
+
+        matchRef = db.ref(`chessMatches/${cid}`);
+        matchRef.off();
+        matchRef.on("value", async (snap) => {
+          const m = snap.val();
+          if (!m || !m.roomId) return;
+          matchRef.off();
+          matchRef = null;
+          await db.ref(`chessMatches/${cid}`).remove();
+          await db.ref(`chessQueue/${cid}`).remove();
+          searching = false;
+          $("cancelSearchBtn").classList.add("hidden");
+          $("searchBtn").classList.remove("hidden");
+          $("searchStatus").textContent = "В игре";
+          attachRoomListeners(m.roomId);
+        });
+      } catch (e) {
+        searching = false;
+        $("cancelSearchBtn").classList.add("hidden");
+        $("searchBtn").classList.remove("hidden");
+        $("searchStatus").textContent = "Ошибка поиска";
+        alert("Ошибка Firebase (проверь Rules): " + (e.message || e));
+      }
+    }
+
+    // Скрытый вход админа: удержание кнопки "Найти соперника" 3 секунды
+    const searchBtn = $("searchBtn");
     let holdTimer = null;
     let holdTriggered = false;
 
@@ -700,13 +785,35 @@
 
     function cancelHold() { clearTimeout(holdTimer); }
 
-    joinBtn.addEventListener("touchstart", startHold, { passive: true });
-    joinBtn.addEventListener("touchend", cancelHold);
-    joinBtn.addEventListener("touchcancel", cancelHold);
-    joinBtn.addEventListener("mousedown", startHold);
-    joinBtn.addEventListener("mouseup", cancelHold);
-    joinBtn.addEventListener("mouseleave", cancelHold);
-    joinBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+    searchBtn.addEventListener("touchstart", startHold, { passive: true });
+    searchBtn.addEventListener("touchend", cancelHold);
+    searchBtn.addEventListener("touchcancel", cancelHold);
+    searchBtn.addEventListener("mousedown", startHold);
+    searchBtn.addEventListener("mouseup", cancelHold);
+    searchBtn.addEventListener("mouseleave", cancelHold);
+    searchBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    searchBtn.onclick = () => {
+      if (holdTriggered) { holdTriggered = false; return; }
+      startRandomSearch();
+    };
+
+    $("cancelSearchBtn").onclick = async () => {
+      await stopSearch();
+      $("searchStatus").textContent = "Не в поиске";
+    };
+
+    $("nextBtn").onclick = async () => {
+      if (roomRef) roomRef.off();
+      if (chatRef) chatRef.off();
+      roomId = null;
+      roomRef = null;
+      chatRef = null;
+      roomData = null;
+      $("chatBox").innerHTML = "";
+      $("roomLabel").textContent = "Комната: —";
+      startRandomSearch();
+    };
 
     $("flipBtn").onclick = () => { flipped = !flipped; renderBoard(); };
     $("toggleHintBtn").onclick = () => {
@@ -733,17 +840,6 @@
       renderBoard();
     };
 
-    joinBtn.onclick = async () => {
-      if (holdTriggered) { holdTriggered = false; return; }
-      const code = ($("roomInput").value.trim() || "main").replace(/[^a-zA-Z0-9_-]/g, "");
-      const side = $("sideSelect").value;
-      attachRoomListeners(code);
-      await claimSide(side);
-    };
-
-    $("takeWhiteBtn").onclick = () => claimSide("w");
-    $("takeBlackBtn").onclick = () => claimSide("b");
-
     $("resetGameBtn").onclick = async () => {
       if (me.role !== "admin" || !roomRef) return;
       selected = null;
@@ -764,7 +860,7 @@
     };
 
     async function sendChat() {
-      if (!chatRef) return alert("Сначала войдите в комнату.");
+      if (!chatRef) return alert("Сначала найдите соперника.");
       const text = $("chatInput").value.trim();
       if (!text) return;
       try {
