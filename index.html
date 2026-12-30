@@ -43,12 +43,7 @@
       color: var(--text);
     }
     input { flex: 1; min-width: 130px; }
-    button {
-      cursor: pointer;
-      background: var(--accent);
-      border: none;
-      font-weight: 600;
-    }
+    button { cursor: pointer; background: var(--accent); border: none; font-weight: 600; }
     button.secondary { background: var(--panel-2); border: 1px solid var(--border); }
     button.gift-btn { background: linear-gradient(135deg, #ff5ca8, #8b5cf6); }
     button.danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
@@ -137,7 +132,7 @@
 
       <div id="roleCodeBox" class="row hidden" style="margin-top:12px;">
         <input id="nickInput" type="text" placeholder="Ник" maxlength="24" />
-        <input id="codeInput" type="password" placeholder="Код роли (2300 / 1606 / 1678 / 1699)" maxlength="12" />
+        <input id="codeInput" type="password" placeholder="Код (2300 / 1606 / 1678 / 1699)" maxlength="12" />
         <button id="applyRoleBtn" type="button">Применить</button>
       </div>
 
@@ -151,7 +146,7 @@
     </div>
 
     <div id="adminPanel" class="card hidden">
-      <h3 style="margin:0 0 8px;">Управление званиями (только админ)</h3>
+      <h3 style="margin:0 0 8px;">Звания слотов</h3>
       <div id="adminRolesList"></div>
     </div>
 
@@ -170,27 +165,10 @@
     firebase.initializeApp({ databaseURL: "https://anonim-51fae-default-rtdb.firebaseio.com" });
     const db = firebase.database();
 
-    const ROLE_CODES = {
-      "2300": "admin",
-      "1606": "mod",
-      "1678": "ademka",
-      "1699": "vip"
-    };
-
-    const ROLE_LIMITS = {
-      admin: 1,
-      mod: 3,
-      ademka: 1,
-      vip: 1
-    };
-
-    const DEFAULT_TITLES = {
-      user: "Участник",
-      admin: "Админ",
-      mod: "Модер",
-      ademka: "Адемка",
-      vip: "VIP"
-    };
+    const ROLE_CODES = { "2300": "admin", "1606": "mod", "1678": "ademka", "1699": "vip" };
+    const ROLE_LIMITS = { admin: 1, mod: 3, ademka: 1, vip: 1 };
+    const DEFAULT_TITLES = { user: "Участник", admin: "Админ", mod: "Модер", ademka: "Адемка", vip: "VIP" };
+    const ADEMKA_SHARE = 0.2;
 
     const GIFTS = [
       { id: "rose", emoji: "🌹", name: "Роза", price: 50 },
@@ -215,35 +193,26 @@
       coins: 1000
     };
     if (typeof me.coins !== "number") me.coins = 1000;
-    if (!ROLE_LIMITS[me.role]) {
-      me.role = "user";
-      me.slotId = null;
-    }
+    if (!ROLE_LIMITS[me.role]) { me.role = "user"; me.slotId = null; }
     localStorage.setItem("anon_me", JSON.stringify(me));
 
     let latestSlots = {};
     let latestMessages = [];
     const $ = (id) => document.getElementById(id);
 
-    function saveMe() {
-      localStorage.setItem("anon_me", JSON.stringify(me));
-    }
+    function saveMe() { localStorage.setItem("anon_me", JSON.stringify(me)); }
 
-    function getAllConfiguredSlotIds() {
-      const ids = [];
-      Object.entries(ROLE_LIMITS).forEach(([role, limit]) => {
-        for (let i = 1; i <= limit; i++) {
-          ids.push(`${role}_${i}`);
-        }
+    function getAllSlotIds() {
+      const out = [];
+      Object.entries(ROLE_LIMITS).forEach(([role, n]) => {
+        for (let i = 1; i <= n; i++) out.push(`${role}_${i}`);
       });
-      return ids;
+      return out;
     }
 
     function getSlotTitle(slotId, slots = latestSlots) {
       const slot = slotId && slots ? slots[slotId] : null;
-      if (slot && typeof slot.customTitle === "string" && slot.customTitle.trim()) {
-        return slot.customTitle.trim();
-      }
+      if (slot && typeof slot.customTitle === "string" && slot.customTitle.trim()) return slot.customTitle.trim();
       const roleKey = (slot && slot.role) || (slotId ? slotId.split("_")[0] : "user");
       return DEFAULT_TITLES[roleKey] || DEFAULT_TITLES.user;
     }
@@ -269,18 +238,41 @@
       });
     }
 
-    async function sendGift(gift) {
-      if (me.coins < gift.price) {
-        alert("Недостаточно монет! Нажми «+500 🪙 тест».");
-        return;
+    async function payAdemkaCommission(gift, giftRefKey) {
+      const regSnap = await db.ref("ademkaRegistry").get();
+      const registry = regSnap.val() || {};
+      const activeAdemkas = Object.entries(registry).filter(([, v]) => v && v.active !== false);
+      if (!activeAdemkas.length) return;
+
+      const commission = Math.max(1, Math.round(gift.price * ADEMKA_SHARE));
+      const perUser = Math.max(1, Math.floor(commission / activeAdemkas.length));
+
+      for (const [cid, info] of activeAdemkas) {
+        await db.ref(`ademkaUsers/${cid}/balance`).transaction((cur) => (Number(cur) || 0) + perUser);
+        await db.ref("ademkaPayouts").push({
+          cid,
+          nick: info.nick || "Адемка",
+          giftId: gift.id,
+          giftName: gift.name,
+          giftPrice: gift.price,
+          rate: ADEMKA_SHARE,
+          amount: perUser,
+          fromNick: me.nick,
+          giftKey: giftRefKey,
+          ts: Date.now()
+        });
       }
+    }
+
+    async function sendGift(gift) {
+      if (me.coins < gift.price) return alert("Недостаточно монет.");
       const toNick = $("giftToInput").value.trim() || "всем";
       me.coins -= gift.price;
       if (gift.price >= 1500) me.millionaire = true;
       saveMe();
       applyProfileUI();
 
-      await db.ref("messages").push({
+      const msgRef = await db.ref("messages").push({
         type: "gift",
         nick: me.nick,
         role: me.role,
@@ -288,19 +280,20 @@
         millionaire: Boolean(me.millionaire || me.role === "admin" || me.role === "vip"),
         giftEmoji: gift.emoji,
         giftName: gift.name,
+        giftPrice: gift.price,
         giftTo: toNick,
         ts: Date.now()
       });
+
+      await payAdemkaCommission(gift, msgRef.key);
       $("giftBox").classList.add("hidden");
     }
 
     function renderAdminRoles(slots) {
       const box = $("adminRolesList");
       if (me.role !== "admin") { box.innerHTML = ""; return; }
-
-      const ids = getAllConfiguredSlotIds();
       box.innerHTML = "";
-      ids.forEach((slotId) => {
+      getAllSlotIds().forEach((slotId) => {
         const roleKey = slotId.split("_")[0];
         const s = (slots && slots[slotId]) || { role: roleKey, online: false, nick: "" };
         const row = document.createElement("div");
@@ -308,23 +301,19 @@
         row.style.marginBottom = "8px";
 
         const label = document.createElement("span");
-        label.style.minWidth = "190px";
-        label.innerHTML = `<span class="dot ${s.online ? "on" : ""}"></span> <strong>${slotId}</strong> <span class="muted">(${s.nick || "свободно"})</span>`;
+        label.style.minWidth = "180px";
+        label.innerHTML = `<span class="dot ${s.online ? "on" : ""}"></span> <strong>${slotId}</strong> <span class="muted">(${s.nick || "—"})</span>`;
 
         const input = document.createElement("input");
         input.value = s.customTitle || "";
-        input.placeholder = DEFAULT_TITLES[roleKey] || "Имя роли";
+        input.placeholder = DEFAULT_TITLES[roleKey];
         input.maxLength = 32;
 
         const saveBtn = document.createElement("button");
         saveBtn.type = "button";
         saveBtn.textContent = "Сохранить";
         saveBtn.onclick = () => {
-          if (me.role !== "admin") return;
-          db.ref(`roleSlots/${slotId}`).update({
-            role: roleKey,
-            customTitle: input.value.trim() || null
-          });
+          if (me.role === "admin") db.ref(`roleSlots/${slotId}`).update({ role: roleKey, customTitle: input.value.trim() || null });
         };
 
         const clearBtn = document.createElement("button");
@@ -332,8 +321,7 @@
         clearBtn.className = "danger";
         clearBtn.textContent = "Сброс";
         clearBtn.onclick = () => {
-          if (me.role !== "admin") return;
-          db.ref(`roleSlots/${slotId}/customTitle`).set(null);
+          if (me.role === "admin") db.ref(`roleSlots/${slotId}/customTitle`).set(null);
         };
 
         row.append(label, input, saveBtn, clearBtn);
@@ -341,73 +329,56 @@
       });
     }
 
-    async function claimRoleSlot(role) {
+    async function claimRoleSlot(role, nick) {
       const limit = ROLE_LIMITS[role] || 1;
-      const snap = await db.ref("roleSlots").get();
-      const slots = snap.val() || {};
-
       for (let i = 1; i <= limit; i++) {
-        const id = `${role}_${i}`;
-        const data = slots[id];
-        if (data && data.ownerCid === clientId) return id;
-      }
-      for (let i = 1; i <= limit; i++) {
-        const id = `${role}_${i}`;
-        const cur = slots[id];
-        if (!cur || !cur.online || cur.ownerCid === clientId) return id;
+        const slotId = `${role}_${i}`;
+        const slotRef = db.ref(`roleSlots/${slotId}`);
+        const res = await slotRef.transaction((cur) => {
+          if (!cur || cur.ownerCid === clientId || !cur.online) {
+            return {
+              role,
+              nick,
+              ownerCid: clientId,
+              online: true,
+              customTitle: (cur && cur.customTitle) || null
+            };
+          }
+          return;
+        });
+        if (res.committed) {
+          slotRef.child("online").onDisconnect().set(false);
+          if (role === "ademka") {
+            await db.ref(`ademkaRegistry/${clientId}`).update({ nick, active: true, slotId, updatedAt: Date.now() });
+          }
+          return slotId;
+        }
       }
       return null;
     }
 
-    $("toggleCodeBox").onclick = () => {
-      $("roleCodeBox").classList.toggle("hidden");
-      $("giftBox").classList.add("hidden");
-      $("nickInput").value = me.nick;
-    };
-
-    $("toggleGiftBox").onclick = () => {
-      $("giftBox").classList.toggle("hidden");
-      $("roleCodeBox").classList.add("hidden");
-    };
-
-    $("bonusBtn").onclick = () => {
-      me.coins += 500;
-      saveMe();
-      applyProfileUI();
-    };
+    $("toggleCodeBox").onclick = () => { $("roleCodeBox").classList.toggle("hidden"); $("giftBox").classList.add("hidden"); $("nickInput").value = me.nick; };
+    $("toggleGiftBox").onclick = () => { $("giftBox").classList.toggle("hidden"); $("roleCodeBox").classList.add("hidden"); };
+    $("bonusBtn").onclick = () => { me.coins += 500; saveMe(); applyProfileUI(); };
 
     $("applyRoleBtn").onclick = async () => {
       const nick = $("nickInput").value.trim() || me.nick;
       const code = $("codeInput").value.trim();
-
-      let role = me.role;
-      let slotId = me.slotId;
+      let role = me.role, slotId = me.slotId;
 
       if (code) {
         const nextRole = ROLE_CODES[code];
-        if (!nextRole) return alert("Неверный код роли");
-        const nextSlot = await claimRoleSlot(nextRole);
-        if (!nextSlot) return alert("Все слоты для этой роли заняты");
-
+        if (!nextRole) return alert("Неверный код");
+        const nextSlot = await claimRoleSlot(nextRole, nick);
+        if (!nextSlot) return alert("Слоты заняты");
         role = nextRole;
         slotId = nextSlot;
-        const slotRef = db.ref(`roleSlots/${slotId}`);
-        const prev = (await slotRef.get()).val() || {};
-        await slotRef.update({
-          role,
-          nick,
-          ownerCid: clientId,
-          online: true,
-          customTitle: prev.customTitle || null
-        });
-        slotRef.child("online").onDisconnect().set(false);
       } else if (slotId) {
         await db.ref(`roleSlots/${slotId}/nick`).set(nick);
+        if (role === "ademka") await db.ref(`ademkaRegistry/${clientId}/nick`).set(nick);
       }
 
-      me.nick = nick;
-      me.role = role;
-      me.slotId = slotId;
+      me.nick = nick; me.role = role; me.slotId = slotId;
       me.millionaire = Boolean(me.millionaire || role === "admin" || role === "vip");
       saveMe();
       $("codeInput").value = "";
@@ -431,9 +402,7 @@
       $("msgInput").value = "";
     };
 
-    $("msgInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") $("sendBtn").click();
-    });
+    $("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("sendBtn").click(); });
 
     function renderMessages(list) {
       const box = $("messages");
@@ -442,40 +411,32 @@
         const el = document.createElement("div");
         el.className = "msg" + (m.millionaire ? " frame-millionaire" : "") + (m.type === "gift" ? " gift-msg" : "");
         const title = m.slotId ? getSlotTitle(m.slotId, latestSlots) : (DEFAULT_TITLES[m.role] || DEFAULT_TITLES.user);
-
         const head = document.createElement("div");
         head.className = "msg-head";
-        const nick = document.createElement("strong");
-        nick.textContent = m.nick || "Аноним";
-        const badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = title;
+        const nick = document.createElement("strong"); nick.textContent = m.nick || "Аноним";
+        const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = title;
         head.append(nick, badge);
-
         const body = document.createElement("div");
-        if (m.type === "gift") {
-          body.textContent = `${m.giftEmoji || "🎁"} Подарил(а) «${m.giftName || "Подарок"}» для ${m.giftTo || "всех"}!`;
-        } else {
-          body.textContent = m.text || "";
-        }
-
+        body.textContent = m.type === "gift" ? `${m.giftEmoji || "🎁"} Подарил(а) «${m.giftName}» для ${m.giftTo}!` : (m.text || "");
         el.append(head, body);
         box.appendChild(el);
       });
       box.scrollTop = box.scrollHeight;
     }
 
-    db.ref("roleSlots").on("value", (snap) => {
-      latestSlots = snap.val() || {};
-      applyProfileUI();
-      renderAdminRoles(latestSlots);
-      renderMessages(latestMessages);
-    });
+    db.ref("roleSlots").on("value", (snap) => { latestSlots = snap.val() || {}; applyProfileUI(); renderAdminRoles(latestSlots); renderMessages(latestMessages); });
+    db.ref("messages").limitToLast(60).on("value", (snap) => { latestMessages = Object.values(snap.val() || {}); renderMessages(latestMessages); });
 
-    db.ref("messages").limitToLast(60).on("value", (snap) => {
-      latestMessages = Object.values(snap.val() || {});
-      renderMessages(latestMessages);
-    });
+    if (me.role === "ademka") {
+      db.ref(`ademkaUsers/${clientId}/balance`).on("value", (snap) => {
+        const bal = Number(snap.val()) || 0;
+        if (bal > 0) {
+          me.coins = Math.max(me.coins, bal);
+          saveMe();
+          applyProfileUI();
+        }
+      });
+    }
 
     if (me.slotId) {
       const slotRef = db.ref(`roleSlots/${me.slotId}`);
