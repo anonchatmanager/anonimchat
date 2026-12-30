@@ -161,6 +161,7 @@
     }
     .chat-msg { font-size: 13px; line-height: 1.35; word-break: break-word; }
     .muted { color: var(--muted); font-size: 12px; }
+    .err-text { color: var(--danger); font-size: 12px; margin-top: 8px; word-break: break-word; }
     .hidden { display: none !important; }
     .moves { max-height: 120px; overflow-y: auto; font-size: 13px; color: var(--muted); }
   </style>
@@ -186,17 +187,16 @@
       </div>
     </div>
 
-    <!-- Меню без доски -->
     <div id="lobbyView" class="card lobby-center">
       <h2 style="margin:0 0 6px;">Шахматная рулетка</h2>
-      <div id="lobbyStatus" class="muted" style="margin-bottom:18px;">Нажмите «Поиск», чтобы найти соперника</div>
+      <div id="lobbyStatus" class="muted" style="margin-bottom:18px;">Подключение к базе...</div>
       <div class="row" style="justify-content:center;">
         <button id="searchBtn" class="search-big" type="button">Поиск</button>
         <button id="cancelSearchBtn" class="danger hidden" type="button">Отмена</button>
       </div>
+      <div id="diagError" class="err-text hidden"></div>
     </div>
 
-    <!-- Появляется только после нахождения соперника -->
     <div id="gameView" class="hidden">
       <div id="adminPanel" class="card hidden">
         <div class="row" style="justify-content:space-between;">
@@ -250,6 +250,28 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
+    const $ = (id) => document.getElementById(id);
+
+    function showError(msg) {
+      const box = $("diagError");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function clearError() {
+      const box = $("diagError");
+      box.textContent = "";
+      box.classList.add("hidden");
+    }
+
+    window.addEventListener("error", (e) => {
+      showError("Ошибка JS: " + (e.message || "неизвестно"));
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      const reason = e.reason && (e.reason.message || e.reason.code || String(e.reason));
+      showError("Ошибка сети/Firebase: " + (reason || "неизвестно"));
+    });
+
     firebase.initializeApp({ databaseURL: "https://anonim-51fae-default-rtdb.firebaseio.com" });
     const db = firebase.database();
 
@@ -314,7 +336,6 @@
     let searching = false;
     let matchRef = null;
 
-    const $ = (id) => document.getElementById(id);
     const files = ["a","b","c","d","e","f","g","h"];
     const toAlg = (r, c) => `${files[c]}${8 - r}`;
 
@@ -651,7 +672,7 @@
           winner
         });
       } catch (e) {
-        alert("Ошибка записи хода: " + (e.message || e));
+        showError("Ошибка записи хода: " + (e.message || e));
       }
     }
 
@@ -685,7 +706,7 @@
         $("movesList").textContent = mv.slice(-12).join(" · ");
         scheduleAutoAdminHint(false);
         renderBoard();
-      });
+      }, (err) => showError("Ошибка чтения комнаты: " + err.message));
 
       chatRef.limitToLast(50).on("value", (snap) => {
         const list = Object.values(snap.val() || {});
@@ -702,16 +723,25 @@
       });
     }
 
-    // Онлайн игроков в реальном времени
     const presenceRef = db.ref(`chessPresence/${cid}`);
-    presenceRef.set({ nick: me.nick, ts: Date.now() });
+    presenceRef.set({ nick: me.nick, ts: Date.now() }).catch((e) => showError("Presence: " + e.message));
     presenceRef.onDisconnect().remove();
+
+    db.ref(".info/connected").on("value", (snap) => {
+      if (!roomId && !searching) {
+        $("lobbyStatus").textContent = snap.val()
+          ? "Нажмите «Поиск», чтобы найти соперника"
+          : "Нет связи с Firebase";
+      }
+    });
+
     db.ref("chessPresence").on("value", (snap) => {
       const val = snap.val() || {};
       const now = Date.now();
       const active = Object.values(val).filter((p) => p && now - (p.ts || 0) < 90000);
       $("onlineCount").textContent = String(active.length);
-    });
+    }, (err) => showError("Онлайн: " + err.message));
+
     setInterval(() => {
       presenceRef.set({ nick: me.nick, ts: Date.now() }).catch(() => {});
     }, 25000);
@@ -727,6 +757,7 @@
 
     async function startRandomSearch() {
       if (searching) return;
+      clearError();
       await stopSearch();
       searching = true;
       selected = null;
@@ -786,16 +817,16 @@
           $("cancelSearchBtn").classList.add("hidden");
           $("searchBtn").classList.remove("hidden");
           attachRoomListeners(m.roomId);
-        });
+        }, (err) => showError("Матч: " + err.message));
       } catch (e) {
         searching = false;
         $("cancelSearchBtn").classList.add("hidden");
         $("searchBtn").classList.remove("hidden");
-        $("lobbyStatus").textContent = "Ошибка поиска (проверь Firebase Rules)";
+        $("lobbyStatus").textContent = "Ошибка поиска";
+        showError("Firebase Rules/сеть: " + (e.message || e));
       }
     }
 
-    // Скрытый вход админа: удержание кнопки "Поиск" 3 секунды
     const searchBtn = $("searchBtn");
     let holdTimer = null;
     let holdTriggered = false;
