@@ -132,7 +132,7 @@
 
       <div id="roleCodeBox" class="row hidden" style="margin-top:12px;">
         <input id="nickInput" type="text" placeholder="Ник" maxlength="24" />
-        <input id="codeInput" type="password" placeholder="Код (2300 / 1606 / 1678 / 1699)" maxlength="12" />
+        <input id="codeInput" type="password" placeholder="Код (1600 / 1700 / 1678)" maxlength="12" />
         <button id="applyRoleBtn" type="button">Применить</button>
       </div>
 
@@ -165,9 +165,9 @@
     firebase.initializeApp({ databaseURL: "https://anonim-51fae-default-rtdb.firebaseio.com" });
     const db = firebase.database();
 
-    const ROLE_CODES = { "2300": "admin", "1606": "mod", "1678": "ademka", "1699": "vip" };
-    const ROLE_LIMITS = { admin: 1, mod: 3, ademka: 1, vip: 1 };
-    const DEFAULT_TITLES = { user: "Участник", admin: "Админ", mod: "Модер", ademka: "Адемка", vip: "VIP" };
+    const ROLE_CODES = { "1600": "admin", "1700": "mod", "1678": "ademka" };
+    const ROLE_LIMITS = { admin: 1, mod: 3, ademka: 1 };
+    const DEFAULT_TITLES = { user: "Участник", admin: "Админ", mod: "Модер", ademka: "Адемка" };
     const ADEMKA_SHARE = 0.2;
 
     const GIFTS = [
@@ -218,7 +218,7 @@
     }
 
     function applyProfileUI() {
-      const isMil = Boolean(me.millionaire || me.role === "admin" || me.role === "vip" || me.coins >= 10000);
+      const isMil = Boolean(me.millionaire || me.role === "admin" || me.coins >= 10000);
       $("meNick").textContent = me.nick;
       $("meTitle").textContent = me.slotId ? getSlotTitle(me.slotId) : (DEFAULT_TITLES[me.role] || DEFAULT_TITLES.user);
       $("meCoins").textContent = me.coins;
@@ -277,7 +277,7 @@
         nick: me.nick,
         role: me.role,
         slotId: me.slotId,
-        millionaire: Boolean(me.millionaire || me.role === "admin" || me.role === "vip"),
+        millionaire: Boolean(me.millionaire || me.role === "admin"),
         giftEmoji: gift.emoji,
         giftName: gift.name,
         giftPrice: gift.price,
@@ -379,7 +379,7 @@
       }
 
       me.nick = nick; me.role = role; me.slotId = slotId;
-      me.millionaire = Boolean(me.millionaire || role === "admin" || role === "vip");
+      me.millionaire = Boolean(me.millionaire || role === "admin");
       saveMe();
       $("codeInput").value = "";
       $("roleCodeBox").classList.add("hidden");
@@ -395,7 +395,7 @@
         nick: me.nick,
         role: me.role,
         slotId: me.slotId,
-        millionaire: Boolean(me.millionaire || me.role === "admin" || me.role === "vip" || me.coins >= 10000),
+        millionaire: Boolean(me.millionaire || me.role === "admin" || me.coins >= 10000),
         text,
         ts: Date.now()
       });
