@@ -272,7 +272,9 @@
       showError("Ошибка сети/Firebase: " + (reason || "неизвестно"));
     });
 
-    firebase.initializeApp({ databaseURL: "https://anonim-51fae-default-rtdb.firebaseio.com" });
+    firebase.initializeApp({
+      databaseURL: "https://anonim-51fae-default-rtdb.europe-west1.firebasedatabase.app"
+    });
     const db = firebase.database();
 
     const ADMIN_CODE = "1600";
