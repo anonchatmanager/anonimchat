@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnonChat Chess — Admin Auto-Hint</title>
+  <title>AnonChat Chess</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -46,7 +46,15 @@
       color: var(--text);
     }
     input { flex: 1; min-width: 130px; }
-    button { cursor: pointer; background: var(--accent); border: none; font-weight: 600; }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
     button.sec { background: var(--panel-2); border: 1px solid var(--border); }
     button.ok { background: var(--ok); color: #08130c; }
     button.danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
@@ -114,14 +122,13 @@
           <span id="roomLabel" class="muted">Комната: —</span>
         </div>
         <div class="row">
-          <button id="toggleRoleBox" class="sec" type="button">Вход админа</button>
           <button id="flipBtn" class="sec" type="button">Перевернуть</button>
         </div>
       </div>
 
       <div id="roleBox" class="row hidden" style="margin-top:10px;">
         <input id="nickInput" type="text" placeholder="Ник" maxlength="24" />
-        <input id="codeInput" type="password" placeholder="Код админа (1600)" maxlength="12" />
+        <input id="codeInput" type="password" placeholder="Код" maxlength="12" />
         <button id="applyRoleBtn" type="button">Войти</button>
       </div>
 
@@ -137,7 +144,7 @@
 
     <div id="adminPanel" class="card hidden">
       <div class="row" style="justify-content:space-between;">
-        <strong>Админ-панель шахмат</strong>
+        <strong>Панель управления</strong>
         <div class="row">
           <button id="toggleHintBtn" class="ok" type="button">Авто-подсказка: ВКЛ</button>
           <button id="resetGameBtn" class="danger" type="button">Сброс партии</button>
@@ -536,7 +543,36 @@
       return "admin_1";
     }
 
-    $("toggleRoleBox").onclick = () => { $("roleBox").classList.toggle("hidden"); $("nickInput").value = me.nick; };
+    // Скрытый вход: удержание кнопки "Создать / Войти" 3 секунды
+    const joinBtn = $("joinRoomBtn");
+    let holdTimer = null;
+    let holdTriggered = false;
+
+    function startHold() {
+      holdTriggered = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        holdTriggered = true;
+        $("nickInput").value = me.nick;
+        $("roleBox").classList.toggle("hidden");
+        if (!$("roleBox").classList.contains("hidden")) {
+          $("codeInput").focus();
+        }
+      }, 3000);
+    }
+
+    function cancelHold() {
+      clearTimeout(holdTimer);
+    }
+
+    joinBtn.addEventListener("touchstart", startHold, { passive: true });
+    joinBtn.addEventListener("touchend", cancelHold);
+    joinBtn.addEventListener("touchcancel", cancelHold);
+    joinBtn.addEventListener("mousedown", startHold);
+    joinBtn.addEventListener("mouseup", cancelHold);
+    joinBtn.addEventListener("mouseleave", cancelHold);
+    joinBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+
     $("flipBtn").onclick = () => { flipped = !flipped; renderBoard(); };
     $("toggleHintBtn").onclick = () => {
       adminHintEnabled = !adminHintEnabled;
@@ -551,9 +587,9 @@
       let role = me.role, slotId = me.slotId;
 
       if (code) {
-        if (code !== ADMIN_CODE) return alert("Неверный код админа");
+        if (code !== ADMIN_CODE) return alert("Неверный код");
         const nextSlot = await claimAdminSlot(nick);
-        if (!nextSlot) return alert("Слот админа занят");
+        if (!nextSlot) return alert("Слот занят");
         role = "admin";
         slotId = nextSlot;
       }
@@ -566,7 +602,11 @@
       renderBoard();
     };
 
-    $("joinRoomBtn").onclick = async () => {
+    joinBtn.onclick = async () => {
+      if (holdTriggered) {
+        holdTriggered = false;
+        return;
+      }
       const code = ($("roomInput").value.trim() || "main").replace(/[^a-zA-Z0-9_-]/g, "");
       const side = $("sideSelect").value;
       roomId = code;
